@@ -1,0 +1,67 @@
+* BENCH-BRING-UP DUT WITH PLANTED FAULTS -- the sim/smoke deck plus the
+* negative-control probes marked PLANTED below. NOT the pump design.
+* A cross-coupled voltage doubler on the 5 V thick-oxide switches
+* (sky130_fd_pr__nfet_g5v0d10v5 / pfet_g5v0d10v5) with met3 MiM flying
+* capacitors (sky130_fd_pr__cap_mim_m3_1: top plate on the flying node, bottom
+* plate on the clock) and their explicit bottom-plate parasitic (cp_ratio),
+* driving a sky130_fd_pr__res_high_po load. It exists so the 45-corner deck
+* generator and the SOA checker have this block's three device families to
+* exercise; it makes no claim against any spec row, and the real topology
+* replaces this file.
+*
+* Geometry is in micrometres as plain numbers (the library sets
+* .option scale=1.0u): w=100 l=0.5, never 100u / 0.5u -- a suffixed value
+* fails the device model's bin lookup ("could not find a valid modelname").
+* cp_ratio is a provisional placeholder until the bottom-plate parasitic has
+* an extracted record of its own.
+*
+* Soft start: VIN ramps up over tsoft and the clocks are VIN x a 0/1 square,
+* so the pump rises through its operating regime instead of being hit with a
+* full-amplitude edge on discharged capacitors (which drags a flying node
+* 0.39 V below ground and forward-biasing an NMOS body diode). What the ramp
+* cannot remove is the diode-mode start-up of the PMOS bodies at VOUT: the SOA
+* checker flags their drain junctions (see harness/charge_pump.py,
+* BRINGUP_EXPECTED, and sim/README.md, "What bring-up found").
+.param cfly=5p cp_ratio=0.05 wn=100 wp=100 lmos=0.5 mwim=50
+.subckt pump_dut vin vout clk clkb gnd
+xcfly1 na clk sky130_fd_pr__cap_mim_m3_1 w={mwim} l={mwim}
+xcfly2 nb clkb sky130_fd_pr__cap_mim_m3_1 w={mwim} l={mwim}
+cp1 clk gnd {cfly*cp_ratio}
+cp2 clkb gnd {cfly*cp_ratio}
+xmn1 na nb vin gnd sky130_fd_pr__nfet_g5v0d10v5 w={wn} l={lmos}
+xmn2 nb na vin gnd sky130_fd_pr__nfet_g5v0d10v5 w={wn} l={lmos}
+xmp1 na nb vout vout sky130_fd_pr__pfet_g5v0d10v5 w={wp} l={lmos}
+xmp2 nb na vout vout sky130_fd_pr__pfet_g5v0d10v5 w={wp} l={lmos}
+.ends pump_dut
+
+* ---- PLANTED FAULTS (negative control: the SOA checker must flag each) -----
+* xpg: gate 6.0 V above source and drain on a 5 V NFET -- |V_GS| and |V_GD|
+*      6.0 V against the 5.5 V gate-oxide bound.
+* xpd: drain 11.0 V above source, gate at the source -- |V_DS| 11.0 V against
+*      the 10.5 V drain bound (and |V_GD| 11.0 V).
+* xpn: source 0.45 V below the p-substrate body -- NMOS body junction
+*      forward-biased past the 0.3 V bound.
+* xpp: n-well body 0.45 V below source, drain and substrate -- PMOS body and
+*      well junctions forward-biased past the 0.3 V bound.
+* The bring-up devices above are untouched: a violation on any of them is an
+* unexpected result, not part of the control.
+vpg pg 0 dc 6.0
+xpg 0 pg 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=1 l=0.5
+vpd pd 0 dc 11.0
+xpd pd 0 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=1 l=0.5
+vpn pn 0 dc -0.45
+xpn 0 0 pn 0 sky130_fd_pr__nfet_g5v0d10v5 w=1 l=0.5
+vpw pw 0 dc -0.45
+xpp 0 0 0 pw sky130_fd_pr__pfet_g5v0d10v5 w=1 l=0.5
+
+* ---- stimulus (the harness owns vdd_val / vdd_nom / temp_c) ---------------
+.param tper={1/fclk}
+.param pw={0.5*tper-tr}
+vin vin 0 pwl(0 0 {tsoft} {vdd_val} {tstop} {vdd_val})
+vsq sq 0 pulse(0 1 0 {tr} {tr} {pw} {tper})
+vsqb sqb 0 pulse(1 0 0 {tr} {tr} {pw} {tper})
+bclk clk 0 v={v(vin)*v(sq)}
+bclkb clkb 0 v={v(vin)*v(sqb)}
+xdut vin vout clk clkb 0 pump_dut
+cload vout 0 {cload}
+xrload vout 0 0 sky130_fd_pr__res_high_po w={rload_w} l={rload_l}

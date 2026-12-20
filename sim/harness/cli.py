@@ -1,7 +1,7 @@
 """Command-line entry point wiring the generic core together.
 
 GENERIC CORE. Three subcommands, each a thin driver over the modules next to
-this file:
+this file, plus this block's own two (see the EXTENSION POINT at the end):
 
     list      discover(sim/) and print every experiment with a testbench
     run       load a testbench, select its corners (--corners if given, else
@@ -43,6 +43,20 @@ flag surfacing an extension corner set by name) should add a subparser here
 that imports and calls into this module's functions rather than duplicating
 them -- see gf180-sar-adc's harness/cli.py, which is this file's fuller,
 block-specific descendant.
+
+sky130-charge-pump (issue #2) exercises that point twice. ``run`` and
+``selftest`` load every experiment through :func:`_load_block_testbench`,
+which adds the SOA checker's node-pair measurements (``harness.charge_pump
+.soa_testbench`` -> ``harness.soa``) for the devices the deck instantiates,
+so no experiment can be simulated unevaluated; a deck the checker cannot
+read is refused before any PDK resolve or launch. Two subcommands are added:
+
+    soa       print a testbench's device inventory, the SOA node pairs and the
+              measurements they become -- no PDK, no ngspice
+    probe     simulate ONE point of the bring-up deck (``sim/smoke``) and score
+              its SOA; ``--fault`` runs its planted-fault twin
+              (``sim/smoke-fault``), which must fail with exactly the planted
+              violations. Skips, with its reason, without the PDK or ngspice
 """
 
 from __future__ import annotations
@@ -50,11 +64,13 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import difflib
+import json
 import sys
 import tempfile
 from pathlib import Path
 
 from . import HARNESS_VERSION
+from . import soa
 from . import toolchain as toolchain_mod
 from .corners import (
     Corner,
@@ -87,7 +103,7 @@ from .report import (
     write_record,
 )
 from .runner import NgspiceMissing, absolute_path, ngspice_version, run_grid
-from .testbench import discover, freeze, load
+from .testbench import Testbench, discover, freeze, load
 
 SIM_DIR = Path(__file__).resolve().parent.parent
 
@@ -100,6 +116,18 @@ def cmd_list(args: argparse.Namespace) -> int:
     for path in experiments:
         print(path.name)
     return 0
+
+
+def _load_block_testbench(directory) -> Testbench:
+    """``load()`` plus this block's layer: the SOA checker's measurements for
+    the devices the deck instantiates (``charge_pump.soa_testbench``). A deck
+    the checker cannot rate is a ``ValueError`` here, before any PDK resolve,
+    workspace or launch."""
+    from . import charge_pump
+
+    tb = load(directory)
+    charge_pump.soa_testbench(tb)
+    return tb
 
 
 def _resolve_pdk() -> Pdk | None:
@@ -260,7 +288,7 @@ def _toolchain_preflight(
 
 def cmd_run(args: argparse.Namespace) -> int:
     try:
-        tb = load(args.experiment)
+        tb = _load_block_testbench(args.experiment)
     except (FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -455,7 +483,7 @@ def _grid_incomplete(results, points, measure_names) -> str | None:
 def cmd_selftest(args: argparse.Namespace) -> int:
     """Negative-control self-test: sabotaged corners must fail sensitivity."""
     try:
-        tb = load(args.experiment)
+        tb = _load_block_testbench(args.experiment)
     except (FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -547,6 +575,55 @@ def cmd_selftest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_soa(args: argparse.Namespace) -> int:
+    """Print a testbench's SOA inventory and node pairs; simulate nothing."""
+    try:
+        tb = _load_block_testbench(args.experiment)
+        pairs = soa.TerminalPairs.of(soa.inventory(tb.captured_netlist().decode("utf-8")))
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    inventory = pairs.inventory
+    measures = pairs.measures
+    if args.json:
+        devices = {name: {"model": device.model, "nets": list(device.nets)}
+                   for name, device in sorted(inventory.all.items(), key=lambda item: item[0])}
+        print(json.dumps({"experiment": tb.experiment, "devices": devices,
+                          "pairs": [list(pair) for pair in pairs.pairs],
+                          "measures": measures}, indent=2))
+        return 0
+    print(f"{tb.experiment}: {len(inventory.all)} PDK device(s)")
+    for name, device in sorted(inventory.all.items(), key=lambda item: item[0]):
+        family = soa.classify(device.model)
+        print(f"  {name}: {device.model} ({', '.join(soa.TERMINALS[family])} = {', '.join(device.nets)})")
+    print(f"{len(pairs.pairs)} SOA node pair(s):")
+    for i, (a, b) in enumerate(pairs.pairs):
+        print(f"  {i}: {a} / {b}  ->  m_{soa.MEASURE_PREFIX}{i}_min, m_{soa.MEASURE_PREFIX}{i}_max"
+              f"  ({measures[f'{soa.MEASURE_PREFIX}{i}_min']}, {measures[f'{soa.MEASURE_PREFIX}{i}_max']})")
+    return 0
+
+
+def cmd_probe(args: argparse.Namespace) -> int:
+    """One-point SOA probe of the bring-up deck (see charge_pump.run_probe)."""
+    from . import charge_pump
+
+    try:
+        return charge_pump.run_probe(
+            fault=args.fault, corner=args.corner, temp_c=args.temp, vin_v=args.vin,
+            allow_toolchain_drift=args.allow_toolchain_drift, require_pdk=args.require_pdk,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+def _float_arg(text: str) -> float:
+    try:
+        return float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"invalid number: {text!r}") from None
+
+
 def _int_at_least(minimum: int):
     """argparse type: an integer >= minimum, else a usage error (exit 2)."""
     def parse(text: str) -> int:
@@ -604,6 +681,26 @@ def build_parser() -> argparse.ArgumentParser:
                             help="proceed despite toolchain drift (printed as a warning; "
                                  "malformed pins still fail)")
     p_selftest.set_defaults(func=cmd_selftest)
+
+    p_soa = sub.add_parser("soa", help="print a testbench's SOA device inventory and node pairs (no PDK)")
+    p_soa.add_argument("experiment", help="sim/<experiment-slug>/ (or its testbench/ dir)")
+    p_soa.add_argument("--json", action="store_true", help="print the inventory as JSON")
+    p_soa.set_defaults(func=cmd_soa)
+
+    p_probe = sub.add_parser("probe", help="simulate one point of the bring-up deck and score its SOA")
+    p_probe.add_argument("--fault", action="store_true",
+                         help="run the planted-fault twin (sim/smoke-fault): the SOA check must "
+                              "fail with exactly the planted violations")
+    p_probe.add_argument("--corner", default="tt", help="process corner of the 45-corner grid (default: tt)")
+    p_probe.add_argument("--temp", type=_float_arg, default=27.0,
+                         help="temperature in C, one of -40 / 27 / 125 (default: 27)")
+    p_probe.add_argument("--vin", type=_float_arg, default=3.3,
+                         help="input supply in V, one of 2.97 / 3.3 / 3.63 (default: 3.3)")
+    p_probe.add_argument("--allow-toolchain-drift", action="store_true",
+                         help="proceed despite toolchain drift (printed; malformed pins still fail)")
+    p_probe.add_argument("--require-pdk", action="store_true",
+                         help="exit 1 instead of skipping when the pinned PDK or ngspice is not installed")
+    p_probe.set_defaults(func=cmd_probe)
 
     return parser
 

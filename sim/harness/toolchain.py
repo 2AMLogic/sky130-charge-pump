@@ -29,6 +29,13 @@ block genuinely needs to pin something beyond PDK/ngspice/python (e.g. an
 extraction tool version for post-layout records) -- that is a core change,
 not a per-block one, since every block sharing this template benefits from
 it identically.
+
+A block that keeps a *second* pin file beside ``sim/toolchain.json`` (a
+``layout/toolchain.json`` with its own keys, say) does not add those keys
+here. It imports :class:`PinsError`, :class:`Drift`, :func:`strip_pins`,
+:func:`version_tuple` and :func:`load_pins` (through its ``validate=``
+hook) and keeps only its own field checks, so the generic skeleton is
+extended rather than re-derived.
 """
 
 from __future__ import annotations
@@ -81,14 +88,16 @@ PIN_KEYS = ("pdk_version", "ngspice_min_major", "python_min")
 _DOTTED_RE = re.compile(r"[0-9]+(?:\.[0-9]+)*")
 
 
-def validate_pins(pins: object, source: str = "pins") -> dict:
-    """Validate a pin mapping and return it without ``_`` commentary keys.
+def strip_pins(pins: object, source: str, keys: tuple[str, ...]) -> dict:
+    """Check the *shape* of a pin mapping and return it without ``_`` commentary keys.
 
-    ``source`` names the origin (the pins file path, or ``"pins"`` for an
-    explicitly supplied mapping) and prefixes every :class:`PinsError`, along
-    with the offending field. Absent keys are fine -- every pin is optional --
-    but a *present* key must be well-formed, so a pin that is recorded is
-    always a pin that is enforced.
+    The key-shape half of :func:`validate_pins`, on its own so a sibling pin
+    file (``layout/toolchain.json``, say) can reuse it with its own ``keys``
+    instead of re-deriving it: ``pins`` must be a mapping, every key a string,
+    a ``_``-prefixed key is commentary and dropped, and any other key must be
+    one of ``keys``. Nothing here looks at a value -- that is what the field
+    checks of the caller are for. Every :class:`PinsError` is prefixed with
+    ``source``.
     """
     if not isinstance(pins, dict):
         raise PinsError(f"{source} must contain a JSON object")
@@ -98,12 +107,25 @@ def validate_pins(pins: object, source: str = "pins") -> dict:
             raise PinsError(f"{source}: pin key {key!r} must be a string")
         if key.startswith("_"):
             continue
-        if key not in PIN_KEYS:
+        if key not in keys:
             raise PinsError(
                 f"{source}: unknown pin key {key!r} (expected one of "
-                f"{', '.join(PIN_KEYS)}; prefix a comment key with '_')"
+                f"{', '.join(keys)}; prefix a comment key with '_')"
             )
         out[key] = value
+    return out
+
+
+def validate_pins(pins: object, source: str = "pins") -> dict:
+    """Validate a pin mapping and return it without ``_`` commentary keys.
+
+    ``source`` names the origin (the pins file path, or ``"pins"`` for an
+    explicitly supplied mapping) and prefixes every :class:`PinsError`, along
+    with the offending field. Absent keys are fine -- every pin is optional --
+    but a *present* key must be well-formed, so a pin that is recorded is
+    always a pin that is enforced.
+    """
+    out = strip_pins(pins, source, PIN_KEYS)
 
     if "pdk_version" in out:
         value = out["pdk_version"]
@@ -128,17 +150,24 @@ def validate_pins(pins: object, source: str = "pins") -> dict:
     return out
 
 
-def load_pins(sim_dir: Path | None = None) -> dict:
-    """Read and validate ``sim/toolchain.json``.
+def load_pins(directory: Path | None = None, *, validate=validate_pins) -> dict:
+    """Read and validate the ``toolchain.json`` in ``directory`` (default: ``sim/``).
 
     A missing file (or one holding only ``_`` commentary) means "nothing is
     pinned" and is reported as such rather than silently behaving like a
     passing check. A malformed file raises :class:`PinsError` -- including a
     file that declares the same key twice (``_`` commentary keys included):
     the decoder would otherwise silently keep only the last value (see
-    :mod:`strict_json`).
+    :mod:`strict_json`) -- and so does a file that cannot be read at all, so a
+    caller that catches :class:`PinsError` never sees a bare ``OSError``.
+
+    ``validate`` is the mapping validator the decoded object is handed, with
+    the file path as its ``source``; it defaults to this module's own
+    :func:`validate_pins`. A sibling pin file with its own keys (``layout/
+    toolchain.json``, say) passes its own, built on :func:`strip_pins`, so
+    the reading and the ``_``-key handling are never re-derived.
     """
-    path = (sim_dir or SIM_DIR) / PINS_FILENAME
+    path = (directory or SIM_DIR) / PINS_FILENAME
     if not path.is_file():
         return {}
     try:
@@ -148,7 +177,7 @@ def load_pins(sim_dir: Path | None = None) -> dict:
         raise PinsError(f"{path} is not valid JSON: {exc}") from exc
     except OSError as exc:
         raise PinsError(f"{path} cannot be read: {exc}") from exc
-    return validate_pins(pins, str(path))
+    return validate(pins, str(path))
 
 
 def parse_ngspice_major(version: str) -> int | None:
@@ -157,7 +186,8 @@ def parse_ngspice_major(version: str) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def _version_tuple(text: str) -> tuple[int, ...]:
+def version_tuple(text: str) -> tuple[int, ...]:
+    """``"3.12.0"`` -> ``(3, 12, 0)``: the digits of each dotted chunk, up to the first chunk with none."""
     parts: list[int] = []
     for chunk in str(text).split("."):
         digits = "".join(c for c in chunk if c.isdigit())
@@ -165,6 +195,9 @@ def _version_tuple(text: str) -> tuple[int, ...]:
             break
         parts.append(int(digits))
     return tuple(parts)
+
+
+_version_tuple = version_tuple
 
 
 def check(

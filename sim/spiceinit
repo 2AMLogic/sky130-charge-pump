@@ -1,0 +1,22 @@
+* ngspice init settings every sky130 canary harness runs the PDK model
+* libraries with.
+*
+* The runner copies this file into each point's run directory as .spiceinit
+* before invoking ngspice, so a result depends on these versioned settings
+* and never on whatever happens to be in ~/.spiceinit. To drive ngspice by
+* hand with the same settings, copy this file to .spiceinit in your working
+* directory. (On ngspice-47 the bring-up deck happens to simulate without it
+* and to give the same numbers; the file is what makes that independent of
+* the host.)
+*
+* Same settings as the sibling sky130 canary harnesses (sky130-buck,
+* sky130-ldo, sky130-bandgap), derived from the PDK's own
+* libs.tech/ngspice/spinit and kept in-repo so the settings a result was
+* produced under are versioned with the harness. Comment lines only: ngspice
+* reads a ';' on a set line as part of the command, and the stray token would
+* print an error the harness treats as a failed point.
+
+set ngbehavior=hsa
+set ng_nomodcheck
+option noinit
+option klu

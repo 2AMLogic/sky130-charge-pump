@@ -26,7 +26,9 @@ re-derive it.
 | `evidence.py` | `BaseExtensions` — an open, unstructured evidence-record extension slot (`extra` dict + `notes`), so a fresh block has a working evidence path before it has ratified its own schema. |
 | `report.py` | Record-id minting (`<YYYYMMDD>-<HHMMSS>-<short-sha>`) and exclusive reservation of the record's `corners/<record-id>/` evidence bundle (raw per-point logs and composed decks, `INCOMPLETE` until the record is written), grid summaries, per-axis sensitivity, spec-check evaluation, and an append-only Markdown writer. |
 | `strict_json.py` | The `object_pairs_hook` both file loaders (`tb.json`, `toolchain.json`) decode through, refusing an object that declares the same key twice — the stdlib decoder would otherwise silently keep only the last value. Fully generic already — no block-specific content. |
-| `cli.py` | `list` / `run` / `selftest` subcommands wiring the above together. |
+| `cli.py` | `list` / `run` / `selftest` subcommands wiring the above together. sky130-charge-pump adds `soa` and `probe` (below), and routes every `run` / `selftest` through the block's `soa_testbench`. |
+| `soa.py` | BLOCK-SPECIFIC (sky130-charge-pump, issue #2): the transient SOA checker -- every `sky130_fd_pr__` device resolved to its top-level nets, the node pairs each metric needs, their measurements, and the scoring against CLAUDE.md's bounds (sim/README.md, "The SOA checker"). |
+| `charge_pump.py` | BLOCK-SPECIFIC (sky130-charge-pump, issue #2): the 45-corner grid (5 process x 3 temperature x 3 VIN) on the core's `corners.build_grid`, the check that the resolved library declares every `.lib` section a run asks for, `soa_testbench` (gives any loaded deck the SOA checker's measurements), the environment preflight and the one-point probe. |
 
 Every module's docstring opens with a `GENERIC CORE` paragraph (what it is
 safe to use unmodified) and, where one exists, an `EXTENSION POINT`
@@ -43,7 +45,12 @@ This core deliberately does not know:
   open PDKs' ngspice model libraries use exactly these section names for the
   MOS family; if this PDK's do not, edit the `sections` tuples on
   `corners.CORNERS`' built-in entries — that is the one PDK-specific edit
-  most blocks need before their first run.
+  most blocks need before their first run. sky130's combined library is the
+  case where a section is one *combined* corner (MOS, poly resistor and MIM
+  capacitor together), so the block keeps `FAMILIES = ("mos",)` and
+  registers the R/C-skewed sections by their combined names
+  (`corners.SKY130_RC_SKEWS`, the `mos_rc` corner set) instead of adding a
+  second family.
 - **Block-specific corners.** A capacitor-dominated block (e.g. a SAR ADC's
   CDAC) or a resistor/BJT-dominated one (e.g. a bandgap) needs corners this
   core does not define. Call `corners.register_corner()` /
@@ -102,7 +109,10 @@ stderr and exits 1. A recorded run still writes its error record first.
 - `sim/toolchain.json` — optional. `{"pdk_version": "...",
   "ngspice_min_major": N, "python_min": "3.11"}`. Absent means "nothing
   pinned" (reported, not a failure), as does a file holding only
-  `_`-prefixed commentary keys. Present keys are validated before any drift
+  `_`-prefixed commentary keys. sky130-charge-pump ships one (activated by
+  issue #2: the open_pdks stamp, ngspice >= 47, Python >= 3.12); its
+  `_comment` is append-only, like `layout/toolchain.json`'s. Present keys
+  are validated before any drift
   comparison: unknown non-`_` keys, a blank or non-string `pdk_version`, an
   `ngspice_min_major` that is not a positive integer (null, boolean,
   fractional all rejected) and a `python_min` that is not a dotted numeric
@@ -174,7 +184,22 @@ From `sim/`:
 python3 -m harness.cli list
 python3 -m harness.cli run <experiment-slug> --corners mos
 python3 -m harness.cli selftest <experiment-slug>
+python3 -m harness.cli soa <experiment-slug> [--json]     # sky130-charge-pump: device inventory and SOA node pairs
+python3 -m harness.cli probe [--fault]                    # sky130-charge-pump: ONE point of sim/smoke, SOA-scored
 ```
+
+sky130-charge-pump: every `run` and `selftest` loads its testbench through
+`cli._load_block_testbench`, which adds the SOA checker's node-pair
+measurements for the devices the deck instantiates (`charge_pump.soa_testbench`);
+a deck the checker cannot rate is refused before the PDK is resolved.
+`probe` is a single debug probe that writes no evidence; the 45-corner grid
+is never launched from it (sim/README.md, "Running it").
+
+When the block ships `sim/spiceinit`, `run_point` copies it into every
+point's workdir as `.spiceinit` before ngspice starts, so the start-up
+settings a result depended on (the sky130 canaries: `set ngbehavior=hsa`,
+the KLU solver) are versioned with the harness rather than inherited from
+the home directory.
 
 ### Which corners a run uses
 

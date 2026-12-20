@@ -1,0 +1,38 @@
+{
+  "name": "charge-pump-bringup-smoke-planted-faults",
+  "netlist": "netlist.spice",
+  "netlist_provenance": "schematic (hand-written bring-up deck, not the xschem design)",
+  "description": "Negative control for the SOA checker: the bring-up deck of sim/smoke with four DC-stressed probe devices planted beside it -- a 6.0 V gate on a 5 V NFET, an 11 V drain, an NMOS body junction forward-biased 0.45 V, and a PFET whose n-well sits 0.45 V below its source, drain and the substrate. The checker must flag exactly those and nothing on the bring-up devices.",
+  "nominal_supply_v": 3.3,
+  "supply_tolerance": 0.1,
+  "temperatures_c": [
+    -40.0,
+    27.0,
+    125.0
+  ],
+  "corners": [
+    "mos"
+  ],
+  "analyses": [
+    "tran 1n 3u 0 1n"
+  ],
+  "measure": {
+    "vout_max": "vecmax(v(vout))"
+  },
+  "params": {
+    "fclk": "10meg",
+    "tr": "10n",
+    "tsoft": "300n",
+    "tstop": "3u",
+    "cload": "20p",
+    "rload_w": "2",
+    "rload_l": "310"
+  },
+  "evidence": {
+    "record_kind": "characterization",
+    "data_provenance": "simulated: an ngspice transient of the hand-written bring-up deck at each PVT point; harness.soa adds its node-pair measurements to every deck",
+    "notes": [
+      "Planted-fault deck: a run of it is expected to FAIL the SOA check; it is never evidence for the block."
+    ]
+  }
+}
