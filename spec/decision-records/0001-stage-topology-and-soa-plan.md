@@ -179,12 +179,18 @@ D8 records both verdicts over the entire transient.
    channel sees `e_0 × R_P / R_d` (equation 8).
    At 10 mA external load that gives 162 mV nominal and 237 mV stacked.
    The preceding interval with an open channel is governed by rule 1.
-4. **No body-diode start.** On a fresh start a pre-charge PMOS from `VIN` to `VOUT`, its gate
-   ramped by the sequencer, raises `VOUT` to within 0.1 V of `VIN` before the
-   first clock edge. Its well is at max(`VIN`, `VOUT`) through two small
-   selector PMOS, so every junction of the three devices stays reverse-biased
-   whichever of the two is higher, and the gate returns to the well to turn
-   it off. An NMOS pre-charge was rejected: it stops one threshold below
+4. **Pre-charge through the PMOS channel.** On a fresh start the sequencer
+   ramps the pre-charge PMOS gate down. Its channel charges `VOUT` from
+   `VIN` until the rails are within 0.1 V before the first clock edge. The off command
+   ties the gate to the shared n-well. Two cross-driven PMOS selectors aim
+   to hold that well at max(`VIN`, `VOUT`). Near equal rails both have
+   little gate drive, so the well can lag the rising rail. In B.6 the
+   output-to-well peak is +305.8 mV from the DC operating point and
+   +275.3 mV with the well initialized to `VIN`. Both exceed 0 V. Only
+   the second meets the proposed +300 mV allowance. D8 grades the actual
+   startup and restart waveforms for all three devices.
+
+   An NMOS pre-charge was rejected: it stops one threshold below
    `VIN`, at least 0.855 V (N0, no body effect; the source follower has some).
    The first transfer would then see `e_0` of at least 0.855 V with the
    output switch driven at about 2.4 V, where interpolating Appendix B's
@@ -502,7 +508,14 @@ fixes what it is run against and how it is read.
 **States** × **P45**: start from 0 V and restart from the pre-biases of
 specification §2, including `VIN + 0.8 V` and 5.0 V. Capture both
 drain-to-well peaks from pull-down release through the first delivery,
-the flying-node levels at handoff, inrush and settling time. Also audit
+the flying-node levels at handoff, inrush and settling time. For the
+pre-charge well, carry its voltage and charge from the preceding disabled
+or pre-biased state. Record the well voltage at `EN` and through each
+crossing in either direction. Capture both selector gate drives and channel
+currents to locate the handover relative to the crossing. For the pre-charge
+PMOS and both selectors, report each source- and drain-to-well signed peak,
+its time and junction current, and grade it against both SOA.2 limits.
+B.6 gives a prescribed ramp for comparison. Also audit
 steady operation at no load and full load (10 mA, 15 mA for stretch),
 0 ↔ 10 mA load steps, 2.97 ↔ 3.63 V line steps, and powered shutdown with
 and without an external hold-up. Add a power-down case with `VIN` falling
@@ -529,7 +542,7 @@ The hold-up columns describe the settled B.3 bias, with `VOUT` held at
 |---|---|---|---|
 | N1, N2 | Gate-source and drain-source reach roughly `VOUT` + `V_sd` − `VIN` (1.9 V at N0, 2.3 V at low line). Gate-drain spans the two flying nodes, about 1.9 V at N0. Audit `vbd_forward` if a flying node dips below ground. | (3.30, ≈0, 3.30) V with both flying nodes pulled low | (≈0.065, ≈0, ≈0.065) V with both flying nodes floating at about 65 mV |
 | P1, P2 | Gate-source reaches `VOUT`. Gate-drain reaches `VOUT` + `V_sd` (5.16 V at N0, 5.40 V stacked at 10 mA). Drain-source reaches roughly `VOUT` − `VIN` (2.2 V at low line) during pumping. Check `vbd_forward` on the delivering node. | (0, 5.00, 5.00) V with each gate held at its well | (0, ≈4.94, ≈4.94) V with each gate held at its well |
-| Precharge PMOS | Off after startup. When held at its well, its gate sits at the higher of `VIN` and `VOUT`. Audit the precharge and the two well selectors through the rail crossing. | (1.70, 0, 1.70) V with its gate at `VOUT`, source at `VIN` and drain at `VOUT` | (5.00, 0, 5.00) V with the same ties |
+| Precharge PMOS | The off command ties the gate to the actual well. Its target is max(`VIN`, `VOUT`). During the B.6 crossing the output exceeds the well by +305.8 or +275.3 mV, depending on initialization. Audit the gate and both junctions through handover. | (1.70, 0, 1.70) V with its gate at `VOUT`, source at `VIN` and drain at `VOUT` | (5.00, 0, 5.00) V with the same ties |
 | Flying-node pull-downs | Gates held low during pumping. Gate-drain and drain-source see the flying-node swing. | (3.30, 3.30, ≈0) V with gates at `VIN` | (0, ≈0.065, ≈0.065) V with gates low |
 | Rail pass PMOS | Drain-source magnitude is `VIN` − `V_DRV`. Gate extrema depend on the regulator. | Drain-source is 3.30 V once the disabled driver rail falls to 0 V, and can reach 3.63 V at high line. Gate extrema open. | Drain-source is 0 V once both rails reach 0 V. Gate extrema and any transient back-feed are open. |
 
@@ -952,6 +965,28 @@ edges with 4 ns between one falling edge ending and the next rise.
 The first drain exceeds its well by 0.300 V at 1.67 µs and the larger
 peak reaches 0.475 V within 4 µs. B.4's gated delivery edge and this
 off-gate kick exercise different switch states.
+
+### B.6 Pre-charge well as the output crosses the input
+
+Use ngspice 47, `sim/spiceinit`, and the pinned `tt` library at 27 °C.
+Hold `VIN` at 3.30 V and ramp `VOUT` linearly from 3.20 to 5.00 V over
+20 µs. Use ten parallel 100 µm pre-charge PMOS devices with drain at
+`VOUT`, source at `VIN` and gate at the common well (off command).
+Each 10 µm selector has its source on one rail, gate on the opposite rail
+and drain on the well. All bodies share the well, all lengths are 0.5 µm
+and only the device model capacitances load the well. Run the transient
+from its DC operating point, then repeat with `.ic V(well)=3.30` applied
+during the operating-point solve.
+
+| Initial well voltage | Peak `VOUT − Vwell` | SOA.2 ≤ 0 V | Proposed ≤ +300 mV |
+|---|---|---|---|
+| 3.2585 V (DC operating point) | +305.8 mV | Fails | Exceeds by 5.8 mV |
+| 3.3000 V (initialized at `VIN`) | +275.3 mV | Fails | Passes by 24.7 mV |
+
+Halving the maximum timestep from 5 to 2.5 ns changed each peak by less
+than 0.01 mV. The rails cross at 1.11 µs. The peaks occur at 8.15 and
+8.31 µs, respectively. The full-converter startup peak remains open until
+D8 captures the actual well history, rail slew and selector timing.
 
 ## Appendix C — Worked sizing example
 
