@@ -14,13 +14,12 @@ ratification is deferred to a separate, later pull request that changes the
 status lines here and in the target specification, as `CLAUDE.md` requires.
 Append-only from then on: a later record supersedes a decision, never edits
 it. Nothing in this record is evidence about the block: no schematic exists.
-The simulations it rests on are a device screen and a few single-corner
-probes, labelled as such (Appendix B).
+Appendix B identifies the device screen and the scoped probes used here.
 
 The worked example budgets the output-gate current, reserves time for the
 phase handover and checks both sides of each boost edge. Appendix B gives
-the device and single-edge stimuli. Appendix C gives the charge, headroom
-and power budgets.
+the device, single-edge and restart-precharge stimuli. Appendix C gives
+the charge, headroom and power budgets.
 
 ## Context
 
@@ -170,12 +169,13 @@ terminal voltages over the entire transient.
    The +20 mV allowance includes well motion and other coupled currents
    during delivery and release. Verify this allowance, the limiter and
    large-signal resistance with the actual drivers and extracted parasitics.
-3. **Rail cap.** Limit `D` = `VIN` + `V_DRV` − `VOUT` to 0.75 V, including
-   start-up and restart. This bounds available charge. In the continuous
-   RC model the conducting channel sees `e_0 × R_P / R_d` (equation 8).
+3. **Rail cap.** Limit `D` = `VIN` + `V_DRV` − `VOUT` to 0.75 V on every
+   admitted lift, including the first after start-up or restart. This bounds
+   available charge. In the zero-parasitic continuous RC model the conducting
+   channel sees `e_0 × R_P / R_d` (equation 8).
    At 10 mA external load that gives 162 mV nominal and 237 mV stacked.
    The preceding interval with an open channel is governed by rule 1.
-4. **No body-diode start.** A pre-charge PMOS from `VIN` to `VOUT`, its gate
+4. **No body-diode start.** On a fresh start a pre-charge PMOS from `VIN` to `VOUT`, its gate
    ramped by the sequencer, raises `VOUT` to within 0.1 V of `VIN` before the
    first clock edge. Its well is at max(`VIN`, `VOUT`) through two small
    selector PMOS, so every junction of the three devices stays reverse-biased
@@ -229,7 +229,7 @@ means dropping the excess somewhere. Three places were weighed:
   Rejected on its own.
 - **A regulated driver rail.** A linear pass element holds the bottom-plate
   drivers' supply at `V_DRV` = `V̄OUT` − `VIN` + `D`, where the loop sets
-  `D` to what the load needs. In continuous operation `D` = `I_del × R_out`,
+  `D` to what the load needs. In the zero-parasitic reference model `D` = `I_del × R_out`,
   where `I_del` includes every load supplied by `VOUT` (D6). A hysteretic
   comparator (40 mV at `VOUT`) gates the clock. At 10 mA external load the
   nominal pump supplies 216 pC per half-cycle, about 2.16 mV on 100 nF.
@@ -239,11 +239,12 @@ means dropping the excess somewhere. Three places were weighed:
   regardless of packet size. The pass element dissipates
   (`VIN` − `V_DRV`) · `I_rail`, where `I_rail` is the charge drawn through the
   drivers; that is part of the same 2 · `VIN` (A.2). **Chosen.**
-- **Rail swings by load** (N0, `VOUT` = 5.0 V): the zero-transfer
+- **Rail swings by load** (N0, `VOUT` = 5.0 V): the ideal zero-transfer
   rail is 1.70 V. Leakage and the divider require occasional pulses at
-  no external load. Continuous operation needs 1.984 V at 5 mA and
-  2.248 V at 10 mA. At the stacked corner (2.97 V, `VOUT` = 5.1675 V
-  including half the ripple), 10 mA needs 2.900 V against a 2.920 V limit.
+  no external load. With both plate parasitics the periodic branch model
+  needs 2.002 V at 5 mA and 2.267 V at 10 mA. At the stacked corner (2.97 V,
+  `VOUT` = 5.1675 V including half the ripple), 10 mA needs 2.9247 V
+  against a 2.920 V limit (Appendix C).
 
 The skip gate is kept beside the rail: at no load the clock stops and the
 switching losses stop with it, which a continuously regulated rail alone
@@ -255,7 +256,7 @@ would not do.
 |---|---|---|---|---|---|---|---|---|
 | off | low | stopped | both low | **off** | on | off | off | 0 |
 | 1 pre-charge | high | stopped | both low | on once `VOUT` > 1.2 V | off | gate ramped on | off | 0 |
-| 1′ kick (restart into `VOUT` ≥ `VIN` + 0.8 V) | high | a few edges | one then the other, at 1.3 V | off | off | off | off | 1.3 V |
+| 1′ restart into pre-bias | high | stopped | both low | slew each flying node from `VOUT`, then both off | off | forward make-up only | off | 0 |
 | 2 soft start | high | running | switching | clocked | off | off | on | ramps up with `D` ≤ 0.75 V |
 | 3 regulate | high | gated | switching | clocked | off | off | on | regulated |
 
@@ -277,16 +278,33 @@ would not do.
   The timing estimate assumes the pre-charge and soft-start circuit
   can deliver the required net charge at that limit:
   `t_start` ≈ 22–25 µs against the 50 µs row.
-- **Restart into a charged output** (`VOUT` pre-biased at 5.0 V) has no
-  pre-charge: the flying nodes were pulled to ground in the off state and the
-  output switches stay off, so nothing charges them from `VOUT`. A kick
-  sequence charges them from `VIN` instead. With the output switches off,
-  bottom plates alternately pulsed to 1.3 V raise one node, whose gate
-  turns the other input switch on, and each pulse ratchets the nodes up by
-  about 0.4–0.5 V until both reach `VIN`. Here `D` = 3.3 + 1.3 − 5.0 < 0, so
-  rule 3 holds. A `VOUT` between `VIN` − 0.1 V and `VIN` + 0.8 V is outside
-  both paths: the sequencer runs the off-state discharge, then the fresh
-  start. The ratchet is argued, not simulated.
+- **Restart into pre-bias.** With `VIN` present, use state 1 for an
+  initial `VOUT` below `VIN − 0.1 V`, and state 1′ from that boundary
+  through 5.0 V. In 1′, release the flying-node pull-downs and keep
+  both bottom plates at zero. The kick amplitude is **0 V** throughout
+  precharge. The two output PMOS channels now charge their respective
+  flying nodes from `VOUT`. Slew each node toward `VIN − 50 mV` at
+  2 V/µs (about 1 mA per 500 pF branch). Use feedback from each flying
+  node to taper its PMOS drive as it reaches the target. Both gates may
+  conduct together during precharge with the plates held low.
+- A capacitor pre-biased to 4.10 V can fall below `VIN` as it charges
+  the flying capacitors. Admit forward make-up current through the
+  ramped pre-charge PMOS when `VOUT` falls below `VIN`, and keep that
+  path off against reverse current when an external source holds
+  `VOUT` high. Budget 18 mA for make-up (10 mA load plus both ramps
+  and settling). Verify the current limit and reverse blocking with
+  the gate and well selector in #3.
+- Release both output gates to their wells with the bottom plates held.
+  Enter state 2 once both gate-to-well magnitudes are below 50 mV,
+  `VOUT ≥ VIN − 0.1 V`, both flying nodes are within 0.1 V of `VIN`,
+  and neither exceeds
+  its well by more than 50 mV. Hold the clock and continue precharge
+  while these conditions are unmet. Cap the drain rise during gate
+  release at 50 mV plus D3's 20 mV allowance for coupling and well
+  motion. Apply D2's sampled pre-lift and gate interlock on the first
+  delivery. Measure time to handoff and to regulation from `EN` so a
+  stalled precharge fails ST.1. Appendix B.5 tests the former 4.10 V
+  kick boundary and the 5.00 V restart.
 - **Shutdown** stops the clock, drives both bottom plates low, turns both
   output switches **off**, switches both pull-downs on, and gates the
   pre-charge off (gate to its well). With only the on-die 100 pF a
@@ -318,17 +336,22 @@ and corner (specification §3.3) and W in µm.
 
 1. *Output resistance, first order*: `R_out` ≈ 1 / (`f_clk × C_fly`) +
    `R_d` + `R_c` for ideal half-phases. Use equation 2 for timing budgets.
-2. *Continuous RC model* (A.1): `R_out` = (T / (2 × `C_stage`)) ×
+2. *Continuous RC reference, zero plate parasitics* (A.1): `R_out` = (T / (2 × `C_stage`)) ×
    (1 − x·y) / ((1 − x)(1 − y)), with x = exp(−t_d / (`R_d × C_stage`)),
    y = exp(−t_c / (`R_c × C_stage`)) and T = 1 / `f_clk`.
    `R_d = R_drv + R_P`, `R_c = R_drv + R_N`. Reserve **4 ns per half-period**
    for non-overlap, pre-lift, gate settling and the final ramp. The worked
    estimate takes t_d = t_c = T/2 − 4 ns and credits zero transfer during
    that time. This assumes negligible net reverse charge and no current
-   clipping in the remaining interval. Check signed charge in #3.
-3. *Dropout*: `I_del × R_out` ≤ min(0.75 V, 2 × `VIN` − `V_SET,max` −
+   clipping in the remaining interval. For finite plate parasitics, use the
+   two-node charge balance in A.1 over the same apertures.
+3. *Dropout*: the required `D = VIN + V_DRV − VOUT` must be
+   ≤ min(0.75 V, 2 × `VIN` − `V_SET,max` −
    `V_rip`/2 − `V_pass`). At low line the available drop is
-   5.94 − 5.1375 − 0.030 − 0.050 = 0.7225 V.
+   5.94 − 5.1375 − 0.030 − 0.050 = 0.7225 V. Solve
+   `2 × f_clk × Q_del(V_DRV) = I_del` for the rail, with signed `Q_del`
+   per branch per period from A.1. Equation 2 gives `D = I_del × R_out`
+   when both parasitics are zero.
    `I_del = I_LOAD + I_gate + I_aux`. At active-cycle rate f_a,
    `I_gate = 2 × W_P × c_g,P × ΔV_g × f_a`; it comes from the output
    pull-up. Reserve `I_aux` = 10 µA for all other output-fed circuitry,
@@ -342,13 +365,13 @@ and corner (specification §3.3) and W in µm.
    `VOUT × Q × f_a` at `VOUT` and `2 × VIN × Q × f_a` at `VIN`.
 5. *Parasitics*: `P_par = VIN × (α_bp + α_fn) × C_fly × V_DRV × f_a`
    in the rail-charge model (D7).
-6. *Delivered packet*: `Q_cont = C_stage × e_0 × (1 − x) = I_del / (2 × f_clk)`
+6. *Delivered packet, zero-parasitic reference*: `Q_cont = C_stage × e_0 × (1 − x) = I_del / (2 × f_clk)`
    in continuous operation, with `e_0 = D × (1 − y) / (1 − x·y)`.
    A fully recharged first packet has `Q_first = C_stage × D × (1 − x)`
    for the same delivery interval (A.3).
 7. *Ripple*: estimate `V_pp ≈ V_HYS + Q / C_OUT,ext`. Use the largest
    admitted packet for the mode under test and check skip bursts in transient.
-8. *On-state rise*: `I_pk = e_0 / R_d`, `V_sd = I_pk × R_P` in the RC
+8. *On-state rise*: `I_pk = e_0 / R_d`, `V_sd = I_pk × R_P` in the zero-parasitic RC
    model. D3 gives the separate full-edge constraint for SOA.2.
 9. *Area*: A_MiM = (`C_fly` + `C_OUT`) / 2 fF·µm⁻².
 
@@ -375,28 +398,32 @@ the outcome:
 
 | Row | Requires | Worked point | Margin |
 |---|---|---|---|
-| OUT.1, OUT.2 low-line dropout | `D` ≤ 0.7225 V (≤ 70.0 Ω at the stacked delivered current) | 52.8 Ω at N0, 68.1 Ω stacked | 19.8 mV stacked, conditional on the handover and output-load allocations |
-| Same low-line bound as a clock floor | 18.22 MHz at 890 pF, or 16.22 mS | stacked 19.2 MHz, 17.09 mS | 0.98 MHz at the stacked clock |
+| OUT.1, OUT.2 low-line dropout | 10.316 mA delivered at `V_DRV` ≤ 2.920 V | 10.247 mA at the rail limit with both parasitics | required rail exceeds limit by 4.7 mV |
+| Same low-line bound as a clock floor | 19.459 MHz at 890 pF in the periodic RC model | stacked 19.2 MHz | 0.259 MHz short |
 | OUT.2 high line, 10 mA | `D` ≤ 0.75 V | 0.560–1.599 V for two fixed gate biases at `tt`, 27 °C (below) | unresolved with the actual cross-coupled waveform |
-| OUT.2 stretch, 15 mA | same rail and edge limits | unclipped `D` = 0.812 V nominal, 1.043 V stacked | exceeds the rail cap even at N0 |
-| OUT.3 ripple | ≤ 60 mVpp | 40 mV hysteresis + 2.16 mV per nominal continuous packet, 2.69 mV stacked | first packet after a skip can be larger (A.3) |
-| EFF.1 at 5 / 10 mA | `P_fixed` ≤ 8.67 / 17.33 mW | 9.30 / 10.03 mW, η = 59.1 / 65.8 % | 0.63 mW short at 5 mA, 7.30 mW spare at 10 mA |
-| EFF.1 stretch | `P_fixed` ≤ 3.76 / 7.53 mW | same worked point | 5.53 / 2.50 mW short |
-| SOA.2, whole delivery edge | drain-to-well ≤ 0.300 V | staged edge 0.141 V in one nominal probe; D3 envelope 0.290 V | 10 mV if the D2–D3 limits hold over PVT |
-| ST.1 | ramp + settling ≤ 50 µs | 20 + ~3 µs | 27 µs |
+| OUT.2 stretch, 15 mA | same rail and edge limits | zero-parasitic, unclipped `D` = 0.812 V nominal, 1.043 V stacked | exceeds the rail cap even at N0 |
+| OUT.3 ripple | ≤ 60 mVpp | 40 mV hysteresis + 2.16 mV per required nominal packet, 2.69 mV per required stacked packet | first packet after a skip can be larger (A.3) |
+| EFF.1 at 5 / 10 mA | `P_fixed` ≤ 8.67 / 17.33 mW | 9.35 / 10.08 mW, η = 59.0 / 65.7 % | 0.68 mW short at 5 mA, 7.25 mW spare at 10 mA |
+| EFF.1 stretch | `P_fixed` ≤ 3.76 / 7.53 mW | same worked point | 5.58 / 2.55 mW short |
+| SOA.2, whole delivery edge | drain-to-well ≤ 0.300 V | staged edge 0.141 V in one nominal probe, D3 envelope 0.290 V | 10 mV if the D2–D3 limits hold over PVT |
+| ST.1 | ramp + settling ≤ 50 µs | fresh-start estimate 20 + ~3 µs | full restart through regulation remains open |
 | ST.2 inrush | ≤ 50 mA over the 100 ns averaging window | about 23 mA mean at regulated 10 mA, N0 (Appendix C) | startup peak requires D5 transient with the actual ramps |
 | AREA.1 | MiM + circuitry ≤ 0.65 mm² | 0.55 mm² of MiM + an estimated 0.05–0.10 mm² | 0 to 0.05 mm² |
 | AREA.1 stretch | ≤ 0.45 mm² | 0.55 mm² of MiM alone | **not met**: the MiM alone exceeds the stretch |
 
-The low-line floor solves `I_del(f) × R_out(f) = 0.7225 V` with 445 pF
-per branch, `R_d` = 20.27 Ω, `R_c` = 18.07 Ω, `VOUT` = 5.1675 V and the
-4 ns handover. Recompute x, y and output-gate current at each trial
-frequency. The low-frequency crossing is 18.224 MHz, about 24 % below
-24 MHz. Timing lost to a longer handover or clipping reduces the margin.
+At 19.2 MHz the zero-parasitic reference leaves 19.8 mV of low-line
+headroom. With full settling, the flying-node capacitance alone costs
+`α_fn × (VOUT − VIN)` = 22.0 mV of equivalent drive (A.1).
+With finite settling and both parasitics, the 19.2 MHz point falls short.
+To find the clock crossing, hold the rail at 2.920 V and vary frequency,
+updating both the aperture and output-gate current. Appendix C gives
+19.459 MHz with the D7 allocations and 18.224 MHz in the zero-parasitic
+control. The physical margin depends on signed delivery through the real
+handover, driver and limiter.
 
 **High-line charge path.** At 3.63 V, `tt`, 27 °C, use the N0 geometry,
 24 MHz clock and 5.00 V output. Substituting B.2's measured **fixed**
-gate biases into equation 2 shows the sensitivity to the charging path:
+gate biases into the zero-parasitic equation 2 shows the sensitivity to the charging path:
 
 | Opposite flying node (gate) | `VGS` | ρ_N | `R_out` | `D` at 10.380 mA delivered |
 |---|---|---|---|---|
@@ -410,11 +437,11 @@ allows 72.3 Ω, or an equivalent ρ_N ≤ 37.3 kΩ·µm. For a time-dependent
 linearized path, use y = exp(−∫dt / (`R_c(t) × C_stage`)) over the actual
 charge aperture. Measure integrated charging current and net delivery over
 both phases in #3, including lower output set points, lag through the
-handover, and high-line process and temperature extremes. The low-line
-margin does not establish a high-line pass.
+handover, and high-line process and temperature extremes. Verify low- and high-line delivery independently.
 
 **Efficiency levers.** N0, every cycle active. Each row recomputes the gate
-load, rail voltage and VIN-referred power using equations 2–5. For the
+load, the rail from A.1 with both parasitics, and VIN-referred power from
+equations 4–5. For the
 half-swing option the 5 V pull-up charges a gate from 2.5 to 5 V and the
 low rail sinks the return charge without recovery. Power at the pull-up is
 `5 V × C_g × 2.5 V × f_a`. At 1800 µm per switch this draws 0.333 mA from
@@ -424,13 +451,13 @@ the listed overhead. Any additional regulator bias reduces the saving.
 
 | Lever | Change from the worked point | Estimated η at 5 / 10 mA |
 |---|---|---|
-| Baseline | 2 % bottom-plate, full swing, 0.2 mA controller | 59.1 / 65.8 % |
-| Bottom plate | α_bp = 0.6 % (plates over bare field, D7) | 62.35 / 67.99 % |
-| Output gates | 2.5 V swing, W_P = 1800 µm at estimated 9 kΩ·µm | 59.5 / 66.0 %, still short at 5 mA |
-| Controller | 0.1 mA quiescent | 59.6 / 66.1 % |
-| All three | `P_fixed` = 6.52 / 6.96 mW | 63.3 / 68.5 %, short of the 5 mA stretch |
-| Smaller flying capacitors | 800 pF total at 30 MHz, same 4 ns handover | 57.7 / 64.9 %, saves 0.10 mm² of MiM |
-| Harness bottom-plate value | α_bp = 5 %, α_fn = 1 % | 53.2 / 61.4 % |
+| Baseline | 2 % bottom-plate, full swing, 0.2 mA controller | 59.0 / 65.7 % |
+| Bottom plate | α_bp = 0.6 % (plates over bare field, D7) | 62.31 / 67.97 % |
+| Output gates | 2.5 V swing, W_P = 1800 µm at estimated 9 kΩ·µm | 59.4 / 65.9 %, still short at 5 mA |
+| Controller | 0.1 mA quiescent | 59.5 / 66.0 % |
+| All three | `P_fixed` = 6.55 / 6.99 mW | 63.2 / 68.5 %, short of the 5 mA stretch |
+| Smaller flying capacitors | 800 pF total at 30 MHz, same 4 ns handover | 57.7 / 64.8 %, saves 0.10 mm² of MiM |
+| Harness bottom-plate value | α_bp = 5 %, α_fn = 1 % | 53.1 / 61.4 % |
 
 ### D7 — MiM parasitic accounting
 
@@ -439,19 +466,17 @@ the listed overhead. Any additional regulator bias reduces the saving.
   `CLAUDE.md` requires: each flying capacitor with C_bp = α_bp · `C_stage`
   from its bottom plate to `VSS` (the harness's `cp_ratio`), and each flying
   node with C_fn = α_fn · `C_stage` to `VSS`.
-- **Which plate pays.** Both swing `V_DRV` every half-cycle — the bottom
-  plate by the driver, the flying node by the charge transfer — so each
-  draws C_par · `V_DRV` · `f_clk` from the rail, which costs `VIN` ·
-  C_par · `V_DRV` · `f_clk` at the input, whichever way the capacitor is
-  drawn. Nothing is gained by choosing.
-- **Budget.** Pre-layout: α_bp ≤ 0.02 and α_fn ≤ 0.01, together P_par ≤
-  4.72 mW at N0, 5 mA, at the worked point (3.3 V × 0.03 × 1.0 nF ×
-  1.984 V × 24 MHz; 5.34 mW at 10 mA and 2.248 V). The library's
-  metal-3-to-field value (0.0126 fF/µm²) puts the floor at 0.6 % for a plate
-  over bare field; metal beneath the plate raises it. At the harness's
-  provisional α_bp = 0.05 and α_fn = 0.01, the two parasitics cost 9.43 mW
-  together and efficiency falls to 53.2 % at 5 mA. Issue #3's pre-layout
-  decks use both budgets.
+- **Power and charge.** Equation 5 budgets one rail swing per active cycle
+  for each parasitic. This VIN-referred power estimate uses `V_DRV` for
+  both swings. For delivered charge, use the actual top and bottom node
+  voltages separately (A.1). Issue #3 integrates the supply currents.
+- **Budget.** Pre-layout: α_bp ≤ 0.02 and α_fn ≤ 0.01. At N0, 5 mA,
+  equation 5 gives 4.76 mW (3.3 V × 0.03 × 1.0 nF × 2.002 V × 24 MHz),
+  rising to 5.39 mW at 10 mA and 2.267 V. The library's metal-3-to-field
+  value (0.0126 fF/µm²) puts the floor at 0.6 % for a plate over bare field.
+  Metal beneath the plate raises it. At the harness's provisional α_bp =
+  0.05 and α_fn = 0.01, the two parasitics cost 9.52 mW together at 5 mA.
+  Issue #3's pre-layout decks use both budgets.
 - **Skew.** The mandated grid runs at nominal MiM value. The two additional
   S1 cases use −11 % capacitance at opposite resistor skews (specification §2).
 - **After layout.** Extraction replaces both ratios with extracted values on
@@ -465,9 +490,13 @@ which resolves every PDK device to its nets and measures the signed extrema
 of each node pair over the whole transient, start-up included. This record
 fixes what it is run against and how it is read.
 
-**States** × **P45**: start-up from `VOUT` = 0 and into 5.0 V; steady no-load;
-steady full-load (10 mA, 15 mA for the stretch); load step 0 ↔ 10 mA; line
-step 2.97 ↔ 3.63 V; shutdown with and without an external hold-up.
+**States** × **P45**: start from 0 V and restart from the pre-biases of
+specification §2, including `VIN + 0.8 V` and 5.0 V. Capture both
+drain-to-well peaks from pull-down release through the first delivery,
+the flying-node levels at handoff, inrush and settling time. Also audit
+steady operation at no load and full load (10 mA, 15 mA for stretch),
+0 ↔ 10 mA load steps, 2.97 ↔ 3.63 V line steps, and shutdown with and
+without an external hold-up.
 
 **Metrics and bounds**: `vgs`, `vgd` ≤ 5.5 V and `vds` ≤ 10.5 V on every
 `*_g5v0d10v5`; `vbs_forward`, `vbd_forward` and `well_forward` ≤ 0.3 V on
@@ -481,7 +510,7 @@ binds (analytical, at N0; the audit replaces each estimate):
 
 | Device | Role | Largest `V_GS` | Largest `V_GD` | Largest `V_DS` | Binding metric |
 |---|---|---|---|---|---|
-| N1, N2 | input switches, gate = opposite flying node | `VOUT` + `V_sd` − `VIN`: 1.9 V, 2.3 V at the lowest line | ≈ the same, 1.9 V | ≈ `VOUT` + `V_sd` − `VIN`: 1.9 V, 2.3 V at the lowest line | `vbd_forward`: drain below ground at start, off state and kick |
+| N1, N2 | input switches, gate = opposite flying node | `VOUT` + `V_sd` − `VIN`: 1.9 V, 2.3 V at the lowest line | ≈ the same, 1.9 V | ≈ `VOUT` + `V_sd` − `VIN`: 1.9 V, 2.3 V at the lowest line | `vbd_forward`: drain below ground at start, off state and restart |
 | P1, P2 | output switches, gate = level-shifted clock | `VOUT` ≤ 5.20 V | `VOUT` + `V_sd`: 5.16 V at N0 and 5.40 V stacked for the continuous 10 mA on-state estimate | ≈ `VOUT` − `VIN`: 2.2 V at the lowest line | `vgd` (SOA.1) and `vbd_forward` (SOA.2) |
 | driver NMOS | bottom-plate pull-down | `VIN` ≤ 3.63 V | `VIN` ≤ 3.63 V | `V_DRV` ≤ 2.97 V | none close |
 | driver PMOS | bottom-plate pull-up on `V_DRV` | `V_DRV` | `VIN` ≤ 3.63 V | `V_DRV` | none close |
@@ -563,12 +592,12 @@ graded at N0, at every point, or at the named sentinels as the table says.
   becomes 0.02 with a flying-node capacitance beside it.
 - **Hands to design unresolved:**
   - the oscillator's low-end frequency and skip-loop timing, with a dropout
-    floor of about 18.22 MHz at the stacked corner (specification §7, item 3);
-  - the 5 mA efficiency shortfall of 0.63 mW (59.1 %) and D6's layout lever;
+    modeled floor of 19.459 MHz above the stacked 19.2 MHz clock (specification §7, item 3);
+  - the 5 mA efficiency shortfall of 0.68 mW (59.0 %) and D6's layout lever;
   - the 15 mA stretch, which exceeds the rail cap even at N0;
   - the input switches' high-line charging conductance, the 4 ns handover
     and the current-limiter and well-tracking allowances (D2, D3, D6);
-  - the restart kick sequence and the pre-bias band it leaves undefined (D5);
+  - the plate-low restart gate control, forward make-up and first delivery (D5);
   - the level shifter's drive scheme, full swing or regulated;
   - the comparator's offset at a 1.2 V common mode on 5 V devices;
   - the pre-charge device's size against a loaded start;
@@ -576,7 +605,7 @@ graded at N0, at every point, or at the named sentinels as the table says.
 - **Costs.** Driving the output-switch gates costs about 2.4 mW at the
   input. The area and power allowances must also accommodate the level
   shifters, pre-charge and well selectors, discharge and pull-downs,
-  rail pass device, plate sensing, hold function and current limiter.
+  rail pass device, plate sensing, restart gate control, hold function and current limiter.
   Both plate-lift steps are budgeted from the same regulated rail.
   Verify the handover time and control overhead in the schematic.
 - **What must be redone if a ratified row moves:**
@@ -595,8 +624,8 @@ graded at N0, at every point, or at the named sentinels as the table says.
 
 ### A.1 Output resistance of the two-phase doubler
 
-One capacitor per phase, output held by a large `C_OUT`, switches with
-resistance. In delivery the capacitor voltage approaches `VOUT − V_DRV`
+The zero-parasitic reference uses one capacitor per phase, a large
+`C_OUT` holding the output and resistive switches. In delivery the capacitor voltage approaches `VOUT − V_DRV`
 through `R_d`; in recharge it approaches `VIN` through `R_c`. The
 exponential residuals are x and y from D6 equation 2. In the two-interval
 model the capacitor holds its charge through each handover. Let `e_0` be
@@ -612,6 +641,37 @@ limit is `R_d + R_c`. At nominal 10 mA the zero-handover model would give
 48.0 Ω and 0.498 V with internal loads. With the 4 ns allowance it gives
 52.8 Ω and 0.548 V. The charge duty, output-gate supply and SOA timing thus
 enter the same sizing point.
+
+**Including both plate parasitics.** Write `n` and `b` for the top and
+bottom voltages of one branch, and `C` for its flying capacitance. The
+node charges are
+
+```text
+q_n = (C + C_fn) n − C b
+q_b = (C + C_bp) b − C n
+```
+
+With complete settling, delivery takes the branch from `(VIN, 0)` to
+`(VOUT, V_DRV)`. The charge delivered is the decrease in `q_n`,
+so `Q_del = C × D − C_fn × (VOUT − VIN)`. At finite settling use
+these same charges at the actual phase endpoints. In each conducting
+interval solve the two linear equations
+
+```text
+dq_n/dt = (V_top_supply − n) / R_switch
+dq_b/dt = (V_driver − b) / R_drv
+```
+
+Recharge uses `(VIN, 0, R_N)` for the top supply, driver and switch.
+Delivery uses `(VOUT, V_DRV, R_P)`. During each 4 ns handover isolate
+the top plate (`q_n` constant). On return set `b = 0`. On pre-lift
+set `n = VOUT + 50 mV` and obtain `b` from the conserved charge.
+These prescribed endpoints assume the driver reaches each level in time.
+Advance both conducting intervals for `T/2 − 4 ns` and repeat to the
+periodic state. Subtract end-of-delivery `q_n` from its turn-on value
+and multiply by `2 × f_clk` for the signed current into the held output.
+This model uses constant resistances, ideal isolation and an unclipped
+driver. It excludes gate feedthrough and reverse current during handover.
 
 ### A.2 Efficiency ceiling
 
@@ -634,7 +694,8 @@ rejected pure-skip case gives x = 0.063 and hence
 500 pF × 1.6 V × 0.937 ≈ 750 pC, or 0.68 V on 1.1 nF total at start-up.
 The initial current is 1.6 V / 15.05 Ω ≈ 106 mA, and the drain-well rise
 106 mA × 5.05 Ω = 0.54 V. With the rail regulated, `D` is what the load
-needs. At N0 with the 4 ns allowance, `D` = 0.548 V and x = 0.107.
+needs. In the zero-parasitic reference at N0 with the 4 ns allowance,
+`D` = 0.548 V and x = 0.107.
 A fully recharged 500 pF branch would deliver 245 pC. In continuous
 operation `e_0` = 0.484 V and the net packet is 216 pC, including 208.3 pC
 of external 10 mA load per half-period. With a skipped pulse, the loose
@@ -789,8 +850,8 @@ ideal source, `op`. Deck sha256 `894a3476…` (`VIN` = 0 V, pull-down gates at
 | 3.3 V | 1.0 nA | ≈ 0 V |
 
 A reviewer's simulation of the first draft's state (output switches on,
-`VIN` = 0 V) drew 0.617 A. This is a static state: no transient of
-shutdown, discharge or restart has been run.
+`VIN` = 0 V) drew 0.617 A. This static probe covers the off state. B.5
+exercises restart precharge.
 
 Known optimism: ideal rails, no Miller coupling from the driven terminal, no
 parasitics, one geometry, 50 mV `VDS`. The screens are inputs to sizing, not
@@ -822,6 +883,51 @@ with no periodic recharge or feedback. Its SOA result does not demonstrate
 full-load delivery. Measure signed charge over both phases with actual
 drivers, including turn-off, skips, startup and the high-line corners.
 
+### B.5 Restart with the bottom plates held low
+
+Use ngspice 47 with `sim/spiceinit`, the pinned library at `tt`,
+27 °C and `VIN` = 3.30 V. Connect both cross-coupled branches, with
+the B.4 geometry and 500/10/5 pF flying/bottom/top capacitances per
+branch. Start both plates and flying nodes at 0 V. Connect each bottom
+plate to ground through 10 Ω. Initialize the 1.1 nF output capacitor
+to the listed pre-bias. For a held output, also connect an ideal source.
+
+For the precharge interval, drive each output gate through 2 kΩ from
+the command below. Use seconds, volts, ohms and amperes. Model the
+forward make-up from `VIN` into `VOUT` with the last expression.
+
+```text
+r(t) = min(VIN − 0.050, 2e6 × t)
+gate_i = VOUT − enable(t) × min(VOUT, max(0, 50 × (r(t) − n_i)))
+I_makeup = min(0.018, max(0, (VIN − VOUT) / 6.8))
+```
+
+For this probe hold `enable` at 1 through 2.100 µs, ramp it to zero
+over 5 ns and sample the handoff at 2.120 µs. Use Gear integration and
+a DC operating point with the specified node voltages imposed by `.ic`. The peak below is the largest
+signed drain-minus-well voltage of either output PMOS over the interval.
+Results at 50 ps maximum step agree with 100 ps to within 0.1 mV.
+
+| Initial output and external load | Both flying nodes at handoff | Output at handoff | Peak drain minus well |
+|---|---|---|---|
+| 4.10 or 5.00 V capacitor, 0 mA | 3.236 V | 3.301 V | −58.46 mV |
+| 4.10 or 5.00 V capacitor, 10 mA | 3.232 V | 3.232 V | +0.07 mV |
+| 4.10 V held, 0 mA | 3.237 V | 4.100 V | −863.27 mV |
+| 5.00 V held, 0 mA | 3.237 V | 5.000 V | −1762.85 mV |
+
+Both nodes reach the D5 handoff window, and the gates are within
+0.1 mV of their wells at the sample. The make-up path and gate control
+are behavioral. Issue #3 must check their implementation, gain, slew
+and settling over PVT, then follow the first delivery through regulation.
+
+**Fixed-kick control.** At 4.10 V initial output and no load, hold both
+gates at their wells, disable make-up, and drive the plates through
+the same 10 Ω with alternating 1.3 V pulses at 24 MHz. Use 1 ns linear
+edges with 4 ns between one falling edge ending and the next rise.
+The first drain exceeds its well by 0.300 V at 1.67 µs and the larger
+peak reaches 0.475 V within 4 µs. B.4's gated delivery edge and this
+off-gate kick exercise different switch states.
+
 ## Appendix C — Worked sizing example
 
 Both columns use two branches with W_N = 1500 µm and W_P = 1000 µm each,
@@ -829,6 +935,7 @@ full gate swing, 4 ns reserved in each half-cycle and 10 µA for other
 output-fed loads. The stacked estimate uses MiM −11 %, clock −20 %,
 `R_drv` × 1.3, ρ_P × 1.44 and estimated ρ_N = 7.6 kΩ·µm. All tabulated
 operating points assume the target 10 mA external load unless indicated.
+The first table is the zero-parasitic transfer reference (equation 2).
 
 | Quantity | N0 | Stacked low line |
 |---|---|---|
@@ -840,33 +947,51 @@ operating points assume the target 10 mA external load unless indicated.
 | `I_gate`, total `I_del` | 0.370 mA, **10.380 mA** | 0.306 mA, **10.316 mA** |
 | `D = I_del × R_out`, `V_DRV` | 0.548 V, 2.248 V | 0.703 V, 2.900 V |
 | `Q_cont`, `e_0`, peak channel current, on-state `V_sd` | 216.2 pC, 0.484 V, 32.2 mA, 162 mV | 268.6 pC, 0.661 V, 32.6 mA, 237 mV |
-| 2 × `VIN` − `V_pass` − half ripple − `D` | 5.972 V | 5.1573 V, **19.8 mV** above `V_SET,max` |
+| 2 × `VIN` − `V_pass` − half ripple − `D` | 5.972 V | 5.1573 V, 19.8 mV above `V_SET,max` |
 | 15 mA external, extrapolation before clipping | `D` = 0.812 V, 47.7 mA peak | `D` = 1.043 V, 48.4 mA peak |
 
 The 15 mA extrapolations exceed the 0.75 V rail cap and the 36 mA current
-limit, so neither is a feasible operating point. At 10 mA the predicted
-channel peaks leave only 3.4–3.8 mA to that limit for simultaneous parasitic
+limit, so neither is a feasible operating point. The zero-parasitic
+10 mA channel peaks leave only 3.4–3.8 mA to that limit for simultaneous parasitic
 charging and variation. If a ramp clips or needs more than 4 ns, measure
 the net packet and recompute headroom. The nominal and low-line columns
 use a constant on-resistance. D6 treats high line separately.
 
+**Periodic plate-charge calculation (A.1).** Use the same stacked
+geometry, 13 Ω driver, 7.272 Ω output switch and 5.067 Ω input switch.
+At 19.2 MHz, each conducting interval is 22.04 ns. The gross target
+includes the output-gate and auxiliary currents. For the clock crossing
+recompute the gate current at each frequency.
+
+| Stacked low line | Zero plate parasitics | 8.90 pF bottom, 4.45 pF top per branch |
+|---|---|---|
+| Delivered at the 2.920 V rail limit (10.316 mA required) | 10.606 mA | 10.247 mA |
+| Rail required at 19.2 MHz | 2.9002 V | 2.9247 V |
+| Rail limit minus required rail | +19.8 mV | **−4.7 mV** |
+| Low-frequency crossing at the rail limit | 18.224 MHz | **19.459 MHz** |
+
+At 19.2 MHz the loaded model is short by 68 µA, or 1.8 pC per delivery.
+Issue #3 must check whether the implementation can deliver the required
+268.6 pC per branch at this corner without exceeding the rail or SOA limits.
+
 For the nominal power budget both external loads run every cycle at 24 MHz.
-Total delivered currents are 5.380 and 10.380 mA. The corresponding rails
-are 1.984 and 2.248 V. The gate and auxiliary rows translate internal
-output current to input power, so the charge-cost row uses external load only.
+Total delivered currents are 5.380 and 10.380 mA. With 10 pF bottom and
+5 pF top per branch, A.1 gives rails of 2.002 and 2.267 V. The gate and
+auxiliary rows translate internal output current to input power, so the
+charge-cost row uses external load only.
 
 | Term at VIN | 5 mA | 10 mA | Basis |
 |---|---|---|---|
 | Output-switch gates | 2.439 mW | 2.439 mW | 2 × 1000 µm × 1.54 fF/µm × 5 V × 24 MHz = 0.3696 mA from `VOUT` (1.848 mW there), charged at 2 × `VIN` |
 | Other output loads | 0.066 mW | 0.066 mW | 10 µA × 2 × `VIN` |
-| Input-switch gates | 0.797 mW | 0.903 mW | `VIN` × 2 × 1500 µm × 1.69 fF/µm × `V_DRV` × 24 MHz |
+| Input-switch gates | 0.804 mW | 0.910 mW | `VIN` × 2 × 1500 µm × 1.69 fF/µm × `V_DRV` × 24 MHz |
 | Driver and level-shifter gates on VIN side | 0.620 mW | 0.620 mW | switching allowance at 24 MHz, scaled with active frequency |
-| Bottom-plate parasitic | 3.143 mW | 3.561 mW | `VIN` × 0.02 × 1 nF × `V_DRV` × 24 MHz |
-| Flying-node parasitic | 1.571 mW | 1.780 mW | same with α_fn = 0.01 |
+| Bottom-plate parasitic | 3.171 mW | 3.591 mW | `VIN` × 0.02 × 1 nF × `V_DRV` × 24 MHz |
+| Flying-node parasitic | 1.586 mW | 1.795 mW | same with α_fn = 0.01 |
 | VIN-domain controller bias | 0.660 mW | 0.660 mW | 0.2 mA × 3.3 V |
-| **`P_fixed`** (unrounded sum) | **9.296 mW** | **10.029 mW** | allowed 8.667 and 17.333 mW |
+| **`P_fixed`** (unrounded sum) | **9.346 mW** | **10.082 mW** | allowed 8.667 and 17.333 mW |
 | External charge cost | 33.000 mW | 66.000 mW | 2 × `VIN` × `I_LOAD` |
-| `P_OUT / P_IN` | **25 / 42.296 = 59.1 %** | **50 / 76.029 = 65.8 %** | external output power and total input power in mW |
+| `P_OUT / P_IN` | **25 / 42.346 = 59.0 %** | **50 / 76.082 = 65.7 %** | external output power and total input power in mW |
 
 Areas: `C_fly` 0.50 mm², `C_OUT` 0.05 mm², MiM total 0.55 mm²; the
 switches, drivers, wells and controller are estimated below 0.10 mm² and sit
