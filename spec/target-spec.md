@@ -58,8 +58,8 @@ binding corner from the letters.
 
 **R/C skew (proposed, §7).** Rows whose result depends on the flying
 capacitance or on a resistor (OUT.1 at 10 mA, OUT.3, ST.1) additionally run at
-S1 with the three R/C-skewed sections `ss_ll`, `ss_hl` and `ss_hh` (capacitor
-−11 %, and resistor low or high). Three points beyond P45.
+S1 with `ss_ll` (low R) and `ss_hl` (high R). Both sections put the MiM
+capacitance at −11 %, giving two points beyond P45.
 
 **Load sweep.** `I_LOAD` ∈ {0, 5, 10} mA, a current sink at `VOUT`; the
 stretch adds 15 mA. The feedback divider is always present and counts as part
@@ -74,8 +74,8 @@ at `VOUT` (the operating decoupling: OUT.1, OUT.3, REG.*, EFF.*), **1 nF**
 — the pin `sim/toolchain.json` checks — through
 `libs.tech/combined/sky130.lib.spice` (file sha256 `48de7c67…`), ngspice 47 or
 later. A record names the library section and the `SOURCES` line it ran
-against. Every run carries an explicit bottom-plate parasitic on each flying
-capacitor (D7).
+against. Every run includes both the bottom-plate and flying-node parasitics
+of each flying capacitor (D7).
 
 **Evaluation.** Unless a row says otherwise:
 
@@ -187,7 +187,7 @@ bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
 | SOA.2 | every body, well and diode junction, in every analysis | forward bias ≤ 0.3 V: for an NMOS its p-substrate body against source and drain; for a PMOS its p+ source and drain against the n-well and the n-well against the substrate | harness default, proposed here for ratification (§3.3: 0.3 V is one to three decades below the 0.5 V conduction) |
 | SOA.3 | any MOSFET in the block | `nfet_g5v0d10v5` or `pfet_g5v0d10v5` only | CLAUDE.md; the checker's `device_family` rule covers the controller too (§3.2) |
 | SOA.4 | every MiM plate pair | ≤ 5.5 V | proposed; nothing is published (§3.1) |
-| SOA.5 | any `VOUT`-referenced PMOS gate | `VOUT` ≤ 5.45 V in every transient | derived from SOA.1: the level shifters and output switches are driven by the full `VOUT`, so their `VGS` magnitude equals `VOUT` and 0.3 V is all the margin SOA.1 leaves |
+| SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving SOA.2's full 0.30 V drain-to-well rise leaves 5.50 − 0.30 = 5.20 V under SOA.1. Audit the actual gate-to-terminal voltages on each device (record 0001, D8). |
 
 The two CLAUDE.md bounds can be tightened in the harness's `Limits`, never
 relaxed. No tighter device-model limit than CLAUDE.md's was found; the
@@ -247,10 +247,10 @@ pump can still deliver. With `R_out` the pump's output resistance (record
 0001, D6), `V_SET,max` = 5.025 V the highest set point the allocation allows,
 and 30 mV half the ripple, holding `VOUT` at the lowest line requires
 `I_LOAD,max` · `R_out` ≤ 2 · 2.97 V − `V_SET,max` − 30 mV = 0.885 V, so
-**`R_out` ≤ 88 Ω at 10 mA at the binding corner**. The worked sizing of
+**`R_out` ≤ 88.5 Ω at 10 mA at the binding corner**. The worked sizing of
 record 0001 gives 46 Ω at N0 and 64 Ω with the worst cases stacked (MiM −11 %,
-clock −20 %, corner resistances): `VOUT,max` = 5.27 V at S1, 248 mV above
-the set point.
+clock −20 %, corner resistances). At low line this gives 5.27 V of available
+open-loop output after the ripple allowance, 248 mV above the set point.
 
 **The one junction this topology must watch (SOA.2).** An output switch
 sits between a flying node and `VOUT`, its well at `VOUT`. During a charge
@@ -290,22 +290,24 @@ control, not a passing block.
    regulated by dropping voltage spends 2 · `VIN` per unit of output charge,
    so its ceiling is `VOUT` / (2 · `VIN`) = 75.8 % at 3.3 V (68.9 % at
    3.63 V). At 5 mA the 60 % row leaves 8.7 mW for everything beyond that
-   charge, and the worked sizing estimates 6.9 mW — 62.7 % — with the MiM
-   bottom-plate ratio at 2 %. At the harness's provisional 5 % it falls to
-   59.6 % and fails. Reviews should confirm the row and its two loads, and
-   accept D7's 2 % parasitic budget as a design requirement.
+   charge. With 2 % bottom-plate and 1 % flying-node parasitics, the worked
+   sizing estimates 7.6 mW of fixed losses, giving 61.6 % efficiency and
+   1.1 mW of margin. Raising the bottom-plate ratio to the harness's
+   provisional 5 % with the same flying-node budget gives 58.6 %. Reviews
+   should confirm the row, its two loads and both D7 parasitic budgets.
 2. **Reference tolerance (IN.3).** ± 1 % is assumed; ± 2 % nearly closes the
    accuracy band (§5). Which source supplies `VREF`?
-3. **Clock frequency range.** The sizing needs the clock at ≥ 24 MHz at every
-   point of P45. An uncompensated ring oscillator on these devices is
-   unlikely to hold ± 20 % (the gf180 block's spanned 141–344 MHz [G1]).
-   Options: a compensated oscillator, an external clock pin (a sixth port),
-   or 1.0 nF of flying capacitance, which the 0.65 mm² target admits and the
-   stretch does not.
+3. **Clock frequency range.** At the stacked corner (712 pF total), dropout
+   sets a floor of about 16.2 MHz, 46 % below the 30 MHz nominal clock
+   (record 0001, D6). The 24 MHz worked corner leaves 7.8 MHz of headroom.
+   Check the oscillator across P45 and the low-capacitance corners, including
+   regulation and skip-loop timing at its slow end. If the clock falls below
+   the dropout floor, options include compensation, an external clock pin
+   (a sixth port), or more flying capacitance.
 4. **Output-switch drive (record 0001, D2).** Clocked output switches instead
    of the cross-coupled gates of the gf180 block. A cross-coupled PMOS
    cannot start without its body diode and forward-biases on every transfer
-   [H, G1]; the clocked drive costs about 3.7 mW of gate charge from `VOUT`
+   [H, G1]; the clocked drive draws 2.8 mW from `VOUT` (3.7 mW at the input)
    and buys the SOA.2 row. A reduced gate swing recovers about 2.0 mW.
 5. **Forward-bias bound 0.3 V (SOA.2).** Ratifies the harness default. The
    reviews may prefer a different number; none is published.
@@ -338,7 +340,7 @@ the device screen ran on the batch fleet against the same revision.
 |---|---|
 | R | this repository's `README.md` at `cc7d112`: the seven target rows |
 | H | this repository's `sim/README.md` and `sim/harness/soa.py` (PR #5): the grid, the checker's metrics and the bring-up findings |
-| L | `~/.ciel/sky130A` = open_pdks `f6eeac7…`: `libs.tech/combined/{sky130.lib.spice, continuous/*}` (sha256 `48de7c67…`), read directly |
+| L | sky130A at the open_pdks revision pinned in §2. The combined library `libs.tech/combined/sky130.lib.spice` (sha256 `48de7c67…`) includes the models under `libs.tech/combined/continuous/`. |
 | S | the 45-point device screen of record 0001, Appendix B (not evidence) |
 | W | SkyWater PDK docs, "Device details": <https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html> — read by `2AMLogic/sky130-gate-driver`'s specification on 2026-12-19 and cited from its §3.2; not re-read for this record |
 | N1 | `2AMLogic/sky130-gate-driver` at `8e5ae8329`: `spec/target-spec.md`, `spec/decision-records/DR-0001-target-spec.md` |

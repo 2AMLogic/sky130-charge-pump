@@ -163,10 +163,11 @@ means dropping the excess somewhere. Three places were weighed:
 - **An output shunt** (the gf180 scheme) burns the excess at every load:
   33.9 % at nominal and 146 mW idle [G1]. Rejected.
 - **Pulse skipping at a full `VIN` drive.** One half-cycle delivers
-  C_stage · (2·`VIN` − `VOUT`) · (1 − x) ≈ 640 pC at the worked point — 0.58 V
-  on the 1 nF start-up load, so start-up cannot end inside ± 4 % — and the
-  bursts run at (2·`VIN` − `VOUT`) / `R_path` ≈ 110 mA, three times D3's
-  rule 2. Rejected on its own.
+  C_stage · (2·`VIN` − `VOUT`) · (1 − x) ≈ 606 pC at the worked point.
+  The resulting 0.55 V step on 1.1 nF (including 100 pF on-die) exceeds
+  the entire start-up accuracy band. The initial current is
+  (2·`VIN` − `VOUT`) / `R_path` ≈ 110 mA, almost three times D3's 40 mA
+  peak limit. Rejected on its own.
 - **A regulated driver rail.** A linear pass element holds the bottom-plate
   drivers' supply at `V_DRV` = `V̄OUT` − `VIN` + δ, and a hysteretic
   comparator (40 mV at `VOUT`) gates the clock. A transfer then delivers
@@ -235,9 +236,9 @@ and corner (specification §3.3) and W in µm.
    level-shifter gates, parasitic capacitance, controller quiescent current.
    Gate charge: P_g = Σ c_g · W · ΔV_g² · `f_clk`, c_g from §3.3 of the
    specification.
-5. *Parasitic loss* (D7): P_bp = α · `C_fly` · `V_DRV`² · `f_clk`, the same
-   number as α · `C_stage` · `V_DRV`² · `f_sw` written per stage: each plate
-   is charged once per clock period.
+5. *Parasitic loss* (D7). Each bottom plate and flying node swings by about
+   `V_DRV` once per clock period. Their combined loss is
+   P_par ≈ (α_bp + α_fn) · `C_fly` · `V_DRV`² · `f_clk`.
 6. *Packet* (A.3): Q = `C_stage` · δ · (1 − exp(−T / (2·`R_d`·`C_stage`))).
 7. *Ripple* (OUT.3): `V_pp` ≈ `V_HYS` + Q / `C_OUT,ext`.
 8. *Junction forward bias* (SOA.2, D3): `V_sd` = `I_pk` · ρ_P,worst / W_P
@@ -260,25 +261,29 @@ driver legs `R_drv` = 10 Ω. Full numbers are in Appendix C; the outcome:
 
 | Row | Requires | Worked point | Margin |
 |---|---|---|---|
-| OUT.1, OUT.2 dropout | `R_out` ≤ 88 Ω at 10 mA | 46 Ω at N0, 64 Ω with MiM −11 %, clock −20 % and corner resistances stacked | 248 mV at S1 |
-| the same, as a floor | `f_clk` · `C_fly` ≥ 17 mS at the binding corner | 24 MHz × 712 pF = 17.1 mS | none: the clock may not fall further |
+| OUT.1, OUT.2 dropout | `R_out` ≤ 88.5 Ω at 10 mA | 46 Ω at N0, 64 Ω with MiM −11 %, clock −20 % and corner resistances stacked | 248 mV at the stacked corner |
+| Same dropout bound as a clock floor | ≈ 11.5 mS for `f_clk` · `C_fly` (≈ 16.2 MHz at 712 pF) | 24 MHz × 712 pF = 17.1 mS | 5.6 mS, or 7.8 MHz at 712 pF |
 | OUT.3 ripple | `V_HYS` + Q / `C_OUT` ≤ 60 mV | 40 + 0.8 mV | 19 mV |
-| EFF.1 | `P_fixed` ≤ 8.7 mW at 5 mA | 6.9 mW at α_bp = 2 % | 1.8 mW: η = 62.7 % at 5 mA, 68.6 % at 10 mA |
-| EFF.1 stretch | `P_fixed` ≤ 3.8 mW | — | 3.1 mW short at 5 mA |
+| EFF.1 | `P_fixed` ≤ 8.7 mW at 5 mA | 7.6 mW at α_bp = 2 % and α_fn = 1 % | 1.1 mW at 5 mA. Estimated η is 61.6 % at 5 mA and 67.96 % at 10 mA. |
+| EFF.1 stretch | `P_fixed` ≤ 3.8 mW at 5 mA | 7.6 mW | 3.8 mW short at 5 mA |
 | SOA.2 drain-well | `I_pk` · ρ_P,worst / W_P ≤ 0.3 V | 40 mA × 6.0 Ω = 240 mV | 60 mV |
 | ST.1 | ramp + settling ≤ 50 µs | 20 + ~3 µs | 27 µs |
 | ST.2 inrush | 2 · `I_OUT` + `I_fixed` ≤ 50 mA | 22 mA with 10 mA loading the output | 28 mA |
 | AREA.1 | MiM + circuitry ≤ 0.65 mm² | 0.45 mm² of MiM + an estimated 0.05–0.10 mm² | about 0.1 mm² |
 
+The clock floor solves equation 2 with `R_out` = 88.5 Ω from equation 3,
+`C_stage` = 356 pF, `R_d` = 19.0 Ω and `R_c` = 18.0 Ω. At 16.2 MHz the
+result is 88.3 Ω, compared with 63.7 Ω at the worked 24 MHz.
+
 **Levers, in order of what they buy.**
 
 | Lever | Change from the worked point | Effect |
 |---|---|---|
-| Output-switch gate swing | 5 V → 2.5 V, W 1200 → 2200 µm at an estimated 9 kΩ·µm | −2.0 mW: η = 70.5 % / 66.0 % (10 / 5 mA). Needs a regulated low level in the level shifter |
+| Output-switch gate swing | 5 V → 2.5 V, W 1200 → 2200 µm at an estimated 9 kΩ·µm | Saves 2.0 mW, giving η = 69.8 % / 64.8 % (10 / 5 mA). Needs a regulated low level in the level shifter |
 | α_bp | 2 % → 0.6 % (plates over bare field) | −1.0 mW |
-| `C_fly` and `f_clk` together | 1.0 nF at 24 MHz | −20 % of every switching term; 0.50 mm² of MiM, inside the target and outside the stretch |
+| `C_fly` and `f_clk` together | 1.0 nF at 24 MHz | Gate losses fall 20 %. Equation 5 gives the same parasitic loss at fixed ratios and swing. Flying MiM occupies 0.50 mm², or 0.55 mm² including `C_OUT`, leaving 0.10 mm² for circuitry under the area target. |
 | Controller quiescent current | 0.2 → 0.1 mA | −0.33 mW |
-| `C_fly` down | 600 pF at 40 MHz | +33 % switching loss for 0.10 mm² |
+| `C_fly` down | 600 pF at 40 MHz | Gate losses rise 33 %. The same `C_fly` · `f_clk` gives the same parasitic loss and saves 0.10 mm² of MiM. |
 
 **Not a lever:** the charge cost 2 · `VIN` · `I`. Only a converter with a
 smaller conversion ratio at high line (a 3/2 ↔ 2/1 gain switch) could beat
@@ -298,10 +303,11 @@ smaller conversion ratio at high line (a 3/2 ↔ 2/1 gain switch) could beat
 - **Budget.** Pre-layout: α_bp ≤ 0.02 and α_fn ≤ 0.01, together P_par ≤
   2.1 mW at N0 at the worked point. The library's metal-3-to-field value
   (0.0126 fF/µm²) puts the floor at 0.6 % for a plate over bare field; metal
-  beneath the plate raises it. The harness's provisional 5 % would cost
-  3.5 mW and fail EFF.1 at 5 mA (59.6 %): issue #3's decks use 2 %.
-- **Skew.** The mandated grid runs at nominal MiM value; the −11 % capacitor
-  section is checked at S1 (specification §2).
+  beneath the plate raises it. At the harness's provisional α_bp = 0.05
+  and α_fn = 0.01, the two parasitics cost 4.16 mW together and efficiency
+  falls to 58.6 % at 5 mA. Issue #3's pre-layout decks use both budgets.
+- **Skew.** The mandated grid runs at nominal MiM value. The two additional
+  S1 cases use −11 % capacitance at opposite resistor skews (specification §2).
 - **After layout.** Extraction replaces both ratios with extracted values on
   the pre-layout and extracted efficiency runs alike, and a record supersedes.
   The plate voltage is reported under SOA.4 in every run.
@@ -330,7 +336,7 @@ binds (analytical, at N0; the audit replaces each estimate):
 | Device | Role | Largest `V_GS` | Largest `V_GD` | Largest `V_DS` | Binding metric |
 |---|---|---|---|---|---|
 | N1, N2 | input switches, gate = opposite flying node | `V_DRV` + `V_sd`: 1.7 V, 2.8 V at the lowest line | ≈ `VOUT` − `VIN` ≈ 1.7 V | ≈ `VOUT` − `VIN`: 1.7 V, 2.2 V at the lowest line | `vbd_forward`: drain below ground at start |
-| P1, P2 | output switches, gate = level-shifted clock | `VOUT` ≤ 5.2 V | `VOUT` + `V_sd` ≈ 5.3 V | ≈ `VOUT` − `VIN`: 2.2 V at the lowest line | `vbd_forward` (D3) and SOA.5 |
+| P1, P2 | output switches, gate = level-shifted clock | `VOUT` ≤ 5.20 V | `VOUT` + `V_sd`, about 5.17 V at N0 for a 40 mA burst | ≈ `VOUT` − `VIN`: 2.2 V at the lowest line | `vgd` (SOA.1) and `vbd_forward` (SOA.2) |
 | driver NMOS | bottom-plate pull-down | `VIN` ≤ 3.63 V | `VIN` ≤ 3.63 V | `V_DRV` ≤ 2.97 V | none close |
 | driver PMOS | bottom-plate pull-up on `V_DRV` | `V_DRV` | `VIN` ≤ 3.63 V | `V_DRV` | none close |
 | level-shifter PMOS | output gates, source at `VOUT` | `VOUT` | `VOUT` | `VOUT` | SOA.5 |
@@ -350,8 +356,11 @@ binds (analytical, at N0; the audit replaces each estimate):
 - **Near-limit re-run.** Any metric within 50 mV of its bound at the
   testbench's maximum timestep is re-run at half that step; the re-run value
   is the recorded one.
-- SOA.5 (`VOUT` ≤ 5.45 V) is a node bound, not one of the checker's metrics;
-  issue #3 adds it to each testbench's checks.
+- Issue #3 checks the SOA.5 peak `VOUT` limit of 5.20 V alongside the
+  terminal metrics in every transient. With an output switch on (gate at
+  0 V), its gate-drain magnitude is `VOUT` + `V_sd`. At 5.20 V and the
+  worked-corner 241 mV rise this is 5.441 V, leaving 59 mV to SOA.1.
+  A measured gate-drain peak of 5.45 V reaches the 50 mV re-run band.
 
 ### D9 — Verification grid
 
@@ -373,8 +382,8 @@ graded at N0, at every point, or at the named sentinels as the table says.
 - **Isolated-well NMOS** — the library's only one is the 20 V `nfet_20v0_iso`,
   outside this block's device class (D3).
 - **Output shunt regulation** — the gf180 scheme; 33.9 % nominal (D4).
-- **Pure pulse skipping** — bursts of 110 mA and 0.58 V packets on the 1 nF
-  load (D4).
+- **Pure pulse skipping** — bursts of 110 mA and 0.55 V packets on the
+  start-up load (D4).
 - **A regulated rail without the skip gate** — regulates well, but keeps
   every switching loss at no load; the gate is one comparator (D4).
 - **Clocked input switches** — a full-`VIN` gate drive halves their
@@ -397,18 +406,18 @@ graded at N0, at every point, or at the named sentinels as the table says.
   becomes this record's 0.3 V and `mim_plate_v` 5.5 V; the decks' `cp_ratio`
   becomes 0.02 with a flying-node capacitance beside it.
 - **Hands to design unresolved:**
-  - the clock frequency range — the budget needs ≥ 24 MHz at every point, and
-    an uncompensated ring oscillator is unlikely to hold it (specification
-    §7, item 3);
-  - the 5 mA efficiency margin, 1.8 mW at the worked point (D6);
+  - the oscillator's low-end frequency and skip-loop timing, with a dropout
+    floor of about 16.2 MHz at the stacked corner (specification §7, item 3);
+  - the 5 mA efficiency margin, 1.1 mW at the worked point (D6);
   - the level shifter's drive scheme, full swing or regulated;
   - the comparator's offset at a 1.2 V common mode on 5 V devices;
   - the pre-charge device's size against a loaded start;
   - the extracted parasitic ratios, unknown until layout.
-- **Costs.** About 3.7 mW of output-side gate charge; six devices beyond the
-  bare cross-coupled core (pre-charge, rail pass device, two level shifters
-  and their bias); break-before-make timing on every phase edge; a driver
-  rail that must itself be sequenced.
+- **Costs.** Driving the output-switch gates costs about 3.7 mW at the
+  input. The design adds six devices to the bare cross-coupled core
+  (pre-charge, rail pass device, two level shifters and their bias).
+  Every phase edge needs break-before-make timing, and the driver rail
+  needs its own sequencing.
 - **What must be redone if a ratified row moves:**
 
 | Row that moves | Redo |
@@ -416,7 +425,7 @@ graded at N0, at every point, or at the named sentinels as the table says.
 | IN.1 | the dropout proof (D6), the driver-rail range (D4) |
 | OUT.1 band or IN.3 | the accuracy allocation (specification §5) and the comparator budget |
 | OUT.2 or OUT.3 | equation 3's budget, `C_fly` and `f_clk`, the hysteresis |
-| EFF.1 | D6's lever table; `C_fly`, the gate swing, α_bp |
+| EFF.1 | D6's lever table, including `C_fly`, the gate swing, α_bp and α_fn |
 | ST.1, ST.2 | the ramp of D5 and the pre-charge |
 | SOA.2 | D3 as a whole: a larger bound reopens the cross-coupled core |
 | AREA.1 | D6's lever table: capacitance against frequency |
@@ -452,11 +461,12 @@ allows 17.3 mW of `P_fixed`; at 5 mA, 8.7 mW; the 68 % stretch allows 7.5 and
 
 ### A.3 Packet size
 
-From a settled state with the output held δ above the rail's regulation
-point, one half-cycle moves Q = `C_stage` · δ · (1 − x) of charge into
+From a fully charged flying capacitor with its boosted voltage initially δ
+above the held output, one half-cycle moves Q = `C_stage` · δ · (1 − x) into
 `VOUT`. With the driver rail at `VIN` and no rail regulation, δ is the whole
-excess 2·`VIN` − `VOUT` = 1.6 V at N0: 640 pC at the worked point, 0.58 V on
-the 1 nF start-up load and 110 mA through a 14 Ω path. With the rail
+excess 2·`VIN` − `VOUT` = 1.6 V at N0. With x = 0.053, the packet is
+400 pF × 1.6 V × 0.947 ≈ 606 pC, or 0.55 V on 1.1 nF total at start-up.
+The initial current is about 110 mA through a 14 Ω path. With the rail
 regulated, δ is the loop's residual, a few tenths of a volt: 76 pC at 0.2 V.
 
 ### A.4 What the market review should compare
@@ -560,20 +570,21 @@ W_N = 1000 µm at ρ_N = 4.35 kΩ·µm (4.35 Ω), W_P = 1200 µm at ρ_P = 5 kΩ
 | capacitive floor 1 / (`f_clk` · `C_fly`) | 41.7 Ω | 58.5 Ω |
 | **`R_out`**, exact | **46 Ω** | **64 Ω** |
 | `I` · `R_out` at 10 mA | 0.46 V | 0.64 V |
-| `VOUT,max` at `VIN` = 2.97 V, less half ripple | 5.45 V | 5.27 V |
+| Available open-loop output at `VIN` = 2.97 V, less half ripple | 5.45 V | 5.27 V |
 | margin over `V_SET,max` = 5.025 V | 0.42 V | 0.25 V |
 
-Losses at N0, referred to the input, with α_bp = 0.02:
+The N0 loss budget refers each term to the input and uses both D7 ratios.
 
 | Term | Value | Note |
 |---|---|---|
 | output-switch gate charge | 2.77 mW from `VOUT` → 3.66 mW | 2 × 1200 µm × 1.54 fF/µm × 5.0² × 30 MHz |
 | input-switch gate charge | 0.39 mW | charged from the flying nodes at `V_DRV` |
 | driver and level-shifter gates | 0.78 mW | includes the pre-driver chain |
-| parasitic capacitance | 1.39 mW | 0.02 × 800 pF × 1.70² × 30 MHz |
+| bottom-plate parasitic | 1.39 mW | 0.02 × 800 pF × 1.70² × 30 MHz |
+| flying-node parasitic | 0.69 mW | 0.01 × 800 pF × 1.70² × 30 MHz |
 | controller quiescent current | 0.66 mW | 0.2 mA |
-| **`P_fixed`** | **6.9 mW** | |
-| η at 10 mA; at 5 mA | 68.6 %; 62.7 % | ceiling 75.8 % |
+| **`P_fixed`** | **7.6 mW** | 7.57 mW before rounding |
+| η at 10 mA and at 5 mA | 67.96 % and 61.6 % | equation 4, ceiling 75.8 % |
 
 Areas: `C_fly` 0.40 mm², `C_OUT` 0.05 mm², MiM total 0.45 mm²; the
 switches, drivers, wells and controller are estimated below 0.10 mm² and sit
