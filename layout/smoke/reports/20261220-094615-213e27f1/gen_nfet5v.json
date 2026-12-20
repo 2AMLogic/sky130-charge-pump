@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "generator": "mos_array",
+  "cell_name": "smoke_nfet5v",
+  "gds_path": "smoke_nfet5v.gds",
+  "pdk": {
+    "name": "sky130A",
+    "variant": "sky130A",
+    "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+  },
+  "dbu_um": 0.001,
+  "bbox_um": {
+    "x0": -1.195,
+    "y0": -1.195,
+    "x1": 2.535,
+    "y1": 3.315
+  },
+  "subcell_naming_scheme": "core-suffix-v1",
+  "device_count": 1,
+  "ports": [
+    {
+      "name": "U0_S",
+      "net": null,
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 180
+    },
+    {
+      "name": "U0_D",
+      "net": null,
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 1.1300000000000001,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 0
+    },
+    {
+      "name": "U0_G",
+      "net": null,
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 0.67,
+      "y_um": 1.7599999999999998,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+    },
+    {
+      "name": "TAP_N",
+      "net": null,
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 0.6699999999999997,
+      "y_um": 2.9799999999999995,
+      "width_um": 0.42,
+      "direction_deg": 90
+    },
+    {
+      "name": "TAP_S",
+      "net": null,
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 0.6699999999999997,
+      "y_um": -0.8600000000000001,
+      "width_um": 0.42,
+      "direction_deg": 270
+    },
+    {
+      "name": "TAP_E",
+      "net": null,
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 2.1999999999999993,
+      "y_um": 1.0599999999999998,
+      "width_um": 0.42,
+      "direction_deg": 0
+    },
+    {
+      "name": "TAP_W",
+      "net": null,
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": -0.8600000000000001,
+      "y_um": 1.0599999999999998,
+      "width_um": 0.42,
+      "direction_deg": 180
+    }
+  ],
+  "navigable_regions": [],
+  "drc_hints": {
+    "min_spacing_um": 0.4,
+    "matched_group_id": "mos_array:1x1:common_centroid",
+    "snapped_to_grid": false,
+    "notes": [],
+    "voltage_flavor": "hvi",
+    "voltage_flavor_mark_present": true,
+    "sd_implant_present": true
+  },
+  "warnings": [],
+  "provenance": {
+    "klt_version": "0.10.8.dev285+g213e27f14aa3",
+    "klt_git_commit": "213e27f14aa3cf0a262a84777996603f456c2a48",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@213e27f14aa3cf0a262a84777996603f456c2a48",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "search root: ~/.ciel",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "install": {
+        "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:48:26Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": null,
+    "input": null
+  }
+}

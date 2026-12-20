@@ -1,0 +1,638 @@
+{
+  "schema_version": 3,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/smoke/reports/20261220-094615-213e27f1/smoke_devices.gds",
+    "scope": "repo"
+  },
+  "reference": {
+    "path": "layout/smoke/reports/20261220-094615-213e27f1/reference.broken-topology.spice",
+    "scope": "repo"
+  },
+  "top": "smoke_devices",
+  "reference_top": "SMOKE_DEVICES",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sky130",
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": false,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 25,
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": null,
+    "power_connectivity": null,
+    "anchor_top_level_pins": true,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": true,
+    "ignore_mos_bulk": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null,
+    "normalize_stacks": false
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "mismatch",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "excluded_pins": [],
+    "well_pin_method": null,
+    "substrate_pin_method": null,
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "inspected_count": 2,
+    "findings": [],
+    "finding_count": 0
+  },
+  "top_level_pin_anchoring": {
+    "enabled": true,
+    "anchored_pin_count": 10
+  },
+  "device_parameter_coverage": [
+    {
+      "class": "nfet__hvi",
+      "device_kind": "mos",
+      "layout_devices": 1,
+      "reference_devices": 1,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "pfet__hvi",
+      "device_kind": "mos",
+      "layout_devices": 1,
+      "reference_devices": 1,
+      "compared": [
+        "L",
+        "W"
+      ],
+      "not_compared": [
+        {
+          "parameter": "AS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "AD",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PS",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "PD",
+          "reason": "secondary"
+        }
+      ]
+    },
+    {
+      "class": "sky130_fd_pr__model__cap_mim",
+      "device_kind": "capacitor",
+      "layout_devices": 1,
+      "reference_devices": 1,
+      "compared": [],
+      "not_compared": [
+        {
+          "parameter": "C",
+          "reason": "placeholder_value"
+        },
+        {
+          "parameter": "A",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "P",
+          "reason": "secondary"
+        }
+      ]
+    }
+  ],
+  "mismatches_omitted": false,
+  "mismatch_count": 9,
+  "error_count": 3,
+  "category_counts": {
+    "device.geometry_not_compared": 1,
+    "device.placeholder_value": 1,
+    "device.unmatched": 1,
+    "hints.rejected": 2,
+    "topology": 3,
+    "topology.top_level_pins_anchored": 1
+  },
+  "category_error_counts": {
+    "device.unmatched": 1,
+    "hints.rejected": 2
+  },
+  "counts": {
+    "nets": {
+      "layout": 10,
+      "reference": 10,
+      "matched": 8
+    },
+    "devices": {
+      "layout": 3,
+      "reference": 3,
+      "matched": 2
+    },
+    "pins": {
+      "layout": 10,
+      "reference": 10,
+      "matched": 10
+    }
+  },
+  "pin_set_difference": {
+    "deck_synthesized_layout_pins": [],
+    "layout_only_pins": [],
+    "layout_only_pins_count": 0,
+    "layout_only_pins_truncated": false,
+    "reference_only_pins": [],
+    "reference_only_pins_count": 0,
+    "reference_only_pins_truncated": false
+  },
+  "ignored_layers": [
+    {
+      "layer": 95,
+      "datatype": 20,
+      "shapes": 2
+    }
+  ],
+  "warnings": [],
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "pnp",
+    "sky130_fd_pr__model__cap_mim",
+    "sky130_fd_pr__model__cap_mim_m4",
+    "resistor",
+    "diode_pw2nd_05v5",
+    "diode_pw2nd_05v5_lvt",
+    "diode_pw2nd_05v5_nvt",
+    "diode_pw2nd_11v0",
+    "diode_pd2nw_05v5",
+    "diode_pd2nw_05v5_lvt",
+    "diode_pd2nw_05v5_hvt",
+    "diode_pd2nw_11v0"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "285ca00dd380f736be1c033c04d551a184b87b0c461af161c9248913cffa7057",
+    "reference_sha256": "71548205d5c5bc517c9d57d1358c6055265025172a49ac8ec64f542a5bcc7c81",
+    "reference_netlist_closure": [
+      {
+        "path": "layout/smoke/reports/20261220-094615-213e27f1/reference.broken-topology.spice",
+        "scope": "repo",
+        "sha256": "71548205d5c5bc517c9d57d1358c6055265025172a49ac8ec64f542a5bcc7c81"
+      }
+    ],
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.10.8.dev285+g213e27f14aa3",
+    "klt_git_commit": "213e27f14aa3cf0a262a84777996603f456c2a48",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@213e27f14aa3cf0a262a84777996603f456c2a48",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sky130",
+      "content_hash": "sha256:4c9f613f8c991fb5bac882b4db0ee4a22cb6b8a6b8c93bc7e7869c2c8ceefc7a",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:285ca00dd380f736be1c033c04d551a184b87b0c461af161c9248913cffa7057",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": false
+  },
+  "mismatches": [
+    {
+      "category": "device.geometry_not_compared",
+      "severity": "warning",
+      "description": "device class 'sky130_fd_pr__model__cap_mim' is a capacitor class, whose ['A', 'P'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this capacitor's geometry could differ between the two sides by any amount and this run would still report 'match'. No parameter of this class was compared at all: the remaining parameter(s) were separately excluded from this run (see the device.placeholder_value/device.parameter_excluded entries), so the two sides were paired on topology alone. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "sky130_fd_pr__model__cap_mim"
+      },
+      "property": null,
+      "details": {
+        "device_kind": "capacitor",
+        "compared_parameters": [],
+        "not_compared_parameters": [
+          "A",
+          "P"
+        ],
+        "layout_devices": 1,
+        "reference_devices": 1
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.placeholder_value",
+      "severity": "warning",
+      "description": "reference device class 'SKY130_FD_PR__MODEL__CAP_MIM' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'C' value is the literal 0 placeholder on all 1 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'C' was therefore excluded from this compare on both sides (layout: 1 instance(s), C 5.38e-14) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'C' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "SKY130_FD_PR__MODEL__CAP_MIM"
+      },
+      "property": null,
+      "details": {
+        "parameter": "C",
+        "device_kind": "capacitor",
+        "reference_devices": 1,
+        "layout_devices": 1,
+        "layout_values": [
+          5.38e-14
+        ]
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.unmatched",
+      "severity": "error",
+      "description": "device has no counterpart on the other side",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": "\\$3",
+        "reference": "3",
+        "class": "sky130_fd_pr__model__cap_mim"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'CT' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "CT",
+        "layout_id": 8,
+        "layout_structural_id": null,
+        "reference": "CT",
+        "reference_id": 1,
+        "reference_structural_id": null,
+        "layout_circuit": null,
+        "layout_anchor": null,
+        "reference_circuit": null,
+        "reference_anchor": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "CT"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "hints.rejected",
+      "severity": "error",
+      "description": "top-level pin 'ND' is declared on both sides, so options.anchor_top_level_pins asserted that its layout net and its reference net are the same node -- and the comparer did not confirm that pairing. The two sides disagree about what this boundary pin is wired to (a permuted bus on a black-box macro is the ordinary cause: every bit wired straight through is topologically interchangeable with its neighbours, so only the pin names can tell them apart). Set options.anchor_top_level_pins: false to compare on topology alone (see docs/cli/lvs.md, \"Top-level pin anchoring\")",
+      "side": "both",
+      "net": {
+        "layout": "ND",
+        "layout_id": 3,
+        "layout_structural_id": null,
+        "reference": "ND",
+        "reference_id": 3,
+        "reference_structural_id": null,
+        "layout_circuit": null,
+        "layout_anchor": null,
+        "reference_circuit": null,
+        "reference_anchor": null
+      },
+      "device": null,
+      "property": null,
+      "details": {
+        "anchored_top_level_pin": "ND"
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'nfet'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "nfet"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'pfet'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "pfet"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology",
+      "severity": "warning",
+      "description": "device class has no counterpart on the other side, but no devices of this class were extracted either -- not a real topology mismatch: 'pnp'",
+      "side": "layout",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "pnp"
+      },
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology.top_level_pins_anchored",
+      "severity": "warning",
+      "description": "10 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "pins": [
+          "CB",
+          "CT",
+          "NB",
+          "ND",
+          "NG",
+          "NS",
+          "PB",
+          "PD",
+          "PG",
+          "PS"
+        ],
+        "pin_count": 10,
+        "pins_truncated": false
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "CB",
+      "layout_id": 7,
+      "layout_structural_id": "$3.a",
+      "layout_circuit": "smoke_devices",
+      "layout_anchor": {
+        "cell": "smoke_devices",
+        "layer": 70,
+        "datatype": 20,
+        "bbox_um": {
+          "left": 10.675,
+          "bottom": 0.0,
+          "right": 16.675,
+          "top": 6.0
+        }
+      },
+      "reference": "CB",
+      "reference_id": 0,
+      "reference_structural_id": "3.a",
+      "reference_circuit": "SMOKE_DEVICES",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "NB",
+      "layout_id": 9,
+      "layout_structural_id": "$4.b",
+      "layout_circuit": "smoke_devices",
+      "layout_anchor": {
+        "cell": "smoke_devices",
+        "layer": 66,
+        "datatype": 44,
+        "bbox_um": {
+          "left": -0.945,
+          "bottom": 0.405,
+          "right": -0.775,
+          "top": 0.575
+        }
+      },
+      "reference": "NB",
+      "reference_id": 2,
+      "reference_structural_id": "1.b",
+      "reference_circuit": "SMOKE_DEVICES",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "NG",
+      "layout_id": 0,
+      "layout_structural_id": "$4.g",
+      "layout_circuit": "smoke_devices",
+      "layout_anchor": {
+        "cell": "smoke_devices",
+        "layer": 66,
+        "datatype": 20,
+        "bbox_um": {
+          "left": 0.42,
+          "bottom": -0.15,
+          "right": 0.92,
+          "top": 1.0
+        }
+      },
+      "reference": "NG",
+      "reference_id": 4,
+      "reference_structural_id": "1.g",
+      "reference_circuit": "SMOKE_DEVICES",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "NS",
+      "layout_id": 2,
+      "layout_structural_id": "$4.s",
+      "layout_circuit": "smoke_devices",
+      "layout_anchor": {
+        "cell": "smoke_devices",
+        "layer": 66,
+        "datatype": 44,
+        "bbox_um": {
+          "left": 0.125,
+          "bottom": 0.415,
+          "right": 0.295,
+          "top": 0.585
+        }
+      },
+      "reference": "NS",
+      "reference_id": 5,
+      "reference_structural_id": "1.s",
+      "reference_circuit": "SMOKE_DEVICES",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "PB",
+      "layout_id": 6,
+      "layout_structural_id": "$5.b",
+      "layout_circuit": "smoke_devices",
+      "layout_anchor": {
+        "cell": "smoke_devices",
+        "layer": 66,
+        "datatype": 44,
+        "bbox_um": {
+          "left": 4.99,
+          "bottom": 0.405,
+          "right": 5.16,
+          "top": 0.575
+        }
+      },
+      "reference": "PB",
+      "reference_id": 6,
+      "reference_structural_id": "2.b",
+      "reference_circuit": "SMOKE_DEVICES",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "PD",
+      "layout_id": 5,
+      "layout_structural_id": "$5.d",
+      "layout_circuit": "smoke_devices",
+      "layout_anchor": {
+        "cell": "smoke_devices",
+        "layer": 66,
+        "datatype": 44,
+        "bbox_um": {
+          "left": 6.98,
+          "bottom": 0.415,
+          "right": 7.15,
+          "top": 0.585
+        }
+      },
+      "reference": "PD",
+      "reference_id": 7,
+      "reference_structural_id": "2.d",
+      "reference_circuit": "SMOKE_DEVICES",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "PG",
+      "layout_id": 1,
+      "layout_structural_id": "$5.g",
+      "layout_circuit": "smoke_devices",
+      "layout_anchor": {
+        "cell": "smoke_devices",
+        "layer": 66,
+        "datatype": 20,
+        "bbox_um": {
+          "left": 6.355,
+          "bottom": -0.15,
+          "right": 6.855,
+          "top": 1.0
+        }
+      },
+      "reference": "PG",
+      "reference_id": 8,
+      "reference_structural_id": "2.g",
+      "reference_circuit": "SMOKE_DEVICES",
+      "reference_anchor": null,
+      "pin": true
+    },
+    {
+      "layout": "PS",
+      "layout_id": 4,
+      "layout_structural_id": "$5.s",
+      "layout_circuit": "smoke_devices",
+      "layout_anchor": {
+        "cell": "smoke_devices",
+        "layer": 66,
+        "datatype": 44,
+        "bbox_um": {
+          "left": 6.06,
+          "bottom": 0.415,
+          "right": 6.23,
+          "top": 0.585
+        }
+      },
+      "reference": "PS",
+      "reference_id": 9,
+      "reference_structural_id": "2.s",
+      "reference_circuit": "SMOKE_DEVICES",
+      "reference_anchor": null,
+      "pin": true
+    }
+  ]
+}

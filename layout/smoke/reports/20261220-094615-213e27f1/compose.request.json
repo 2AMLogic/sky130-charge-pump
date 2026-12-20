@@ -1,0 +1,86 @@
+{
+  "schema": "klt.gen_compose.request/1",
+  "pdk": {
+    "variant": "sky130A"
+  },
+  "blocks": [
+    {
+      "id": "nfet5v",
+      "generator_report": "gen_nfet5v.json"
+    },
+    {
+      "id": "pfet5v",
+      "generator_report": "gen_pfet5v.json"
+    },
+    {
+      "id": "mim",
+      "generator_report": "gen_mim.json"
+    }
+  ],
+  "placement": {
+    "strategy": "row",
+    "order": [
+      "nfet5v",
+      "pfet5v",
+      "mim"
+    ],
+    "spacing_um": 2.0
+  },
+  "connectivity": [],
+  "pins": [
+    {
+      "net": "ND",
+      "block": "nfet5v",
+      "port": "U0_D"
+    },
+    {
+      "net": "NG",
+      "block": "nfet5v",
+      "port": "U0_G"
+    },
+    {
+      "net": "NS",
+      "block": "nfet5v",
+      "port": "U0_S"
+    },
+    {
+      "net": "NB",
+      "block": "nfet5v",
+      "port": "TAP_N"
+    },
+    {
+      "net": "PD",
+      "block": "pfet5v",
+      "port": "U0_D"
+    },
+    {
+      "net": "PG",
+      "block": "pfet5v",
+      "port": "U0_G"
+    },
+    {
+      "net": "PS",
+      "block": "pfet5v",
+      "port": "U0_S"
+    },
+    {
+      "net": "PB",
+      "block": "pfet5v",
+      "port": "TAP_N"
+    },
+    {
+      "net": "CB",
+      "block": "mim",
+      "port": "C0_BOT"
+    },
+    {
+      "net": "CT",
+      "block": "mim",
+      "port": "C0_TOP"
+    }
+  ],
+  "options": {
+    "cell_name": "smoke_devices",
+    "output": "smoke_devices.gds"
+  }
+}
