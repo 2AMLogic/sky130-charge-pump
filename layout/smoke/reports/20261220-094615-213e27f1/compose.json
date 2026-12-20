@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "generator": "gen-compose",
+  "cell_name": "smoke_devices",
+  "gds_path": "smoke_devices.gds",
+  "pdk": {
+    "name": "sky130A",
+    "variant": "sky130A",
+    "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+  },
+  "dbu_um": 0.001,
+  "bbox_um": {
+    "x0": -1.195,
+    "y0": -1.4000000000000001,
+    "x1": 16.675,
+    "y1": 7.42
+  },
+  "ports": [
+    {
+      "name": "ND",
+      "net": "ND",
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 1.1300000000000001,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 0,
+      "block": "nfet5v",
+      "port": "U0_D"
+    },
+    {
+      "name": "NG",
+      "net": "NG",
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 0.67,
+      "y_um": 1.7599999999999998,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90,
+      "block": "nfet5v",
+      "port": "U0_G"
+    },
+    {
+      "name": "NS",
+      "net": "NS",
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 0.21000000000000002,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 180,
+      "block": "nfet5v",
+      "port": "U0_S"
+    },
+    {
+      "name": "NB",
+      "net": "NB",
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 0.6699999999999997,
+      "y_um": 2.9799999999999995,
+      "width_um": 0.42,
+      "direction_deg": 90,
+      "block": "nfet5v",
+      "port": "TAP_N"
+    },
+    {
+      "name": "PD",
+      "net": "PD",
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 7.065,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 0,
+      "block": "pfet5v",
+      "port": "U0_D"
+    },
+    {
+      "name": "PG",
+      "net": "PG",
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 6.605,
+      "y_um": 1.7599999999999998,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90,
+      "block": "pfet5v",
+      "port": "U0_G"
+    },
+    {
+      "name": "PS",
+      "net": "PS",
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 6.1450000000000005,
+      "y_um": 0.5,
+      "width_um": 1.0,
+      "direction_deg": 180,
+      "block": "pfet5v",
+      "port": "U0_S"
+    },
+    {
+      "name": "PB",
+      "net": "PB",
+      "layer": {
+        "layer": 67,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 6.605,
+      "y_um": 2.9799999999999995,
+      "width_um": 0.42,
+      "direction_deg": 90,
+      "block": "pfet5v",
+      "port": "TAP_N"
+    },
+    {
+      "name": "CB",
+      "net": "CB",
+      "layer": {
+        "layer": 70,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 10.925,
+      "y_um": 3.0,
+      "width_um": 6.0,
+      "direction_deg": 180,
+      "block": "mim",
+      "port": "C0_BOT"
+    },
+    {
+      "name": "CT",
+      "net": "CT",
+      "layer": {
+        "layer": 71,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 13.675,
+      "y_um": 7.21,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90,
+      "block": "mim",
+      "port": "C0_TOP"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "nfet5v",
+      "source": "generator_report",
+      "generator": "mos_array",
+      "cell_name": "smoke_nfet5v",
+      "source_path": "smoke_nfet5v.gds",
+      "source_digest": "sha256:34df3a533eeaaf9865785f68b518c832b09d2d14af22b2bda9684d385ed73d6d",
+      "offset_um": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "bbox_um": {
+        "x0": -1.195,
+        "y0": -1.195,
+        "x1": 2.535,
+        "y1": 3.315
+      },
+      "orientation": "none",
+      "placed_cell_name": "nfet5v__smoke_nfet5v",
+      "abuts": []
+    },
+    {
+      "id": "pfet5v",
+      "source": "generator_report",
+      "generator": "mos_array",
+      "cell_name": "smoke_pfet5v",
+      "source_path": "smoke_pfet5v.gds",
+      "source_digest": "sha256:9be8731eddca46f648a51e53935426f479d0edfaceba2265b05f8bfd9e6024cd",
+      "offset_um": {
+        "x": 5.9350000000000005,
+        "y": 0.0
+      },
+      "bbox_um": {
+        "x0": 4.535,
+        "y0": -1.4000000000000001,
+        "x1": 8.675,
+        "y1": 3.52
+      },
+      "orientation": "none",
+      "placed_cell_name": "pfet5v__smoke_pfet5v",
+      "abuts": []
+    },
+    {
+      "id": "mim",
+      "source": "generator_report",
+      "generator": "cap_array",
+      "cell_name": "smoke_mim",
+      "source_path": "smoke_mim.gds",
+      "source_digest": "sha256:4ed9942a7b60b71bb93e37cdc24bee21e7706067a8cdddc9e70a5bb1bb9f82b9",
+      "offset_um": {
+        "x": 10.675,
+        "y": 0.0
+      },
+      "bbox_um": {
+        "x0": 10.675,
+        "y0": 0.0,
+        "x1": 16.675,
+        "y1": 7.42
+      },
+      "orientation": "none",
+      "placed_cell_name": "mim__smoke_mim",
+      "abuts": []
+    }
+  ],
+  "nets": [],
+  "pins": [
+    {
+      "net": "ND",
+      "block": "nfet5v",
+      "port": "U0_D",
+      "labelled": true
+    },
+    {
+      "net": "NG",
+      "block": "nfet5v",
+      "port": "U0_G",
+      "labelled": true
+    },
+    {
+      "net": "NS",
+      "block": "nfet5v",
+      "port": "U0_S",
+      "labelled": true
+    },
+    {
+      "net": "NB",
+      "block": "nfet5v",
+      "port": "TAP_N",
+      "labelled": true
+    },
+    {
+      "net": "PD",
+      "block": "pfet5v",
+      "port": "U0_D",
+      "labelled": true
+    },
+    {
+      "net": "PG",
+      "block": "pfet5v",
+      "port": "U0_G",
+      "labelled": true
+    },
+    {
+      "net": "PS",
+      "block": "pfet5v",
+      "port": "U0_S",
+      "labelled": true
+    },
+    {
+      "net": "PB",
+      "block": "pfet5v",
+      "port": "TAP_N",
+      "labelled": true
+    },
+    {
+      "net": "CB",
+      "block": "mim",
+      "port": "C0_BOT",
+      "labelled": true
+    },
+    {
+      "net": "CT",
+      "block": "mim",
+      "port": "C0_TOP",
+      "labelled": true
+    }
+  ],
+  "unrouted_nets": [],
+  "drc_hints": {
+    "min_spacing_um": null,
+    "matched_groups": [
+      {
+        "matched_group_id": "mos_array:1x1:common_centroid",
+        "blocks": [
+          "nfet5v",
+          "pfet5v"
+        ],
+        "placement_symmetric": null
+      },
+      {
+        "matched_group_id": "cap_array:1",
+        "blocks": [
+          "mim"
+        ],
+        "placement_symmetric": null
+      }
+    ],
+    "notes": []
+  },
+  "warnings": [],
+  "provenance": {
+    "klt_version": "0.10.8.dev285+g213e27f14aa3",
+    "klt_git_commit": "213e27f14aa3cf0a262a84777996603f456c2a48",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@213e27f14aa3cf0a262a84777996603f456c2a48",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "search root: ~/.ciel",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "install": {
+        "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:48:26Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": null,
+    "input": null
+  }
+}

@@ -51,6 +51,16 @@ DEFAULT_NOMINAL_SUPPLY_V: float = 3.3   # 3.3 V input rail boosted to regulated 
 #: generated deck (see runner.compose_deck). The generic core sweeps only
 #: "mos" by default; a block adds families (and per-corner sections for them)
 #: as it needs them.
+#:
+#: sky130-charge-pump (issue #2) keeps the single "mos" family even though it
+#: sweeps three device families. A sky130 ``.lib`` section is one *combined*
+#: corner -- continuous/parameters_{fet,res,cap}_*.spice fix the MOS, poly-
+#: resistor and capacitor skews together -- and includes every model file, so
+#: a deck can include exactly one section per corner. A Corner's one section
+#: is therefore the combined name (``ss_hh``: slow N/P, high R, high C), and
+#: the MIM-capacitor / poly-resistor corners are registered by that name below
+#: (SKY130_RC_SKEWS) instead of as a second family, the gf180 form whose
+#: sm141064 library splits the two.
 FAMILIES: tuple[str, ...] = ("mos",)
 
 
@@ -68,6 +78,11 @@ class Corner:
 #: most open PDKs use exactly these strings as their `.lib` section names --
 #: if this PDK's model library uses different ones, edit the tuples below
 #: rather than the surrounding mechanics.
+#:
+#: On sky130 these five sections pair each MOS skew with *nominal* poly-
+#: resistor and MIM-capacitor values (res_typical__cap_typical), which is the
+#: process axis of this block's 45-corner grid (SKY130_45_GRID in
+#: harness.charge_pump): 5 x {VIN 2.97 / 3.30 / 3.63 V} x {-40 / 27 / 125 C}.
 CORNERS: dict[str, Corner] = {
     "tt": Corner("tt", ("tt",), "typical NMOS / typical PMOS"),
     "ff": Corner("ff", ("ff",), "fast NMOS / fast PMOS"),
@@ -83,6 +98,29 @@ CORNER_SETS: dict[str, tuple[str, ...]] = {
     "mos": ("tt", "ff", "ss", "fs", "sf"),
 }
 DEFAULT_CORNER_SET = "mos"
+
+#: sky130-charge-pump (issue #2): the poly-resistor x capacitor skews the
+#: combined sky130 library pairs with each MOS skew, as (section suffix,
+#: resistor, capacitor). The MIM area density (sw_cap_mim_ca) and the poly
+#: sheet resistance (sw_sky130_fd_pr__res_high_po_rs) move only on this axis:
+#: at the pinned revision MIM is 2 fF/um^2 nominal, -11 % / +11.5 % at cap
+#: low / high, and res_high_po is 325 ohm/sq, -48 / +45 at res low / high.
+#: A manifest that needs the flying-capacitor or load skew asks for these
+#: corners by name (``--corners ss_hh,ff_ll``); the mandated 45-corner grid
+#: stays on the five nominal-R/C sections above.
+SKY130_RC_SKEWS: tuple[tuple[str, str, str], ...] = (
+    ("ll", "low resistance", "low capacitance"),
+    ("hh", "high resistance", "high capacitance"),
+    ("hl", "high resistance", "low capacitance"),
+    ("lh", "low resistance", "high capacitance"),
+)
+
+#: Sections the library's header comment advertises that it does not declare
+#: at the pinned revision (open_pdks f6eeac7dad, libs.tech/combined/
+#: sky130.lib.spice checked 2026-12-20: ``sf_lh`` has no ``.lib sf_lh``).
+#: They are not registered, so a manifest cannot ask for one; the section
+#: check in harness.charge_pump refuses it by name were it somehow included.
+SKY130_RC_UNDECLARED: tuple[str, ...] = ("sf_lh",)
 
 
 def register_corner(
@@ -111,6 +149,36 @@ def register_corner_set(name: str, corner_names: tuple[str, ...]) -> None:
     if unknown:
         raise KeyError(f"corner set {name!r} references unknown corner(s): {unknown}")
     CORNER_SETS[name] = tuple(corner_names)
+
+
+# sky130-charge-pump (issue #2): register the R/C-skewed combined sections
+# through the standard extension point. The library writes a skewed section
+# ``<mos>_<rc>`` (``ss_hh``, ``ff_ll``, ...) except for typical MOS, whose
+# sections are the bare ``ll`` / ``hh`` / ``hl`` / ``lh``. ``mos_rc`` is the
+# process x RC cross product (25 combinations less the undeclared ``sf_lh``:
+# 24 corners) for a manifest that needs the capacitor or resistor axis; it is
+# not the mandated grid.
+
+
+def sky130_rc_sections(mos: str) -> tuple[str, ...]:
+    """The R/C-skewed library sections paired with MOS skew ``mos`` that the
+    pinned library declares, in :data:`SKY130_RC_SKEWS` order."""
+    return tuple(
+        section
+        for section in (suffix if mos == "tt" else f"{mos}_{suffix}" for suffix, _, _ in SKY130_RC_SKEWS)
+        if section not in SKY130_RC_UNDECLARED
+    )
+
+
+for _mos in CORNER_SETS["mos"]:
+    for _section in sky130_rc_sections(_mos):
+        _suffix = _section.rsplit("_", 1)[-1]
+        _res, _cap = next((r, c) for s, r, c in SKY130_RC_SKEWS if s == _suffix)
+        register_corner(_section, (_section,), f"{CORNERS[_mos].description}, {_res}, {_cap}")
+register_corner_set(
+    "mos_rc",
+    tuple(corner for mos in CORNER_SETS["mos"] for corner in (mos, *sky130_rc_sections(mos))),
+)
 
 
 class CornerSelectionError(KeyError, ValueError):

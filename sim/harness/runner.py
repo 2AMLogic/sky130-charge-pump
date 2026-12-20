@@ -7,6 +7,10 @@ line the harness itself owns (models, corner ``.lib`` sections, ``.temp``,
 the ``.control`` measurement block) is generated here; the fragment supplies
 only the circuit. :func:`run_point` / :func:`run_grid` invoke ngspice on the
 composed deck and parse its ``print`` output back into named measurements.
+When the block ships ``sim/spiceinit``, every point's workdir gets it as
+``.spiceinit`` (:data:`SPICEINIT_FILENAME`), so the settings ngspice starts
+with are versioned with the harness rather than inherited from the home
+directory.
 
 EXTENSION POINT -- ``extra_subckts``: a callable ``(pdk) -> list[str]`` a
 block passes to :func:`compose_deck` to inject block-specific subckt
@@ -40,8 +44,19 @@ from .testbench import (
     validate_fragment_param_ownership,
 )
 
+HARNESS_DIR = Path(__file__).resolve().parent
+SIM_DIR = HARNESS_DIR.parent
+
 NGSPICE = "ngspice"
 DEFAULT_TIMEOUT_S = 300
+#: ngspice reads ``.spiceinit`` from its working directory at start-up. A PDK
+#: whose model libraries are run with particular settings there (the sky130
+#: canaries: ``set ngbehavior=hsa``, the KLU solver) keeps them in
+#: ``sim/spiceinit``; :func:`run_point` copies that file into every point's
+#: workdir as ``.spiceinit``, so a result depends on the versioned settings
+#: and never on whatever happens to be in ``~/.spiceinit``. No such file:
+#: nothing is written and ngspice keeps its own start-up behaviour.
+SPICEINIT_FILENAME = "spiceinit"
 
 # `print` output for a length-1 vector: "m_vout = 6.9043645202e-01"
 _MEAS_RE = re.compile(r"^\s*m_(\w+)\s*=\s*([-+]?[0-9.]+(?:[eE][-+]?[0-9]+)?)\s*$")
@@ -246,6 +261,12 @@ def _timeout_stream(data) -> str:
     return str(data)
 
 
+def spiceinit_source(sim_dir: Path | None = None) -> Path | None:
+    """``sim/spiceinit`` when the block ships one, else ``None``."""
+    candidate = (sim_dir or SIM_DIR) / SPICEINIT_FILENAME
+    return candidate if candidate.is_file() else None
+
+
 def run_point(
     tb: Testbench,
     pdk: Pdk,
@@ -267,12 +288,17 @@ def run_point(
     alone does not freeze the generated model sections, ``.temp``,
     parameters and control block), and the result's ``deck`` names that
     retained copy. ``log_dir`` defaults to ``workdir`` so a throwaway run
-    does not touch the evidence tree.
+    does not touch the evidence tree. When the block ships
+    ``sim/spiceinit`` (:data:`SPICEINIT_FILENAME`), it is copied into
+    ``workdir`` as ``.spiceinit`` before ngspice starts.
     """
     workdir = absolute_path(workdir)
     log_dir = workdir if log_dir is None else absolute_path(log_dir)
     workdir.mkdir(parents=True, exist_ok=True)
     log_dir.mkdir(parents=True, exist_ok=True)
+    spiceinit = spiceinit_source()
+    if spiceinit is not None:
+        shutil.copyfile(spiceinit, workdir / ".spiceinit")
     deck_path = workdir / f"{point.corner_id}.spice"
     log_path = log_dir / f"{point.corner_id}.log"
     deck_text = compose_deck(

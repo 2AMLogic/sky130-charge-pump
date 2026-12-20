@@ -1,0 +1,40 @@
+name: CI
+
+# Hermetic gate for every pull request, merge-queue trial merge and push to
+# main. Nothing here installs ngspice, xschem, klt or a PDK: the layout tests
+# check the toolchain pin against a stand-in klt and read the committed smoke
+# record, and the sim tests compose all 45 decks against a stand-in sky130
+# install and prove the SOA checker on planted faults. The tests that need the
+# real tools (the live SOA probes, the installed-library check, the host klt
+# check) skip, printing their reason (-rs), wherever a tool is absent: running
+# them is a deliberate act on a host that has the pinned tools (sim/README.md,
+# layout/README.md), never something CI mints.
+#
+# package.json's `check:ci` is the authoritative command, so the workflow and
+# a local run cannot drift apart.
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: Hermetic harness (no PDK, no ngspice, no klt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # sim/toolchain.json pins python_min 3.12; the harness and its tests
+          # are stdlib-only, so pytest is the single install.
+          python-version: "3.12"
+      - name: Install pytest
+        run: python3 -m pip install "pytest==9.2.0"
+      - name: Layout pin and smoke record, 45-corner deck generator, SOA checker
+        run: npm run check:ci

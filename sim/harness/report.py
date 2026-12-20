@@ -591,6 +591,7 @@ def analyze_results(
     points,
     results: list[PointResult],
     allow_unswept_axes: bool = False,
+    *, extra_failures=(),
 ) -> dict:
     """The one result analysis behind both a run's terminal diagnostics and
     its saved record: summary, per-axis sensitivity, limit-check failures
@@ -607,6 +608,7 @@ def analyze_results(
     failures = evaluate_checks(
         tb.checks, results, summary, sensitivity, allow_unswept_axes=allow_unswept_axes
     )
+    failures.extend(extra_failures)
     # Reconcile before any verdict: limit checks skip absent points, so a
     # short/duplicated/foreign result list would otherwise pass vacuously.
     reconciliation = reconcile_results(points, results)
@@ -638,6 +640,7 @@ def build_record(
     allow_unswept_axes: bool = False,
     toolchain: dict | None = None,
     evidence_dir: Path | None = None,
+    *, extra_failures=(),
 ) -> dict:
     """Assemble the record dict.
 
@@ -645,7 +648,8 @@ def build_record(
     :func:`reserve_record_id`); when given, the record names it and every
     point's ``deck`` / ``log`` is an experiment-relative path into it.
     """
-    analysis = analyze_results(tb, points, results, allow_unswept_axes=allow_unswept_axes)
+    analysis = analyze_results(tb, points, results, allow_unswept_axes=allow_unswept_axes,
+                               extra_failures=extra_failures)
     failures = analysis["failures"]
     n_ok = analysis["n_ok"]
     extensions = extensions if extensions is not None else tb.evidence
@@ -718,6 +722,8 @@ def _fmt(value) -> str:
 def describe_failure(failure: dict) -> str:
     axis = failure.get("axis")
     where = f" on the {axis} axis" if axis else ""
+    if failure["kind"] == "SOA":
+        where = f" at {failure['at']}"
     note = failure.get("note")
     if note:
         return f"{failure['measurement']} {failure['kind']}{where}: {note}"
