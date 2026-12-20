@@ -143,17 +143,22 @@ bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
 
 | Drive | Device | N0 | range over P45 |
 |---|---|---|---|
-| cross-coupled, `VGS` = `VOUT` − `VIN` | NMOS | 4.35 k | 2.48 k (`sf`, −40 °C, 2.97 V) … 9.96 k (`fs`, 125 °C, 3.63 V) |
-| full rail, `VGS` = `VIN` | NMOS | 2.19 k | 1.61 k … 3.36 k |
+| cross-coupled, source at `VIN`, `VGS` = `VOUT` − `VIN` | NMOS | 9.59 k | 5.17 k at 2.97 V; 139 k at 3.63 V (N0 only, not re-screened over P45) |
+| full rail, source at `VIN`, `VGS` = `VIN` | NMOS | 2.62 k | 2.87 k at 2.97 V; 2.44 k at 3.63 V (N0 only) |
 | cross-coupled, `VSG` = `VOUT` − `VIN` | PMOS | 16.2 k | 9.15 k … 51.5 k (`sf`, −40 °C, 3.63 V) |
 | full rail, `VSG` = `VIN` | PMOS | 6.77 k | 4.89 k … 9.79 k (`ss`, 125 °C, 2.97 V) |
+| full `VOUT` drive, `VSG` = `VOUT` = 5.0 V | PMOS | 5.05 k | not screened over P45 |
 
-  The cross-coupled PMOS is 3.7× the cross-coupled NMOS at N0 (16.2 k
-  against 4.35 k), and at high line, cold it reaches 51.5 kΩ·µm. At `VIN` =
-  2.97 V the worst input switch is 5.00 kΩ·µm (`fs`, 125 °C) and the worst
-  full-rail-driven PMOS 9.79 kΩ·µm (`ss`, 125 °C). An output switch driven
-  by the full `VOUT` (about 5 V) was not screened; record 0001 (D6)
-  extrapolates it from the 3.3 V row and marks it an estimate.
+  The input switches' source is at `VIN` and their body at ground, so their
+  resistance carries a body effect: at `VGS` = `VOUT` − `VIN` it is 5.17 k at
+  2.97 V, 9.59 k at 3.30 V and 139 k at 3.63 V, against 3.40 k, 4.35 k and
+  6.60 k with the source grounded (the first screen's stimulus, superseded in
+  record 0001, Appendix B). The cross-coupled PMOS is 1.7× the cross-coupled
+  NMOS at N0 (16.2 k against 9.59 k), and at high line, cold it reaches
+  51.5 kΩ·µm. At `VIN` = 2.97 V the worst full-rail-driven PMOS is
+  9.79 kΩ·µm (`ss`, 125 °C). The worst input-switch resistance over P45 at
+  2.97 V is not measured: record 0001 (D6) estimates 7.6 k from the
+  superseded 5.00 k (`fs`, 125 °C) times the 1.52 body-effect ratio at N0.
 - **Corner letters [S, N2].** At `VGS` = 0.80 V the NMOS drain current is
   lowest in `fs` and highest in `sf`, at every temperature: this library
   orders the NMOS corners against the names. `2AMLogic/sky130-ldo`'s
@@ -162,12 +167,12 @@ bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
 - **Mismatch [L].** Threshold mismatch coefficient 8.2 mV·µm (NMOS, SkyWater
   "data") and 12 mV·µm (PMOS, "estimated"), scaling as 1/√(W·L) per
   instance; poly resistor 2.06 %, MiM 0.47 %, same scaling.
-- **Junctions [S].** The NMOS body junction has no modeled forward
-  conduction: 0.31 pA at 0.3 V and 0.71 pA at 0.7 V for a 100 µm device, the
-  same at every one of the 45 points. A forward-biased NMOS body diode
-  injects nothing in simulation, so no simulated current can show one; the
-  audit (SOA.2) bounds its *voltage*. The PMOS p+ / n-well junction is
-  modeled: per 100 µm of width it conducts 0.05–3.7 nA at 0.3 V forward
+- **Junctions [S].** The NMOS p-body junction conducts forward: per 100 µm of
+  width at N0, 0.47 nA at 0.3 V, 0.62 µA at 0.5 V and 444 µA at 0.7 V
+  (record 0001, B.2; the first screen's "no modeled conduction" drove the
+  body in reverse, 0.71 pA at −0.7 V, and is withdrawn). The audit (SOA.2)
+  bounds the *voltage* and reads the current. The PMOS p+ / n-well junction
+  is modeled too: per 100 µm of width it conducts 0.05–3.7 nA at 0.3 V forward
   (about 0.05 nA at 27 °C, most at 125 °C), 2.5 nA to 0.85 µA at 0.5 V, and
   70 nA to 0.60 mA at 0.7 V.
 - **MiM [L].** The model is one ideal capacitor: no parasitic, no voltage
@@ -184,7 +189,7 @@ bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
 | ID | Rule | Bound | Basis |
 |---|---|---|---|
 | SOA.1 | every `*_g5v0d10v5` terminal, in every analysis | `VGS` and `VGD` magnitudes ≤ 5.5 V; `VDS` ≤ 10.5 V | CLAUDE.md; model validity is 11.0 V [W] |
-| SOA.2 | every body, well and diode junction, in every analysis | forward bias ≤ 0.3 V: for an NMOS its p-substrate body against source and drain; for a PMOS its p+ source and drain against the n-well and the n-well against the substrate | harness default, proposed here for ratification (§3.3: 0.3 V is one to three decades below the 0.5 V conduction) |
+| SOA.2 | every body, well and diode junction, in every analysis | forward bias ≤ 0.3 V: for an NMOS its p-substrate body against source and drain; for a PMOS its p+ source and drain against the n-well and the n-well against the substrate | harness default, proposed here for ratification (§3.3: 0.3 V is two to three decades below the 0.5 V conduction) |
 | SOA.3 | any MOSFET in the block | `nfet_g5v0d10v5` or `pfet_g5v0d10v5` only | CLAUDE.md; the checker's `device_family` rule covers the controller too (§3.2) |
 | SOA.4 | every MiM plate pair | ≤ 5.5 V | proposed; nothing is published (§3.1) |
 | SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving SOA.2's full 0.30 V drain-to-well rise leaves 5.50 − 0.30 = 5.20 V under SOA.1. Audit the actual gate-to-terminal voltages on each device (record 0001, D8). |
@@ -217,7 +222,7 @@ accept, move or strike (§7).
 | ST.1 | Startup settling time | `t_start` ≤ 50 µs (`C_LOAD` = 100 pF ∥ 1 nF), with peak device `VGS`, `VGD` ≤ 5.5 V and `VDS` ≤ 10.5 V | — | from `EN` crossing 0.5·`VIN` to `VOUT` entering 4.80–5.20 V and staying; every point; SOA.1–SOA.5 hold through the transient |
 | ST.2 **(proposed)** | Startup inrush and overshoot | `I_IN,peak` ≤ 50 mA; `VOUT` ≤ 5.10 V at any time | — | `C_LOAD` = 100 pF ∥ 1 nF, at no load and at 10 mA; every point; restart into 5.0 V pre-biased output included |
 | SD.1 | Shutdown leakage | `I_Q,off` ≤ 1 µA at `EN` = 0, 27 °C, `VIN` = 3.3 V | — | `ĪIN` over the last 100 µs of a 1 ms window after `EN` falls. Proposed addition: ≤ 5 µA at 125 °C, every point |
-| SD.2 **(proposed)** | Output leakage and discharge | `I(VOUT)` ≤ 1 µA with `EN` = 0 and `VOUT` held at 5.0 V, `VIN` = 3.3 V or 0 V; with no external capacitor `VOUT` < 0.5 V within 10 µs of `EN` falling | — | the divider is disconnected when off |
+| SD.2 **(proposed)** | Output leakage and discharge | `I(VOUT)` ≤ 1 µA with `EN` = 0 and `VOUT` held at 5.0 V, `VIN` = 3.3 V or 0 V; with `VIN` = 3.3 V and no external capacitor `VOUT` < 0.5 V within 10 µs of `EN` falling | — | `I(VOUT)` averaged over the last 100 µs of a 1 ms window after `EN` falls, so a discharge pulse of a few µs is outside it; the divider is disconnected when off. With `VIN` = 0 V nothing can discharge the on-die capacitance, and only the leakage is graded |
 | SOA.1–5 | Terminal voltages | §3.4, every point and every state of §6 (record 0001, D8) | — | §3.4 |
 | AREA.1 | Post-layout macro area `Area` | ≤ 0.65 mm² | ≤ 0.45 mm² | bounding-box area of the DRC-clean, LVS-matched block, wells, guard rings and power metal included, pads and sealring excluded |
 
@@ -233,31 +238,46 @@ the same band: no setpoint error + line + load + half ripple may exceed 4 %.
 | Element | Allocation | Basis |
 |---|---|---|
 | `VREF` tolerance (IN.3, a condition) | ± 1.0 % = ± 50 mV | external to this block |
-| feedback divider ratio | ± 0.25 % = ± 12 mV | resistor mismatch 2.06 %·µm-normalized over ≥ 2,400 µm² per resistor: 3σ ≈ 0.14 % [L] |
+| feedback divider ratio | ± 0.25 % = ± 12.5 mV | resistor mismatch 2.06 %·µm-normalized over ≥ 2,400 µm² per resistor: 3σ ≈ 0.14 % [L] |
 | comparator offset and hysteresis centre | ± 0.5 % = ± 25 mV | 6 mV referred to the comparator input at 3σ; input devices need W·L ≥ 100 µm² at 8.2 mV·µm [L] |
 | ripple (OUT.3) | ± 30 mV | half of 60 mVpp |
 | load regulation (REG.2) | ± 0.5 % = ± 25 mV | the loop's finite gain |
-| **sum** | **142 mV = 2.84 %** | 58 mV inside the band; root-sum-square 69 mV |
+| line regulation (REG.1) | ± 0.5 % = ± 25 mV | the loop's finite gain |
+| **sum** | **167.5 mV = 3.35 %** | 32.5 mV inside the band; root-sum-square 73.7 mV |
 
-If the reference is ± 2 % instead, the sum is 192 mV = 3.84 % and the band
-closes to 8 mV. That is why IN.3 is a condition the reviews must settle (§7).
+The first draft summed only the load term and so showed 142 mV. If the
+reference is ± 2 % instead, the sum is 217.5 mV = 4.35 % and exceeds the band
+by 17.5 mV. That is why IN.3 is a condition the reviews must settle (§7).
+
+**The set point's upper edge.** The nominal set point is 5.00 V. The
+allocation's positive terms move it up to **`V_SET,max` = 5.00 V + 50 mV
+(`VREF`) + 12.5 mV (divider) + 25 mV (comparator) + 25 mV (load) + 25 mV
+(line) = 5.1375 V**, with the half-ripple counted separately as 30 mV. The
+first draft's 5.025 V counted only the comparator. Summing all five treats
+every error as adverse at the corner that binds dropout, which is
+conservative: at low line and full load the load and line errors would
+normally move `VOUT` down, not up.
 
 **Dropout headroom.** The loop holds `VOUT` at its set point only while the
 pump can still deliver. With `R_out` the pump's output resistance (record
-0001, D6), `V_SET,max` = 5.025 V the highest set point the allocation allows,
-and 30 mV half the ripple, holding `VOUT` at the lowest line requires
-`I_LOAD,max` · `R_out` ≤ 2 · 2.97 V − `V_SET,max` − 30 mV = 0.885 V, so
-**`R_out` ≤ 88.5 Ω at 10 mA at the binding corner**. The worked sizing of
-record 0001 gives 46 Ω at N0 and 64 Ω with the worst cases stacked (MiM −11 %,
-clock −20 %, corner resistances). At low line this gives 5.27 V of available
-open-loop output after the ripple allowance, 248 mV above the set point.
+0001, D6), `V_SET,max` = 5.1375 V the highest set point the allocation
+allows, 30 mV half the ripple and `V_pass` = 50 mV the drop of the driver
+rail's pass device, holding `VOUT` at the lowest line requires
+`I_LOAD,max` · `R_out` ≤ 2 · 2.97 V − `V_SET,max` − 30 mV − `V_pass` =
+0.7225 V, so **`R_out` ≤ 72.2 Ω at 10 mA at the binding corner**. The worked
+sizing of record 0001 gives 48 Ω at N0 and 64 Ω with the worst cases stacked
+(MiM −11 %, clock −20 %, corner resistances). At low line this gives 5.216 V
+of available open-loop output after the ripple and pass allowances, 78 mV
+above the set point's upper edge. At 15 mA the budget is 48.2 Ω, which the
+stacked corner does not meet (§7, item 9).
 
 **The one junction this topology must watch (SOA.2).** An output switch
 sits between a flying node and `VOUT`, its well at `VOUT`. During a charge
 transfer its flying-node terminal is `I` · `R_P` above its well, and that is
 the forward bias of its drain-well junction. It is held under 0.3 V by
-bounding the current through every output switch to 40 mA (record 0001, D3,
-D6), which the regulated driver rail makes possible. The gf180 block this one
+bounding `e_0` · `R_P` / `R_d`, the share of the transfer's excess that falls
+across the switch, through the driver rail's drop `D` ≤ 0.75 V (record 0001,
+D3, D6): 222 mV at 10 mA at the stacked corner. The gf180 block this one
 ports measured 0.67–0.96 V here on every boost edge and reported it as an
 open gap [G1]; this spec makes closing it a row.
 
@@ -281,8 +301,9 @@ control, not a passing block.
 | NC-3 | Regulation is live | S4 with the skip comparator disabled and the driver rail at `VIN` | OUT.1 fails: `VOUT` rises above 5.20 V | by construction |
 | NC-4 | Start-up audit sees a hard start | ST.1 at N0 with soft start removed, full-amplitude clock into discharged capacitors | a flying node below −0.3 V or `I_IN,peak` over 50 mA is flagged | the harness's bring-up deck measured a flying node 0.39 V below ground this way [H] |
 | NC-5 | The audit reads the well node | steady full-load at N0 with one output switch's well tied to `VIN` | SOA.2 fails on that device's source-well junction | the bring-up deck's 0.88 V is this control in real life [H] |
-| NC-6 | Divider is in the loop | N0 with the divider ratio raised 3 % | OUT.1 fails | by construction |
-| NC-7 | Off state is gated | SD.1 with the pre-charge switch held on | `I_Q,off` exceeds 1 µA: `VOUT` is pulled up | by construction |
+| NC-6 | Divider is in the loop | N0 at no load with the divider ratio raised 10 % | `V̄OUT` = 5.00 / 1.10 = 4.545 V, which stays below 4.80 V even with every adverse error of §5 added (+ 167.5 mV, 4.71 V): OUT.1 fails | by construction |
+| NC-7 | Off state is gated | SD.1 with the pre-charge switch held on and a 100 kΩ load from `VOUT` to `VSS` | `VOUT` sits near `VIN` and the load draws about 33 µA, over the 1 µA limit: `I_Q,off` fails. The good block's `VOUT` is at 0 V, and the same load draws nothing | by construction. The load is part of the control: an unloaded stuck-on pre-charge only charges a capacitor and draws no sustained current |
+| NC-8 | Off-state isolation is live | SD.2 with `VOUT` held at 5.0 V and `VIN` = 0 V, first as designed, then with both output-switch gates at 0 V and the flying-node pull-downs removed | as designed: `I(VOUT)` ≤ 1 µA (1.3 nA static probe). Known-bad variant: `I(VOUT)` far above 1 µA | a reviewer's simulation of that state drew 0.617 A (record 0001, D5) |
 
 ## 7. Open items for the EE and market reviews
 
@@ -291,15 +312,21 @@ control, not a passing block.
    so its ceiling is `VOUT` / (2 · `VIN`) = 75.8 % at 3.3 V (68.9 % at
    3.63 V). At 5 mA the 60 % row leaves 8.7 mW for everything beyond that
    charge. With 2 % bottom-plate and 1 % flying-node parasitics, the worked
-   sizing estimates 7.6 mW of fixed losses, giving 61.6 % efficiency and
-   1.1 mW of margin. Raising the bottom-plate ratio to the harness's
-   provisional 5 % with the same flying-node budget gives 58.6 %. Reviews
-   should confirm the row, its two loads and both D7 parasitic budgets.
-2. **Reference tolerance (IN.3).** ± 1 % is assumed; ± 2 % nearly closes the
-   accuracy band (§5). Which source supplies `VREF`?
-3. **Clock frequency range.** At the stacked corner (712 pF total), dropout
-   sets a floor of about 16.2 MHz, 46 % below the 30 MHz nominal clock
-   (record 0001, D6). The 24 MHz worked corner leaves 7.8 MHz of headroom.
+   sizing estimates 9.1 mW of fixed losses, giving **59.4 % efficiency: the
+   row fails by 0.45 mW**. Every switching load is referred to the supply that
+   feeds it (record 0001, D6 equation 4), at the rail voltage of its load
+   point; the earlier draft (`1d15d70`) did not, and showed 61.6 %. At 10 mA the estimate
+   is 66.0 %. Three levers, together, close both loads (65.3 % / 69.8 %): a
+   plate-over-field layout (α_bp 0.6 %), a half-swing output-gate drive, and a
+   halved controller current. Raising the bottom-plate ratio to the
+   harness's provisional 5 % gives 53.5 %. The reviews should decide whether
+   to adopt the levers, move the row or strike its 5 mA load, and confirm
+   both D7 parasitic budgets.
+2. **Reference tolerance (IN.3).** ± 1 % is assumed; ± 2 % exceeds the
+   accuracy band by 17.5 mV (§5). Which source supplies `VREF`?
+3. **Clock frequency range.** At the stacked corner (890 pF total), dropout
+   sets a floor of about 16.5 MHz, 31 % below the 24 MHz nominal clock
+   (record 0001, D6). The stacked 19.2 MHz clock leaves 2.7 MHz of headroom.
    Check the oscillator across P45 and the low-capacitance corners, including
    regulation and skip-loop timing at its slow end. If the clock falls below
    the dropout floor, options include compensation, an external clock pin
@@ -307,8 +334,8 @@ control, not a passing block.
 4. **Output-switch drive (record 0001, D2).** Clocked output switches instead
    of the cross-coupled gates of the gf180 block. A cross-coupled PMOS
    cannot start without its body diode and forward-biases on every transfer
-   [H, G1]; the clocked drive draws 2.8 mW from `VOUT` (3.7 mW at the input)
-   and buys the SOA.2 row. A reduced gate swing recovers about 2.0 mW.
+   [H, G1]; the clocked drive draws 1.85 mW from `VOUT` (2.4 mW at the input)
+   and buys the SOA.2 row. A reduced gate swing recovers about 1.4 mW.
 5. **Forward-bias bound 0.3 V (SOA.2).** Ratifies the harness default. The
    reviews may prefer a different number; none is published.
 6. **Proposed rows and conditions:** IN.2, IN.3, REG.1–3, EFF.2, ST.2, SD.2,
@@ -319,6 +346,17 @@ control, not a passing block.
 8. **Flying capacitors off-die** are not supported by this draft: the
    clock-driven plate carries the full switching current and the boosted
    plate exceeds 5 V (record 0001, D7). Confirm, or scope a variant.
+9. **The 15 mA stretch (OUT.2) does not close at the stacked corner.** The
+   worked sizing needs a 0.97 V transfer drop there against a 0.7225 V
+   dropout budget and a 0.75 V cap, and a drain-well rise of 333 mV against
+   0.3 V (record 0001, D6). It closes at N0 only. The reviews should confirm
+   the stretch is dropped, or accept a larger flying capacitance with its
+   area cost.
+10. **High-line input-switch drive and the start-up pre-bias band.** The
+    cross-coupled input switches have a weak drive at 3.63 V (139 kΩ·µm at
+    `VGS` = `VOUT` − `VIN`), and the restart kick covers only `VOUT` = 0 and
+    `VOUT` ≥ `VIN` + 0.8 V (record 0001, D2, D5). Neither is simulated;
+    issue #3 verifies both.
 
 ## 8. Commercial context
 
