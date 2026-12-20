@@ -66,8 +66,9 @@ From the gf180 block this one ports [G1]:
 The top of the accuracy band at the lowest line needs `VOUT` / `VIN` =
 5.20 / 2.97 = 1.75 before any drop. A 3/2 converter reaches 1.5 × 2.97 V =
 4.46 V and is excluded. A 2:1 doubler reaches 2 × 2.97 V = 5.94 V and keeps
-0.94 V of headroom at that point. Nothing between 3/2 and 2/1 justifies a
-second topology for this block. The price of 2:1 is its charge cost (D4).
+0.74 V of headroom at 5.20 V output, or 0.94 V at 5.00 V. Nothing between
+3/2 and 2/1 justifies a second topology for this block. The price of 2:1 is
+its charge cost (D4).
 
 A MOS-diode Dickson is not a candidate: on the gf180 block the one- and
 two-stage Dicksons settled at 1.84–3.00 V and 1.53–3.33 V under 10 mA, each
@@ -123,9 +124,10 @@ off). At each handover:
   resistance is therefore that of a body-affected device: at the
   cross-coupled drive `VGS` = `VOUT` − `VIN`, 5.17 kΩ·µm at 2.97 V, 9.59 at
   3.30 V and 139 at 3.63 V (`tt`, 27 °C, Appendix B). At 3.63 V and
-  `VOUT` = 5.00 V the gate is the opposite flying node: even at SOA.2's
-  ceiling it reaches only 5.30 V (`VGS` = 1.67 V). The strongest legal
-  drive anywhere under SOA.5 is 5.50 V (`VGS` = 1.87 V). B.2 gives probes
+  `VOUT` = 5.00 V the gate is the opposite flying node. The fixed-well
+  candidate reaches at most 5.30 V (`VGS` = 1.67 V) under the proposed
+  +300 mV allowance. Reserving that rise at SOA.5's output ceiling gives
+  5.50 V (`VGS` = 1.87 V). B.2 gives probes
   at reachable biases and D6 shows why OUT.2 at high line is open.
 - **What it costs.** The output gates swing the whole `VOUT`: 1.85 mW of
   gate charge drawn from `VOUT` at the worked point, 2.44 mW referred to
@@ -134,22 +136,24 @@ off). At each handover:
 
 ### D3 — Highest-potential n-well bias
 
-**Rule.** Every PMOS n-well is tied to the most positive node its source can
-reach, and no PMOS shares a well with a device whose terminal can rise above
-that well. The ties: `VOUT` for the output switches and their level
-shifters; `V_DRV` for the driver pull-ups; `VIN` for the rail pass device
-and every `VIN`-domain PMOS. The library's only isolated NMOS is the 20 V
-`nfet_20v0_iso`; `nfet_g5v0d10v5` has four terminals, so every NMOS body is
-the common substrate.
+**Well ties in the worked candidate.** The output switches and their level
+shifters use `VOUT`. The driver pull-ups use `V_DRV`, and the rail pass
+device and `VIN`-domain PMOS use `VIN`. Where nodes can exchange which is
+highest, verify the well against both terminals. The library's only isolated
+NMOS is the 20 V `nfet_20v0_iso`. The `nfet_g5v0d10v5` has four terminals,
+so every NMOS body is the common substrate.
 
-**Why the tie alone is not enough.** An output switch sits between a flying
+An output switch sits between a flying
 node and `VOUT`. During every transfer its flying-node terminal is
 `I` · `R_P` above its well, and that difference is the forward bias of its
 drain-well junction. With the wells at `VOUT` the gf180 block measured
-0.67–0.96 V here [G1]; the bring-up deck 0.88 V [H]. The spec's SOA.2 row
-(≤ 0.3 V) applies even while a switch is off. The proposed limits below
-are design requirements for the sequencer and drivers. D8 grades the
-terminal voltages over the entire transient.
+0.67–0.96 V here [G1], and the bring-up deck measured 0.88 V [H]. SOA.2
+uses issue #1's ≤ 0 V criterion for topology selection during startup
+and regulation pending ratification. Positive transfer current through a
+finite channel resistance makes this fixed-well candidate fail that
+criterion during delivery. The limits below size the candidate for the
+proposed +300 mV allowance, which would apply even while a switch is off.
+D8 records both verdicts over the entire transient.
 
 1. **Before and during gate switching**, hold the incoming plate at its
    intermediate level and hold the outgoing plate through gate release as
@@ -189,26 +193,28 @@ terminal voltages over the entire transient.
 5. **A defined off state.** Clock stopped, both bottom plates low, both
    output switches **off** (gates held at `VOUT` by a keeper), both flying
    nodes pulled to ground through a 50 Ω NMOS each, the pre-charge off. With
-   an external hold-up on `VOUT` and `VIN` at 0 V or 3.3 V no device conducts
-   (Appendix B probe: 1.3 nA and 1.0 nA from a 5.0 V hold-up). The first
+   an external hold-up on `VOUT`, the static probe draws 1.3 nA at
+   `VIN` = 0 V and 1.0 nA at 3.3 V (B.3). The first
    draft left both output switches on, so a 5 V hold-up raised the flying
    nodes and turned the cross-coupled input switches on into an unpowered
    `VIN`. A reviewer's simulation of that state drew 0.617 A.
 
-On the input side the junctions at risk are an NMOS body against a flying
-node driven below ground (finding 2), which the soft start (D5) and the
-pull-downs keep at or above −0.3 V, and the same body junction when a flying
-node is pulled to ground while another node is boosted. The NMOS body
+On the input side, audit each NMOS body junction when its flying node
+falls toward ground during startup or switching. The soft start (D5) and
+pull-downs aim to keep the node at or above ground for the strict
+criterion and at or above −0.3 V for the proposed allowance. The NMOS body
 junction conducts forward (Appendix B): 0.5 µA at 0.5 V and 0.44 mA at
 0.7 V per 100 µm of width.
 
-A dynamic well — each well following max(`VOUT`, `n_i`) through two
-cross-driven PMOS well switches — would also bound the output switches'
-drain-well junction, but it cannot make a cross-coupled output stage start
-(finding 1), and it would put four more devices in the pumped path. It is
-used here only for the pre-charge device, where `VOUT` and `VIN` swap order
-during a sequence (rule 4); for the output switches it is the fallback if the
-audit shows a static tie failing, not the plan.
+For the strict criterion, evaluate a dynamic well for each clocked
+output switch, following max(`VOUT`, `n_i`) through two cross-driven PMOS
+selectors. An ideal maximum gives a peak ≤ 0 V on both output-switch
+junctions. Check the realized selector for lag or an undriven well when
+the two nodes cross, audit the selector junctions and terminal stresses,
+and compare signed peaks against 0 V through precharge, restart, delivery
+and release. Tracking adds four devices and still requires D5's startup
+sequence and an independent check that the NMOS body junctions stay at or
+below 0 V. Feasibility under the strict criterion remains open.
 
 ### D4 — Regulation: a regulated driver rail under a hysteretic skip loop
 
@@ -307,13 +313,14 @@ would not do.
   kick boundary and the 5.00 V restart.
 - **Shutdown** stops the clock, drives both bottom plates low, turns both
   output switches **off**, switches both pull-downs on, and gates the
-  pre-charge off (gate to its well). With only the on-die 100 pF a
+  pre-charge off (gate to its well). The driver rail is disabled and
+  settles at 0 V. With only the on-die 100 pF a
   discharge one-shot, an NMOS of about 10 kΩ gated for 8 µs, brings `VOUT`
   below 0.5 V in 2.3 time constants, 2.3 µs against SD.2's 10 µs, so
   the pull-downs win the race against the decaying `VOUT`: the flying nodes
   (τ ≈ 25 ns at 50 Ω and 500 pF) reach ground well before `VOUT`
-  (τ = 1 µs), so no drain-well junction is forward-biased. With an external
-  hold-up at 5 V there is no DC path once the pulse ends: a static probe of
+  (τ = 1 µs). Audit the actual drain-to-well peak through that transition.
+  With an external hold-up at 5 V, a static probe of
   the core in this state draws 1.3 nA from the hold-up at `VIN` = 0 V and
   1.0 nA at 3.3 V (Appendix B). The one-shot's 0.5 mA lasts 8 µs and sits
   outside SD.2's measurement window. With `VIN` = 0 V nothing can run the
@@ -380,8 +387,8 @@ product `f_clk` · `C_fly` at the binding corner. Ripple sets the hysteresis
 and, through equation 6, the packet. Efficiency caps `P_fixed` at 8.7 mW
 at 5 mA for the row and 3.8 mW for the stretch. The switching terms depend
 on clock activity and rail voltage. More capacitance can buy a lower clock
-frequency at the cost of area. SOA.2 sets a floor
-on W_P for the peak current rule 2 allows. The parasitic ratio α enters
+frequency at the cost of area. The proposed SOA.2 allowance sets a floor
+on W_P for the peak current D3 rule 2 allows. The parasitic ratio α enters
 `P_fixed` directly, and `V_DRV` rises with the load, so the loss at 10 mA is
 higher than at 5 mA even though the efficiency is better.
 
@@ -405,7 +412,7 @@ the outcome:
 | OUT.3 ripple | ≤ 60 mVpp | 40 mV hysteresis + 2.16 mV per required nominal packet, 2.69 mV per required stacked packet | first packet after a skip can be larger (A.3) |
 | EFF.1 at 5 / 10 mA | `P_fixed` ≤ 8.67 / 17.33 mW | 9.35 / 10.08 mW, η = 59.0 / 65.7 % | 0.68 mW short at 5 mA, 7.25 mW spare at 10 mA |
 | EFF.1 stretch | `P_fixed` ≤ 3.76 / 7.53 mW | same worked point | 5.58 / 2.55 mW short |
-| SOA.2, whole delivery edge | drain-to-well ≤ 0.300 V | staged edge 0.141 V in one nominal probe, D3 envelope 0.290 V | 10 mV if the D2–D3 limits hold over PVT |
+| SOA.2, whole delivery edge | drain-to-well ≤ 0 V under issue #1, proposed allowance ≤ +0.300 V | staged edge +0.141 V in one nominal probe, D3 candidate envelope +0.290 V | staged edge exceeds zero by 0.141 V. The envelope leaves 10 mV to the proposed allowance if the D2–D3 limits hold over PVT. |
 | ST.1 | ramp + settling ≤ 50 µs | fresh-start estimate 20 + ~3 µs | full restart through regulation remains open |
 | ST.2 inrush | ≤ 50 mA over the 100 ns averaging window | about 23 mA mean at regulated 10 mA, N0 (Appendix C) | startup peak requires D5 transient with the actual ramps |
 | AREA.1 | MiM + circuitry ≤ 0.65 mm² | 0.55 mm² of MiM + an estimated 0.05–0.10 mm² | 0 to 0.05 mm² |
@@ -429,10 +436,12 @@ gate biases into the zero-parasitic equation 2 shows the sensitivity to the char
 |---|---|---|---|---|
 | 5.00 V | 1.37 V | 139.1 kΩ·µm | 154.1 Ω | 1.599 V |
 | 5.15 V | 1.52 V | 23.22 kΩ·µm | 61.8 Ω | 0.642 V |
-| 5.30 V (SOA.2 ceiling here) | 1.67 V | 11.49 kΩ·µm | 53.9 Ω | 0.560 V |
+| 5.30 V (fixed-well ceiling under the proposed allowance) | 1.67 V | 11.49 kΩ·µm | 53.9 Ω | 0.560 V |
 
 The opposite node rises and decays during the charge interval. Holding
-it at the maximum overestimates conductance. With a 0.75 V cap the model
+it at the maximum overestimates conductance. Under the strict polarity
+criterion with a fixed well, 5.00 V is the gate ceiling at 5.00 V output.
+With a 0.75 V cap the model
 allows 72.3 Ω, or an equivalent ρ_N ≤ 37.3 kΩ·µm. For a time-dependent
 linearized path, use y = exp(−∫dt / (`R_c(t) × C_stage`)) over the actual
 charge aperture. Measure integrated charging current and net delivery over
@@ -495,41 +504,55 @@ specification §2, including `VIN + 0.8 V` and 5.0 V. Capture both
 drain-to-well peaks from pull-down release through the first delivery,
 the flying-node levels at handoff, inrush and settling time. Also audit
 steady operation at no load and full load (10 mA, 15 mA for stretch),
-0 ↔ 10 mA load steps, 2.97 ↔ 3.63 V line steps, and shutdown with and
-without an external hold-up.
+0 ↔ 10 mA load steps, 2.97 ↔ 3.63 V line steps, and powered shutdown with
+and without an external hold-up. Add a power-down case with `VIN` falling
+to 0 V while an external source holds `VOUT` at 5.00 V. Capture the
+transition and the settled hold-up in each case.
 
-**Metrics and bounds**: `vgs`, `vgd` ≤ 5.5 V and `vds` ≤ 10.5 V on every
-`*_g5v0d10v5`; `vbs_forward`, `vbd_forward` and `well_forward` ≤ 0.3 V on
-every FET; `vr` by a diode's name and `vf_forward` ≤ 0.3 V; `device_family`
-restricted to the 5 V pair; `plate` ≤ 5.5 V (proposed). The checker's two
-CLAUDE.md bounds can be tightened, never relaxed; issue #3 sets its
-`junction_forward_v` and `mim_plate_v` to this record's values.
+**Metrics and bounds.** Score `vgs`, `vgd` ≤ 5.5 V and `vds` ≤ 10.5 V on
+every `*_g5v0d10v5`, `vr` by a diode's name, `device_family` against the
+5 V pair and `plate` ≤ 5.5 V (proposed). Report the signed peaks of
+`vbs_forward`, `vbd_forward`, `well_forward` and `vf_forward` wherever
+applicable. Compare those peaks against 0 V for the strict criterion and
++300 mV for the proposed allowance. The current harness accepts only
+positive values for `junction_forward_v`. Issue #3 can compare the
+reported signed peaks directly to zero and use the existing 0.3 V setting
+for the allowance. Record the phase and time of each peak as well as the
+worst value across states and PVT.
 
-**Polarity map.** Where each device's stress comes from, and which metric
-binds (analytical, at N0; the audit replaces each estimate):
+**Polarity map.** The estimates below apply to the indicated states.
+Triples give the magnitudes of `VGS`, `VGD` and `VDS`, in that order.
+The hold-up columns describe the settled B.3 bias, with `VOUT` held at
+5.00 V. All-state extrema require the full transient audit.
 
-| Device | Role | Largest `V_GS` | Largest `V_GD` | Largest `V_DS` | Binding metric |
-|---|---|---|---|---|---|
-| N1, N2 | input switches, gate = opposite flying node | `VOUT` + `V_sd` − `VIN`: 1.9 V, 2.3 V at the lowest line | ≈ the same, 1.9 V | ≈ `VOUT` + `V_sd` − `VIN`: 1.9 V, 2.3 V at the lowest line | `vbd_forward`: drain below ground at start, off state and restart |
-| P1, P2 | output switches, gate = level-shifted clock | `VOUT` ≤ 5.20 V | `VOUT` + `V_sd`: 5.16 V at N0 and 5.40 V stacked for the continuous 10 mA on-state estimate | ≈ `VOUT` − `VIN`: 2.2 V at the lowest line | `vgd` (SOA.1) and `vbd_forward` (SOA.2) |
-| driver NMOS | bottom-plate pull-down | `VIN` ≤ 3.63 V | `VIN` ≤ 3.63 V | `V_DRV` ≤ 2.97 V | none close |
-| driver PMOS | bottom-plate pull-up on `V_DRV` | `V_DRV` | `VIN` ≤ 3.63 V | `V_DRV` | none close |
-| level-shifter PMOS | output gates, source at `VOUT` | `VOUT` | `VOUT` | `VOUT` | SOA.5 |
-| level-shifter NMOS | output gates, drain near `VOUT` | `VIN` | ≈ `VIN` | `VOUT` | SOA.5 |
-| pre-charge PMOS and its two well-selector PMOS | `VIN` → `VOUT` at start; well at max(`VIN`, `VOUT`) | `VIN`; with a 5 V hold-up and `VIN` = 0 V, 5.0 V | ≤ `VOUT` − `VIN` | ≈ `VOUT` − `VIN` | `vgs` in the hold-up state: 5.0 V against 5.5 V |
-| flying-node pull-downs, discharge one-shot | off state | `VIN` | `VOUT` (5.0 V in hold-up) | `VOUT` | `vgd`, `vds` in the hold-up state |
-| rail pass PMOS | `VIN` → `V_DRV` | ≤ 2.3 V | ≤ 2.3 V | ≤ 2.3 V | none close |
-| controller | comparators, oscillator, buffers on `VIN` | ≤ `VIN` | ≤ `VIN` | ≤ `VIN` | none close |
+| Device | Steady pumping estimate | Powered hold-up, `VIN` = 3.30 V | Unpowered hold-up, `VIN` = 0 V |
+|---|---|---|---|
+| N1, N2 | Gate-source and drain-source reach roughly `VOUT` + `V_sd` − `VIN` (1.9 V at N0, 2.3 V at low line). Gate-drain spans the two flying nodes, about 1.9 V at N0. Audit `vbd_forward` if a flying node dips below ground. | (3.30, ≈0, 3.30) V with both flying nodes pulled low | (≈0.065, ≈0, ≈0.065) V with both flying nodes floating at about 65 mV |
+| P1, P2 | Gate-source reaches `VOUT`. Gate-drain reaches `VOUT` + `V_sd` (5.16 V at N0, 5.40 V stacked at 10 mA). Drain-source reaches roughly `VOUT` − `VIN` (2.2 V at low line) during pumping. Check `vbd_forward` on the delivering node. | (0, 5.00, 5.00) V with each gate held at its well | (0, ≈4.94, ≈4.94) V with each gate held at its well |
+| Precharge PMOS | Off after startup. When held at its well, its gate sits at the higher of `VIN` and `VOUT`. Audit the precharge and the two well selectors through the rail crossing. | (1.70, 0, 1.70) V with its gate at `VOUT`, source at `VIN` and drain at `VOUT` | (5.00, 0, 5.00) V with the same ties |
+| Flying-node pull-downs | Gates held low during pumping. Gate-drain and drain-source see the flying-node swing. | (3.30, 3.30, ≈0) V with gates at `VIN` | (0, ≈0.065, ≈0.065) V with gates low |
+| Rail pass PMOS | Drain-source magnitude is `VIN` − `V_DRV`. Gate extrema depend on the regulator. | Drain-source is 3.30 V once the disabled driver rail falls to 0 V, and can reach 3.63 V at high line. Gate extrema open. | Drain-source is 0 V once both rails reach 0 V. Gate extrema and any transient back-feed are open. |
+
+The well selectors, discharge one-shot, driver FETs, level shifters and
+controller still need a schematic-level stress map. Their internal gate
+and drain biases during disabled operation and power loss depend on the
+implementation. Leave their extrema open and include every device in the
+audit, including the one-shot while the output is held up. The settled B.3
+input and output switches stay within SOA.1 at the tabulated biases. During powered
+shutdown without hold-up, also audit the decay of the flying nodes and
+`VOUT` from the last pumping state.
 
 **Reading the audit.**
 
-- A forward bias is the junction's anode-minus-cathode voltage, so a
-  reverse-biased junction reads negative; the bound is on the positive peak.
+- Junction bias is anode-minus-cathode voltage. A negative peak means the
+  entire waveform is reverse-biased. A positive peak fails the zero-bias
+  comparison even when it passes the proposed allowance.
 - The NMOS body junction does conduct forward (Appendix B): 0.5 nA at 0.3 V,
   0.62 µA at 0.5 V and 0.44 mA at 0.7 V per 100 µm of width at N0. The first
   draft's "no modeled forward conduction" came from a stimulus that biased
-  it in reverse. The audit bounds the voltage and reports the current; the
-  0.3 V bound sits three decades below the 0.5 V conduction.
+  it in reverse. The audit reports the current along with the signed
+  voltage peak. The measured current at 0.3 V is about three decades
+  below the current at 0.5 V.
 - **Near-limit re-run.** Any metric within 50 mV of its bound at the
   testbench's maximum timestep is re-run at half that step; the re-run value
   is the recorded one.
@@ -557,8 +580,8 @@ graded at N0, at every point, or at the named sentinels as the table says.
   at `VOUT`. It delivers 10 mA and keeps its reverse terminal voltages in
   bound, which is why it was selected there. It cannot meet SOA.2: it starts
   through a body diode and forward-biases on every transfer (D2, D3).
-- **Dynamic well tracking** — bounds the drain-well junction but not the
-  start, and adds four audited devices (D3). Fallback, not plan.
+- **Dynamic well tracking** — candidate for the strict polarity criterion.
+  It adds four audited devices and needs separate startup control (D3, D5).
 - **Isolated-well NMOS** — the library's only one is the 20 V `nfet_20v0_iso`,
   outside this block's device class (D3).
 - **Output shunt regulation** — the gf180 scheme; 33.9 % nominal (D4).
@@ -587,9 +610,10 @@ graded at N0, at every point, or at the named sentinels as the table says.
 - **Ratification remains in issue #1.** This PR delivers the proposed
   documents. Issue #3 depends on a merged ratifying PR, with the independent
   EE and market reviews and operator ratification on its final head.
-- **Fixes in the harness** (issue #3): the checker's `junction_forward_v`
-  becomes this record's 0.3 V and `mim_plate_v` 5.5 V; the decks' `cp_ratio`
-  becomes 0.02 with a flying-node capacitance beside it.
+- **Verification in issue #3.** Report both SOA.2 comparisons from D8 until
+  the junction criterion is ratified. Use `mim_plate_v` = 5.5 V for the
+  proposed plate check and `cp_ratio` = 0.02 with a separate flying-node
+  capacitance in the decks.
 - **Hands to design unresolved:**
   - the oscillator's low-end frequency and skip-loop timing, with a dropout
     modeled floor of 19.459 MHz above the stacked 19.2 MHz clock (specification §7, item 3);
@@ -617,7 +641,7 @@ graded at N0, at every point, or at the named sentinels as the table says.
 | OUT.2 or OUT.3 | equation 3's budget, `C_fly` and `f_clk`, the hysteresis |
 | EFF.1 | D6's lever table, including `C_fly`, the gate swing, α_bp and α_fn |
 | ST.1, ST.2 | the ramp of D5 and the pre-charge |
-| SOA.2 | D3 as a whole: a larger bound reopens the cross-coupled core |
+| SOA.2 | D3 well selection, the applicable D8 grading, and D6's available charging bias |
 | AREA.1 | D6's lever table: capacitance against frequency |
 
 ## Appendix A — Derivations
@@ -868,19 +892,18 @@ between plates, 10 pF from the bottom and 5 pF from the top to ground.
 Drive the bottom through 10 Ω. Times below are ns and levels are V;
 interpolate linearly between knots and hold the last value through 24 ns.
 
-| Stimulus | Driver command (time, voltage) | Output gate (time, voltage) | Peak drain above well |
-|---|---|---|---|
-| Full boost with delayed gate | (0,0), (1,0), (2,2.248) | (0,5), (4,5), (4.5,0) | **466.6 mV**, fails SOA.2 before turn-on |
-| Staged boost | (0,0), (1,0), (2,1.81), (3.5,1.81), (4.5,2.248) | (0,5), (2.5,5), (3,0) | **141.2 mV**, at 4.61 ns |
+| Stimulus | Driver command (time, voltage) | Output gate (time, voltage) | Peak drain minus well | ≤ 0 V | ≤ +300 mV |
+|---|---|---|---|---|---|
+| Full boost with delayed gate | (0,0), (1,0), (2,2.248) | (0,5), (4,5), (4.5,0) | **+466.6 mV** before turn-on | Fail | Fail |
+| Staged boost | (0,0), (1,0), (2,1.81), (3.5,1.81), (4.5,2.248) | (0,5), (2.5,5), (3,0) | **+141.2 mV** at 4.61 ns | Fail | Pass |
 
 At gate turn-on the staged drain was 21.9 mV above the well. The peak driver
 current on the final ramp was 29.9 mA. Halving the 2 ps step to 1 ps gave
 the same staged peak to 0.1 mV. Integrating current into the held 5 V
 source over one nominal half-period (1 to 21.833 ns) gives **206.9 pC**,
 9.4 pC short of the 216.2 pC required by the nominal charge budget. The
-gate waveform has a separate ideal source. This is one initialized edge,
-with no periodic recharge or feedback. Its SOA result does not demonstrate
-full-load delivery. Measure signed charge over both phases with actual
+gate waveform has a separate ideal source. This initialized edge covers
+only one transfer. Measure signed charge over both phases with actual
 drivers, including turn-off, skips, startup and the high-line corners.
 
 ### B.5 Restart with the bottom plates held low
@@ -916,7 +939,9 @@ Results at 50 ps maximum step agree with 100 ps to within 0.1 mV.
 | 5.00 V held, 0 mA | 3.237 V | 5.000 V | −1762.85 mV |
 
 Both nodes reach the D5 handoff window, and the gates are within
-0.1 mV of their wells at the sample. The make-up path and gate control
+0.1 mV of their wells at the sample. The loaded capacitor case exceeds the
+0 V criterion by 0.07 mV and passes the proposed +300 mV allowance.
+The make-up path and gate control
 are behavioral. Issue #3 must check their implementation, gain, slew
 and settling over PVT, then follow the first delivery through regulation.
 
