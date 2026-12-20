@@ -9,10 +9,10 @@ target, never a measured result ("no claim without a testbench"). The
 topology, the regulation strategy, the well-bias strategy and the sizing
 budget behind each row are in
 [`decision-records/0001-stage-topology-and-soa-plan.md`](decision-records/0001-stage-topology-and-soa-plan.md)
-(record 0001). Nothing of the block has been simulated: no schematic exists
-yet. What exists is the verification harness (issue #2) and a device screen
-of the pinned models that this spec cites for its switch resistances
-(record 0001, Appendix B).
+(record 0001). Issue #1 stays open for ratification. Issue #3 requires that
+ratified specification before schematic verification. Appendix B of the
+record contains device, off-state and single-edge probes. Full-converter
+behavior across the verification grid remains to be measured.
 
 ## 1. Block function and interface
 
@@ -159,6 +159,10 @@ bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
   9.79 kΩ·µm (`ss`, 125 °C). The worst input-switch resistance over P45 at
   2.97 V is not measured: record 0001 (D6) estimates 7.6 k from the
   superseded 5.00 k (`fs`, 125 °C) times the 1.52 body-effect ratio at N0.
+  At 3.63 V input and 5.00 V output, SOA.2 caps the gate at 5.30 V. Even
+  there ρ_N is 11.49 kΩ·µm (`tt`, 27 °C, 50 mV drain stimulus). It rises
+  to 139.1 kΩ·µm as the gate returns to 5.00 V. The high-line load margin
+  depends on the drive over the entire charging interval (record 0001, D6).
 - **Corner letters [S, N2].** At `VGS` = 0.80 V the NMOS drain current is
   lowest in `fs` and highest in `sf`, at every temperature: this library
   orders the NMOS corners against the names. `2AMLogic/sky130-ldo`'s
@@ -263,23 +267,25 @@ pump can still deliver. With `R_out` the pump's output resistance (record
 0001, D6), `V_SET,max` = 5.1375 V the highest set point the allocation
 allows, 30 mV half the ripple and `V_pass` = 50 mV the drop of the driver
 rail's pass device, holding `VOUT` at the lowest line requires
-`I_LOAD,max` · `R_out` ≤ 2 · 2.97 V − `V_SET,max` − 30 mV − `V_pass` =
-0.7225 V, so **`R_out` ≤ 72.2 Ω at 10 mA at the binding corner**. The worked
-sizing of record 0001 gives 48 Ω at N0 and 64 Ω with the worst cases stacked
-(MiM −11 %, clock −20 %, corner resistances). At low line this gives 5.216 V
-of available open-loop output after the ripple and pass allowances, 78 mV
-above the set point's upper edge. At 15 mA the budget is 48.2 Ω, which the
-stacked corner does not meet (§7, item 9).
+`I_del × R_out` ≤ 2 × 2.97 V − `V_SET,max` − 30 mV − `V_pass` =
+0.7225 V. Include the output-powered gate drivers and the divider in
+delivered current. At 19.2 MHz and 5.1675 V, the output gates draw 0.306 mA;
+with 10 µA for other output circuitry, 10 mA external requires **10.316 mA
+delivered**, and `R_out` ≤ 70.0 Ω. With MiM −11 %, estimated corner
+resistances and a 4 ns handover per half-cycle, the model gives 68.12 Ω:
+0.703 V of drop and **19.8 mV** to spare. The same calculation gives
+52.78 Ω at N0. The 3.63 V charge path and the 15 mA stretch have separate
+limitations (§7). There is no all-corner headroom claim.
 
-**The one junction this topology must watch (SOA.2).** An output switch
-sits between a flying node and `VOUT`, its well at `VOUT`. During a charge
-transfer its flying-node terminal is `I` · `R_P` above its well, and that is
-the forward bias of its drain-well junction. It is held under 0.3 V by
-bounding `e_0` · `R_P` / `R_d`, the share of the transfer's excess that falls
-across the switch, through the driver rail's drop `D` ≤ 0.75 V (record 0001,
-D3, D6): 222 mV at 10 mA at the stacked corner. The gf180 block this one
-ports measured 0.67–0.96 V here on every boost edge and reported it as an
-open gap [G1]; this spec makes closing it a row.
+**Output drain-to-well rise (SOA.2).** Before turn-on, pre-lift the plate in
+bounded increments and hold it while the gate settles. Then limit the
+remaining ramp current. The proposed bounds are 50 mV before turn-on,
+0.270 V of on-state rise and 20 mV for coupling, sensing and well motion,
+giving max(0.050, 0.270) + 0.020 = **0.290 V** across the edge. Record
+0001 D2–D3 defines the timing, startup current derating and conditions to
+verify. Its B.4 probe reached 0.467 V with the old delayed gate and 0.141 V
+with a staged edge at nominal bias. The actual level shifter, limiter and
+well net require transient verification in every state.
 
 ## 6. States and negative controls
 
@@ -307,26 +313,21 @@ control, not a passing block.
 
 ## 7. Open items for the EE and market reviews
 
-1. **Efficiency at 5 mA is the binding feasibility risk.** A 2:1 pump
-   regulated by dropping voltage spends 2 · `VIN` per unit of output charge,
-   so its ceiling is `VOUT` / (2 · `VIN`) = 75.8 % at 3.3 V (68.9 % at
-   3.63 V). At 5 mA the 60 % row leaves 8.7 mW for everything beyond that
-   charge. With 2 % bottom-plate and 1 % flying-node parasitics, the worked
-   sizing estimates 9.1 mW of fixed losses, giving **59.4 % efficiency: the
-   row fails by 0.45 mW**. Every switching load is referred to the supply that
-   feeds it (record 0001, D6 equation 4), at the rail voltage of its load
-   point; the earlier draft (`1d15d70`) did not, and showed 61.6 %. At 10 mA the estimate
-   is 66.0 %. Three levers, together, close both loads (65.3 % / 69.8 %): a
-   plate-over-field layout (α_bp 0.6 %), a half-swing output-gate drive, and a
-   halved controller current. Raising the bottom-plate ratio to the
-   harness's provisional 5 % gives 53.5 %. The reviews should decide whether
-   to adopt the levers, move the row or strike its 5 mA load, and confirm
-   both D7 parasitic budgets.
+1. **Efficiency at 5 mA.** At N0 the 2:1 charge cost leaves 8.67 mW of
+   overhead for a 60 % result. The worked sizing uses 9.30 mW at 5 mA and
+   10.03 mW at 10 mA (2 % bottom-plate, 1 % flying-node parasitics).
+   The estimated efficiencies are **59.1 % and 65.8 %**, a 0.63 mW miss
+   at 5 mA. A plate-over-field layout at 0.6 % bottom-plate, a half-swing
+   output gate and 0.1 mA controller bias together give 63.3 % and 68.5 %
+   before any additional low-rail bias. The harness's provisional 5 %
+   bottom-plate ratio gives 53.2 % at 5 mA. Review D6's levers and D7's
+   parasitic allocations against the target.
 2. **Reference tolerance (IN.3).** ± 1 % is assumed; ± 2 % exceeds the
    accuracy band by 17.5 mV (§5). Which source supplies `VREF`?
 3. **Clock frequency range.** At the stacked corner (890 pF total), dropout
-   sets a floor of about 16.5 MHz, 31 % below the 24 MHz nominal clock
-   (record 0001, D6). The stacked 19.2 MHz clock leaves 2.7 MHz of headroom.
+   sets a low-frequency crossing of 18.224 MHz with the 4 ns handover and
+   output-gate loading (record 0001, D6). This is about 24 % below the
+   24 MHz nominal clock and 0.98 MHz below the stacked 19.2 MHz clock.
    Check the oscillator across P45 and the low-capacitance corners, including
    regulation and skip-loop timing at its slow end. If the clock falls below
    the dropout floor, options include compensation, an external clock pin
@@ -334,8 +335,11 @@ control, not a passing block.
 4. **Output-switch drive (record 0001, D2).** Clocked output switches instead
    of the cross-coupled gates of the gf180 block. A cross-coupled PMOS
    cannot start without its body diode and forward-biases on every transfer
-   [H, G1]; the clocked drive draws 1.85 mW from `VOUT` (2.4 mW at the input)
-   and buys the SOA.2 row. A reduced gate swing recovers about 1.4 mW.
+   [H, G1]. The output pull-up draws 1.85 mW from `VOUT` at full swing
+   (2.44 mW at the input). A 2.5 V low level and wider devices bring the
+   modeled input cost to 2.20 mW; this lever alone gives 59.5 % at 5 mA.
+   Verify the D2 handover, available charge time and D3 current limit for
+   either drive choice.
 5. **Forward-bias bound 0.3 V (SOA.2).** Ratifies the harness default. The
    reviews may prefer a different number; none is published.
 6. **Proposed rows and conditions:** IN.2, IN.3, REG.1–3, EFF.2, ST.2, SD.2,
@@ -346,17 +350,17 @@ control, not a passing block.
 8. **Flying capacitors off-die** are not supported by this draft: the
    clock-driven plate carries the full switching current and the boosted
    plate exceeds 5 V (record 0001, D7). Confirm, or scope a variant.
-9. **The 15 mA stretch (OUT.2) does not close at the stacked corner.** The
-   worked sizing needs a 0.97 V transfer drop there against a 0.7225 V
-   dropout budget and a 0.75 V cap, and a drain-well rise of 333 mV against
-   0.3 V (record 0001, D6). It closes at N0 only. The reviews should confirm
-   the stretch is dropped, or accept a larger flying capacitance with its
-   area cost.
-10. **High-line input-switch drive and the start-up pre-bias band.** The
-    cross-coupled input switches have a weak drive at 3.63 V (139 kΩ·µm at
-    `VGS` = `VOUT` − `VIN`), and the restart kick covers only `VOUT` = 0 and
-    `VOUT` ≥ `VIN` + 0.8 V (record 0001, D2, D5). Neither is simulated;
-    issue #3 verifies both.
+9. **The 15 mA stretch (OUT.2).** Nominal and stacked operation would
+   need 0.812 and 1.043 V of transfer drop, respectively, before current
+   clipping. Both exceed the 0.75 V rail cap. Low line also exceeds the
+   0.7225 V dropout budget. Review the stretch against the area cost of
+   additional capacitance.
+10. **High-line load and restart.** At 3.63 V the required transfer drop
+    for 10 mA external is 0.560 V with the input gate held at 5.30 V and
+    1.599 V with it held at 5.00 V (record 0001, D6). Only the former
+    meets the cap. Actual charge time at attainable gate bias is unresolved.
+    Issue #3 must measure net delivery, terminal stresses and restart over
+    the pre-bias range in D5.
 
 ## 8. Commercial context
 
