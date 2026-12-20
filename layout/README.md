@@ -41,10 +41,12 @@ python3 layout/smoke/run_smoke.py --check layout/smoke/reports/$(cat layout/smok
 python3 -m pytest layout/tests -q                    # hermetic: no klt, no PDK
 ```
 
-`--check` verifies the toolchain pin and requires a completed, passing record
-with every mandatory gate, report and input. It verifies the input digests,
-then runs `klt lvs --check` on each comparison and `klt drc --check` on the
-DRC report.
+`--check` verifies the toolchain pin, the mandatory gates and the bundle's
+input digests. It checks each placed block against its GDS cell and geometry
+digest, and the extraction report against the stream, netlist and device
+terminals. Each LVS report must identify the expected reference and comparison
+options and support its recorded outcome. The klt extraction, DRC and LVS
+checks read their inputs from the bundle.
 
 ## What the smoke found
 

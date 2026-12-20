@@ -46,7 +46,8 @@ launched from it: on a fleet worker the 45-corner grid goes to the batch
 fleet (a `klt sim` request with `--wait-for-capacity 600`), never a
 hand-launched loop of ngspice. On a developer box the generic
 `python3 -m harness.cli run <slug>` is the grid runner. When a deck needs SOA voltage
-measurements, its manifest must specify a single `tran` analysis. Both
+measurements, its manifest must specify one `tran` analysis with literal times. Omit `tstart`
+or set it to zero so the measurements include startup. Both
 recorded and disposable runs score each completed point. A violation makes
 `run` exit 1 and identifies the corner, device and metric in the diagnostics
 and any saved record. Only `probe` treats the bring-up deck's known violations
@@ -90,8 +91,9 @@ library lacks a section it asks for.
 
 ## The SOA checker (`harness/soa.py`)
 
-CLAUDE.md's voltage-domain rule, enforced on a simulated transient. It
-resolves every `sky130_fd_pr__` device in a deck to its top-level nets,
+The checker enforces CLAUDE.md's voltage-domain rule on a simulated transient.
+It requires fixed device connections and rejects conditional device declarations.
+It resolves every `sky130_fd_pr__` device in a deck to its top-level nets,
 derives the node pairs each metric needs, and adds one measurement per pair
 per sign to the deck (`soa_p<i>_min` / `_max`), which the generic runner
 prints back and the checker scores:

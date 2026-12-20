@@ -178,17 +178,32 @@ def inventory(*texts: str) -> Inventory:
     with the wrong terminal count for its family, an unclassifiable device
     and a raw ``M``/``Q``/``D`` card are each a :class:`SoaError` naming it.
     """
-    blocks: dict[str, list[tuple[str, str, list[str]]]] = {"": []}
+    blocks: dict[str, dict[str, tuple[str, list[str]]]] = {"": {}}
     ports: dict[str, list[str]] = {}
     global_nets = {"0"}
     current = ""
     for text in texts:
+        conditional_depth = 0
         for _, joined in _logical_lines(text.lower()):
             tokens = joined.split()
             if not tokens:
                 continue
             kind = directive_kind(tokens[0])
-            if kind == ".subckt" or tokens[0].startswith("x"):
+            word = tokens[0]
+            if word.startswith(".if"):
+                conditional_depth += 1
+                continue
+            if word == ".endif":
+                conditional_depth -= 1
+                if conditional_depth < 0:
+                    raise SoaError("unmatched .endif in conditional circuit")
+                continue
+            # Branches may select stimulus or parameter values. The static
+            # inventory cannot select which instance, port or global net exists.
+            if conditional_depth and (word.startswith("x") or word == ".global"
+                                      or kind in (".subckt", ".ends", ".end", ".control")):
+                raise SoaError(f"conditional topology at {word!r}: SOA requires fixed device connections")
+            if kind == ".subckt" or word.startswith("x"):
                 # ngspice accepts parameter assignments with or without "params:".
                 tokens = re.split(r"\s+(?:params:|[^\s=]+\s*=)", joined, maxsplit=1)[0].split()
 
@@ -203,7 +218,7 @@ def inventory(*texts: str) -> Inventory:
                 if current in blocks:
                     raise SoaError(f"duplicate subcircuit {current!r}")
                 ports[current] = tokens[2:]
-                blocks[current] = []
+                blocks[current] = {}
             elif kind == ".ends":
                 current = ""
             elif tokens[0] == ".global":
@@ -211,17 +226,22 @@ def inventory(*texts: str) -> Inventory:
             elif tokens[0].startswith("x"):
                 if len(tokens) < 3:
                     raise SoaError(f"device call {tokens[0]!r} names no nets or no subcircuit")
-                blocks[current].append((tokens[0], tokens[-1], tokens[1:-1]))
+                if word in blocks[current]:
+                    raise SoaError(f"duplicate instance {word!r} in {current or 'top-level circuit'}")
+                blocks[current][word] = (tokens[-1], tokens[1:-1])
             elif tokens[0][0] in _RAW_SEMICONDUCTOR:
                 raise SoaError(
                     f"raw {tokens[0][0].upper()} card {tokens[0]!r}: it names no sky130_fd_pr device, "
                     "so the SOA checker has nothing to rate it by"
                 )
 
+        if conditional_depth:
+            raise SoaError("unterminated conditional circuit")
+
     families: dict[str, dict[str, Device]] = {"mos": {}, "capacitor": {}, "diode": {}, "resistor": {}}
 
     def walk(block: str, prefix: str, mapping: dict[str, str]) -> None:
-        for name, model, nets in blocks[block]:
+        for name, (model, nets) in blocks[block].items():
             instance = prefix + name
             actual = [net if net in global_nets else mapping.get(net, prefix + net) for net in nets]
             if model in blocks:

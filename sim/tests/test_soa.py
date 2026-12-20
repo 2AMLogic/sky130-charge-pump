@@ -126,6 +126,15 @@ class TestInventory:
         inventory = soa.inventory(f"x1 d g s 0 {prefix}\n")
         assert set(inventory.mos) == {"x1"}
 
+    def test_conditional_stimulus_leaves_fixed_wiring_available(self):
+        stimulus = ".if (1)\nVg g 0 6\n.else\nVg g 0 0\n.endif\n"
+        assert soa.inventory(stimulus + ONE_NFET).mos["xn"].nets == ("d", "g", "s", "0")
+
+    def test_duplicate_device_in_a_subcircuit_cannot_hide_its_first_wiring(self):
+        with pytest.raises(soa.SoaError, match="duplicate instance 'xsw'"):
+            soa.inventory(f".subckt cell gate\nxsw 0 gate 0 0 {NFET}\n"
+                          f"XSW 0 0 0 0 {NFET}\n.ends\nx1 g cell")
+
     def test_refuses_a_subcircuit_defined_twice(self):
         body = ".subckt n6 d g s b\n.ends\n"
         with pytest.raises(soa.SoaError, match="duplicate subcircuit 'n6'"):

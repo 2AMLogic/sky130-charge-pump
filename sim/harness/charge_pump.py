@@ -148,6 +148,17 @@ def missing_corner_sections(text: str, names: tuple[str, ...] | list[str]) -> li
     return [name for name in names if name not in have]
 
 
+# tran tstep tstop [tstart [tmax]] [uic]. Match zero lexically so a small
+# nonzero start cannot round or underflow to zero during validation.
+_TIME_SUFFIX = r"(?:e[+-]?[0-9]+)?[a-z]*"
+_TIME = rf"[+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+){_TIME_SUFFIX}"
+_ZERO_TIME = rf"[+-]?(?:0+(?:\.0*)?|\.0+){_TIME_SUFFIX}"
+_STARTUP_TRAN = re.compile(
+    rf"tran[ \t]+{_TIME}[ \t]+{_TIME}(?:[ \t]+{_ZERO_TIME}(?:[ \t]+{_TIME})?)?(?:[ \t]+uic)?",
+    re.IGNORECASE | re.ASCII,
+)
+
+
 def soa_testbench(tb: Testbench, extra_texts: tuple[str, ...] = (), substrate: str = "0") -> soa.TerminalPairs:
     """Give ``tb`` the SOA checker's measurements for the devices it instantiates.
 
@@ -164,9 +175,10 @@ def soa_testbench(tb: Testbench, extra_texts: tuple[str, ...] = (), substrate: s
     # The runner evaluates expressions on the last analysis plot.
     if pairs.pairs and not (
         len(tb.analyses) == 1
-        and re.fullmatch(r"tran[ \t]+[^;\r\n]+", tb.analyses[0].strip(), re.IGNORECASE)
+        and _STARTUP_TRAN.fullmatch(tb.analyses[0].strip())
     ):
-        raise ValueError(f"{tb.name}: SOA measurements require a single tran analysis")
+        raise ValueError(f"{tb.name}: SOA measurements require a single tran analysis with literal times "
+                         "and an output window that must start at zero (omit tstart or specify 0)")
     clash = sorted(set(tb.measure) & set(pairs.measures))
     if clash:
         raise ValueError(

@@ -81,7 +81,10 @@
     "0.30.14, the engine the smoke ran on. layout/toolchain_pin.py enforces",
     "all of it before any layout/ runner acts: a missing subcommand exits 1,",
     "a build that is not the pinned commit (or a dirty checkout) or a klayout",
-    "below the floor exits 3, a malformed pin exits 2."
+    "below the floor exits 3, a malformed pin exits 2.",
+    "",
+    "#2 (2026-12-20): record verification also uses klt stats --geometry-digest",
+    "to compare each placed block with its generated GDS at the pinned commit."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@213e27f14aa3cf0a262a84777996603f456c2a48",
   "klt_required_commands": [
@@ -91,7 +94,8 @@
     "pdk",
     "deck",
     "gen",
-    "gen-compose"
+    "gen-compose",
+    "stats"
   ],
   "klt_last_verified_commit": "213e27f14aa3cf0a262a84777996603f456c2a48",
   "klayout_package_min": "klayout>=0.30"

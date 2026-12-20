@@ -8,13 +8,14 @@ absent or differs from sim/toolchain.json -- so the same file runs in
 PDK-free CI.
 """
 
+import json
 import platform
 import re
 import shutil
 
 import pytest
 
-from harness import charge_pump, runner, soa
+from harness import charge_pump, cli, runner, soa
 from harness import toolchain as toolchain_mod
 from harness.pdk import PdkNotFound, find_pdk
 from harness.runner import ngspice_version
@@ -85,3 +86,34 @@ def test_every_planted_fault_is_flagged_on_real_waveforms(capsys):
     assert reported["xpn"]["vbs_forward"] == pytest.approx(0.45)
     assert reported["xpp"]["well_forward"] == pytest.approx(0.45)
     assert reported["xpp"]["vbd_forward"] == pytest.approx(0.45)
+
+
+@pytest.mark.skipif(UNPINNED is not None, reason=UNPINNED or "pinned")
+@pytest.mark.parametrize("recorded", [False, True])
+def test_startup_gate_pulse_in_both_transient_windows(tmp_path, capsys, recorded):
+    bench = tmp_path / "pulse" / "testbench"
+    bench.mkdir(parents=True)
+    (bench / "netlist.spice").write_text(
+        "Vgate gate 0 PWL(0 0 5n 6 15n 6 20n 0 100n 0)\n"
+        f"Xsw 0 gate 0 0 {soa.NMOS_5V} w=1 l=0.5\n"
+    )
+    manifest = {"netlist": "netlist.spice", "corners": ["tt"], "supply_tolerance": 0,
+                "temperatures_c": [27], "measure": {"gate_peak": "vecmax(v(gate))"},
+                "evidence": {"record_kind": "characterization", "data_provenance": "startup pulse test"}}
+    options = ["--subset-reason", "startup pulse regression"] if recorded else ["--no-write"]
+    for analysis in ("tran 1n 100n", "tran 1n 100n 50n"):
+        (bench / "tb.json").write_text(json.dumps({**manifest, "analyses": [analysis]}))
+        assert cli.main(["run", str(bench.parent), *options]) == 1
+        diagnostic = capsys.readouterr().err
+        if analysis.endswith("50n"):
+            assert "start at zero" in diagnostic
+        else:
+            for metric in ("vgs", "vgd"):
+                assert re.search(rf"xsw\.{metric} SOA .*6(?:\.0+)? .*5\.5", diagnostic)
+    records = list((bench.parent / "records").glob("*.md"))
+    if recorded:
+        record, = records
+        assert "**Status**: fail" in record.read_text()
+        assert "xsw.vgs SOA" in record.read_text()
+    else:
+        assert not records

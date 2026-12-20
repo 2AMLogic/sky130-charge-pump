@@ -186,15 +186,31 @@ def _error_text(stderr: str) -> str:
     return stderr.strip()
 
 
-def lvs_request(reference: str) -> dict:
+def compose_request() -> dict:
+    return {
+        "schema": "klt.gen_compose.request/1",
+        "pdk": {"variant": PDK_VARIANT},
+        "blocks": [{"id": block_id, "generator_report": f"gen_{block_id}.json"}
+                   for block_id, _, _, _ in BLOCKS],
+        "placement": {"strategy": "row", "order": [b[0] for b in BLOCKS], "spacing_um": 2.0},
+        "connectivity": [],
+        "pins": [{"net": net, "block": block_id, "port": port} for block_id, port, net in LABELS],
+        "options": {"cell_name": TOP, "output": f"{TOP}.gds"},
+    }
+
+
+def lvs_request(reference: str, *, compare_flavour: bool = True) -> dict:
     """The ``klt lvs`` request every compare shares; only the reference differs."""
+    options = {"anchor_top_level_pins": True}
+    if compare_flavour:
+        options["compare_mos_flavour"] = True
     return {
         "schema": "klt.lvs.request/1",
         "engine": "klayout",
         "portable_paths": True,
         "layout": {"file": f"{TOP}.gds", "deck": DECK, "top": TOP},
         "reference": {"netlist": reference, "top": TOP, "form": "subckt-call", "deck": DECK},
-        "options": {"anchor_top_level_pins": True, "compare_mos_flavour": True},
+        "options": options,
     }
 
 
@@ -299,17 +315,7 @@ def run(klt: tuple[str, ...] = KLT, out: Path | None = None) -> tuple[int, dict]
     else:
         return _finish(work, record)
 
-    compose = {
-        "schema": "klt.gen_compose.request/1",
-        "pdk": {"variant": PDK_VARIANT},
-        "blocks": [{"id": block_id, "generator_report": f"gen_{block_id}.json"}
-                   for block_id, _, _, _ in BLOCKS],
-        "placement": {"strategy": "row", "order": [b[0] for b in BLOCKS], "spacing_um": 2.0},
-        "connectivity": [],
-        "pins": [{"net": net, "block": block_id, "port": port} for block_id, port, net in LABELS],
-        "options": {"cell_name": TOP, "output": f"{TOP}.gds"},
-    }
-    (work / "compose.request.json").write_text(json.dumps(compose, indent=2) + "\n")
+    (work / "compose.request.json").write_text(json.dumps(compose_request(), indent=2) + "\n")
     reports["compose"] = "compose.json"
     code, composed, err = _klt(klt, ["gen-compose", "compose.request.json"], work, work / "compose.json")
     labelled = [p for p in (composed or {}).get("pins", []) if p.get("labelled")]
@@ -396,8 +402,7 @@ def run(klt: tuple[str, ...] = KLT, out: Path | None = None) -> tuple[int, dict]
     # Recorded, not gated: it documents that the flag, not the deck, is what
     # refuses a 1.8 V stand-in for the 5 V device.
     stem = "lvs.wrong-flavour-unchecked"
-    unchecked = lvs_request("reference.wrong-flavour.spice")
-    unchecked["options"].pop("compare_mos_flavour")
+    unchecked = lvs_request("reference.wrong-flavour.spice", compare_flavour=False)
     (work / f"{stem}.request.json").write_text(json.dumps(unchecked, indent=2) + "\n")
     code, report, err = step(stem, ["lvs", f"{stem}.request.json"])
     unchecked_status = (report or {}).get("status") if isinstance(report, dict) else None
@@ -497,15 +502,135 @@ def _finish(work: Path, record: dict) -> tuple[int, dict]:
 
 
 # The unchecked flavour comparison is informational, but its report is part of the bundle.
-LVS_REPORTS = ("lvs", *(f"lvs.{name}" for name in CONTROLS), "lvs.wrong-flavour-unchecked")
+LVS_REPORTS = {
+    "lvs": "reference.spice",
+    **{f"lvs.{name}": f"reference.{name}.spice" for name in CONTROLS},
+    "lvs.wrong-flavour-unchecked": "reference.wrong-flavour.spice",
+}
 
 
-def _check_record(record_dir: Path, record: dict) -> None:
+def _expect(label: str, report: dict, **fields) -> None:
+    """Compare the fields that tie a tool result to this smoke experiment."""
+    if not isinstance(report, dict):
+        raise ValueError(f"{label}: expected report fields {list(fields)}")
+    for key, expected in fields.items():
+        if key not in report or report[key] != expected:
+            raise ValueError(f"{label}: expected {key} = {expected!r}, got {report.get(key)!r}")
+
+
+def _check_composition(directory: Path, reports: dict) -> None:
+    request = compose_request()
+    if json.loads((directory / "compose.request.json").read_text()) != request:
+        raise ValueError("compose.request.json differs from the smoke placement and pins")
+    compose = reports["compose"]
+    _expect("compose", compose, generator="gen-compose", cell_name=TOP, gds_path=f"{TOP}.gds",
+            pins=[{**pin, "labelled": True} for pin in request["pins"]])
+    if len(compose["blocks"]) != len(BLOCKS):
+        raise ValueError("compose: wrong number of placed blocks")
+    for placed, (block_id, generator, cell, params) in zip(compose["blocks"], BLOCKS):
+        name = f"gen_{block_id}"
+        stream = f"{cell}.gds"
+        _expect(name, reports[name], cell_name=cell, generator=generator, device_count=1, gds_path=stream)
+        if "voltage_flavor" in params:
+            _expect(name, reports[name]["drc_hints"], voltage_flavor=params["voltage_flavor"],
+                    voltage_flavor_mark_present=True)
+        _expect("compose", placed, id=block_id, source="generator_report", generator=generator,
+                cell_name=cell, source_path=stream)
+
+
+def _check_extraction(directory: Path, raw: dict, record: dict) -> None:
+    netlist = f"{TOP}.spice"
+    _expect("extract", raw, status="extracted", deck=DECK, device_count=len(EXPECTED_MODELS),
+            device_counts=dict.fromkeys(EXPECTED_MODELS, 1), netlist_sha256=record["inputs"][netlist]["sha256"],
+            unsupported_devices=[], unbiased_pmos_body_nets=[])
+    devices = extract_devices(raw, directory / netlist)
+    if len(devices) != len(EXPECTED_MODELS) or {cls: model for cls, model, _ in devices} != EXPECTED_MODELS:
+        raise ValueError("extract: device classes and netlist models differ from the three smoke devices")
+    for device, (cls, _, nets) in zip(raw["devices"], devices):
+        terminals = ("d", "g", "s", "b") if cls in ("nfet", "pfet") else ("a", "b")
+        _expect("extract", device, nets=dict(zip(terminals, nets, strict=True)))
+    _expect("extract", record, extracted_devices=[
+        {"class": cls, "model": model, "nets": nets} for cls, model, nets in devices])
+
+
+def _check_lvs(directory: Path, stem: str, raw: dict, record: dict) -> None:
+    control = stem.removeprefix("lvs.")
+    unchecked = control == "wrong-flavour-unchecked"
+    if unchecked:
+        control = "wrong-flavour"
+    reference = LVS_REPORTS[stem]
+    expected_text = REFERENCE if stem == "lvs" else CONTROLS[control][1]
+    if (directory / reference).read_text() != expected_text:
+        raise ValueError(f"{stem}: {reference} differs from the smoke reference")
+    request = json.loads((directory / f"{stem}.request.json").read_text())
+    if request != lvs_request(reference, compare_flavour=not unchecked):
+        raise ValueError(f"{stem}: request does not select the expected layout, reference and options")
+    status = "match" if stem == "lvs" else "mismatch"
+    if unchecked:
+        status = record["flavour_flag"]["status_without_compare_mos_flavour"]
+    if status not in ("match", "mismatch"):
+        raise ValueError(f"{stem}: missing comparison outcome")
+    _expect(stem, raw, status=status, engine=request["engine"])
+    _expect(stem, raw["options"], anchor_top_level_pins=True, compare_mos_flavour=not unchecked)
+    _expect(stem, raw["environment"], layout_sha256=record["inputs"][f"{TOP}.gds"]["sha256"],
+            reference_sha256=record["inputs"][reference]["sha256"])
+    errors = [m for m in raw["mismatches"] if m["severity"] == "error"]
+    if status == "match":
+        _expect(stem, raw, error_count=0)
+        for key, count in (("devices", len(EXPECTED_MODELS)), ("pins", len(LABELS))):
+            _expect(stem, raw["counts"][key], layout=count, reference=count, matched=count)
+        if errors:
+            raise ValueError(f"{stem}: matching report contains errors")
+    elif not errors or raw["error_count"] < 1:
+        raise ValueError(f"{stem}: missing evidence of an LVS mismatch")
+    if stem == "lvs.wrong-flavour":
+        _expect(stem, record["flavour_flag"], status_with_compare_mos_flavour=status)
+        if not any(m["category"] == "device.class" and "nfet__hvi" in m["description"] for m in errors):
+            raise ValueError(f"{stem}: missing thick-oxide device class mismatch")
+
+
+def _check_reports(directory: Path, reports: dict, record: dict) -> None:
+    deck = record["provenance"]["deck"]
+    _expect("deck-info", deck, name=DECK)
+    decks = reports["deck-info"].get("decks")
+    if not isinstance(decks, list) or len(decks) != 1:
+        raise ValueError("deck-info: expected one deck")
+    info = decks[0]
+    _expect("deck-info", info, deck=DECK, content_hash=deck["content_hash"],
+            enforced_rule_count=deck["enforced_rule_count"])
+    _expect("deck-info", deck, unmodeled_rule_count=len(info["unmodeled_rules"]))
+    layout_hash = "sha256:" + record["inputs"][f"{TOP}.gds"]["sha256"]
+    for name, raw in reports.items():
+        if name == "deck-info":
+            continue
+        provenance = raw.get("provenance")
+        _expect(name, provenance, klt_git_commit=record["provenance"]["klt"]["git_commit"])
+        if name == "compose" or name.startswith("gen_"):
+            _expect(name, raw["pdk"], variant=PDK_VARIANT, version=record["provenance"]["pdk"]["version"])
+            continue
+        _expect(name, raw, top=TOP)
+        _expect(name, provenance["input"], role="layout", content_hash=layout_hash)
+        if name.startswith("drc-native-"):
+            native = record["native_drc"][name.removeprefix("drc-native-")]
+            _expect(name, provenance["deck"], name=native["deck"], content_hash=native["deck_sha256"])
+            _expect(name, raw, status=native["status"], violation_count=native["violation_count"])
+        else:
+            _expect(name, provenance["deck"], name=DECK, content_hash=deck["content_hash"])
+
+    _check_composition(directory, reports)
+    _expect("drc", reports["drc"], status="clean", deck=DECK, violation_count=0, violations=[])
+    _check_extraction(directory, reports["extract"], record)
+    for stem in LVS_REPORTS:
+        _check_lvs(directory, stem, reports[stem], record)
+
+
+def _check_record(record_dir: Path, record: dict, commit: str) -> dict:
     """Validate the evidence a completed version-1 run must have produced."""
     if (record.get("kind") != "layout-smoke-device-recognition" or record.get("schema_version") != 1
             or record.get("status") != "pass" or (record_dir / "INCOMPLETE").exists()):
         raise ValueError("expected a completed, passing layout smoke record")
 
+    _expect("record", record["provenance"]["klt"], git_commit=commit)
     required_gates = {"pdk_version", "gen", "compose", "drc_curated", "extract_devices",
                       "lvs_match", "no_host_paths", *(f"lvs_{name}" for name in CONTROLS)}
     passed = set()
@@ -525,17 +650,18 @@ def _check_record(record_dir: Path, record: dict) -> None:
             reports.add(f"drc-native-{name}")
     if unexpected := record["reports"].keys() - reports:
         raise ValueError(f"unexpected reports: {sorted(unexpected)}")
+    raw_reports = {}
     for name in sorted(reports):
         filename = f"{name}.json"
         if record["reports"].get(name) != filename or not (record_dir / filename).is_file():
             raise ValueError(f"missing report: {filename}")
-        if name in device_reports:
-            try:
-                raw = json.loads((record_dir / filename).read_text())
-            except ValueError as exc:
-                raise ValueError(f"invalid {filename}: {exc}") from exc
-            if not isinstance(raw, dict) or "schema_version" not in raw:
-                raise ValueError(f"incomplete report: {filename}")
+        try:
+            raw = json.loads((record_dir / filename).read_text())
+        except ValueError as exc:
+            raise ValueError(f"invalid {filename}: {exc}") from exc
+        if not isinstance(raw, dict) or "schema_version" not in raw:
+            raise ValueError(f"incomplete report: {filename}")
+        raw_reports[name] = raw
     if not (record_dir / "findings.md").is_file():
         raise ValueError("missing findings.md")
 
@@ -547,8 +673,12 @@ def _check_record(record_dir: Path, record: dict) -> None:
         raise ValueError(f"missing input digests: {sorted(missing)}")
     for name, meta in record["inputs"].items():
         path = record_dir / name
-        if Path(name).name != name or not path.is_file() or sha256(path) != meta["sha256"]:
+        if (Path(name).name != name or not path.is_file() or path.stat().st_size != meta["bytes"]
+                or sha256(path) != meta["sha256"]):
             raise ValueError(f"changed or missing input: {name}")
+
+    _check_reports(record_dir, raw_reports, record)
+    return raw_reports
 
 
 def check(record_dir: Path, klt: tuple[str, ...] = KLT) -> tuple[int, dict]:
@@ -559,19 +689,33 @@ def check(record_dir: Path, klt: tuple[str, ...] = KLT) -> tuple[int, dict]:
         record = json.loads((record_dir / "record.json").read_text())
         if not isinstance(record, dict):
             raise ValueError("record.json must contain an object")
-        _check_record(record_dir, record)
+        reports = _check_record(record_dir, record, state.git_commit)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         verdicts.append(_verdict("record", False, f"invalid layout smoke record: {exc}"))
         return 1, {"record_id": record_dir.name, "status": "fail", "verdicts": verdicts}
 
     verdicts.append(_verdict("record", True, f"gates, reports and {len(record['inputs'])} input digests verified"))
     with tempfile.TemporaryDirectory() as scratch:
-        for stem in (*LVS_REPORTS, "drc"):
-            filename = f"{stem}.json"
-            command = stem.split(".")[0]
-            code, _, err = _klt(klt, [command, "--check", filename], record_dir, Path(scratch) / filename)
-            verdicts.append(_verdict(f"check_{stem}", code == 0,
-                                     f"klt {command} --check {filename}: exit {code} {err}".strip()))
+        # gen-compose identifies each source stream by decoded geometry, which
+        # excludes GDS timestamps and differs from the bundle's byte digest.
+        for block in reports["compose"]["blocks"]:
+            stream = block["source_path"]
+            code, stats, error = _klt(klt, ["stats", stream, "--geometry-digest"], record_dir,
+                                      Path(scratch) / f"stats_{block['id']}.json")
+            digest = block.get("source_digest")
+            ok = (code == 0 and isinstance(stats, dict) and isinstance(digest, str)
+                  and re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is not None
+                  and stats.get("geometry_digest") == digest and stats.get("top_cell") == block["cell_name"])
+            detail = "cell and geometry match compose.json" if ok else "could not verify cell and geometry"
+            verdicts.append(_verdict(f"check_{block['id']}", ok, f"{stream}: {detail} {error}".strip()))
+        layout = f"{TOP}.gds"
+        checks = {stem: ["lvs", "--check", f"{stem}.json", "--layout", layout, "--reference", reference]
+                  for stem, reference in LVS_REPORTS.items()}
+        for command in ("extract", "drc"):
+            checks[command] = [command, "--check", f"{command}.json", layout]
+        for stem, args in checks.items():
+            code, _, err = _klt(klt, args, record_dir, Path(scratch) / f"{stem}.json")
+            verdicts.append(_verdict(f"check_{stem}", code == 0, f"klt {' '.join(args)}: exit {code} {err}".strip()))
     status = "pass" if all(v["status"] == "pass" for v in verdicts) else "fail"
     return (0 if status == "pass" else 1), {"record_id": record.get("record_id"), "status": status,
                                             "verdicts": verdicts}

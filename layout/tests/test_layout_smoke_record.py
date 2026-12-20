@@ -298,19 +298,35 @@ def test_check_rejects_incomplete_artifacts(check_bundle, filename, content):
     assert code == 1 and result["verdicts"][-1]["status"] == "fail"
 
 
-def test_complete_bundle_rechecks_drc_and_each_lvs_report(check_bundle, monkeypatch):
+@pytest.mark.parametrize("stale_block", [None, "nfet5v"])
+def test_complete_bundle_rechecks_block_geometry_drc_and_lvs(check_bundle, monkeypatch, stale_block):
     calls = []
+    blocks = {block["source_path"]: block for block in report("compose")["blocks"]}
 
     def klt(command, args, cwd, output):
         assert cwd == check_bundle
         calls.append(tuple(args))
+        if args[0] == "stats":
+            block = blocks[args[1]]
+            digest = block["source_digest"] if block["id"] != stale_block else "sha256:" + "0" * 64
+            return 0, {"top_cell": block["cell_name"], "geometry_digest": digest}, ""
         return 0, {}, ""
 
     monkeypatch.setattr(run_smoke, "_klt", klt)
     code, result = run_smoke.check(check_bundle)
-    assert code == 0 and result["status"] == "pass"
-    assert sorted(calls) == sorted((name.split(".")[0], "--check", f"{name}.json")
-                                   for name in (*run_smoke.LVS_REPORTS, "drc"))
+    failed = [v["name"] for v in result["verdicts"] if v["status"] == "fail"]
+    if stale_block:
+        assert code == 1 and failed == [f"check_{stale_block}"]
+    else:
+        assert code == 0 and not failed
+    layout = "smoke_devices.gds"
+    expected = [(command, "--check", f"{command}.json", layout) for command in ("extract", "drc")]
+    for stem in run_smoke.LVS_REPORTS:
+        request = json.loads((RECORD_DIR / f"{stem}.request.json").read_text())
+        expected.append(("lvs", "--check", f"{stem}.json", "--layout", layout,
+                         "--reference", request["reference"]["netlist"]))
+    expected += [("stats", stream, "--geometry-digest") for stream in blocks]
+    assert sorted(calls) == sorted(expected)
 
 
 def test_check_rejects_the_writers_generator_failure(tmp_path, monkeypatch):
@@ -331,3 +347,46 @@ def test_check_rejects_the_writers_generator_failure(tmp_path, monkeypatch):
     assert not record["inputs"]
     code, checked = run_smoke.check(bundle)
     assert code == 1 and checked["status"] == "fail"
+
+
+@pytest.mark.parametrize("name, replacement", [
+    ("lvs.wrong-flavour", "lvs"), ("lvs.broken-topology", "lvs.missing-device"),
+    ("lvs.wrong-flavour-unchecked", "lvs.wrong-flavour"),
+    ("gen_pfet5v", "gen_nfet5v"), ("drc", "drc-native-default"),
+    ("drc-native-default", "drc-native-mr-feol"),
+    ("extract", None), ("compose", None), ("gen_mim", None), ("deck-info", None),
+])
+def test_check_binds_each_report_to_its_role(check_bundle, monkeypatch, name, replacement):
+    # A valid report for a different comparison can pass klt's standalone check.
+    monkeypatch.setattr(run_smoke, "_klt", lambda *args: (0, {}, ""))
+    path = check_bundle / f"{name}.json"
+    if replacement:
+        shutil.copyfile(check_bundle / f"{replacement}.json", path)
+    else:
+        path.write_text(json.dumps({"schema_version": json.loads(path.read_text())["schema_version"]}))
+    code, result = run_smoke.check(check_bundle)
+    assert code == 1 and result["status"] == "fail"
+    assert name in result["verdicts"][-1]["detail"]
+
+
+@pytest.mark.parametrize("name, field, value", [
+    ("lvs", ("status",), "mismatch"),
+    ("lvs.wrong-flavour", ("environment", "reference_sha256"), RECORD["inputs"]["reference.spice"]["sha256"]),
+    ("lvs.wrong-flavour-unchecked", ("options", "compare_mos_flavour"), True),
+    ("extract", ("netlist_sha256",), "0" * 64),
+    ("extract", ("device_count",), 0),
+    ("compose", ("pins",), []),
+    ("gen_nfet5v", ("drc_hints", "voltage_flavor_mark_present"), False),
+    ("drc", ("provenance", "input", "content_hash"), "sha256:" + "0" * 64),
+])
+def test_check_rejects_inconsistent_results_in_the_named_report(check_bundle, monkeypatch, name, field, value):
+    monkeypatch.setattr(run_smoke, "_klt", lambda *args: (0, {}, ""))
+    path = check_bundle / f"{name}.json"
+    raw = json.loads(path.read_text())
+    section = raw
+    for key in field[:-1]:
+        section = section[key]
+    section[field[-1]] = value
+    path.write_text(json.dumps(raw))
+    code, result = run_smoke.check(check_bundle)
+    assert code == 1 and name in result["verdicts"][-1]["detail"]

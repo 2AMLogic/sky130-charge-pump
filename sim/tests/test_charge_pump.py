@@ -118,6 +118,19 @@ class TestSoaTestbench:
         with pytest.raises(ValueError, match="single tran analysis"):
             charge_pump.soa_testbench(tb)
 
+    @pytest.mark.parametrize("arguments", ["", " 0", " +0.0ns 1n", " .0e-3 UIC", " uic"])
+    def test_transient_window_includes_startup(self, arguments):
+        tb = load(SIM / "smoke")
+        tb.analyses = ("tran 1n 100n" + arguments,)
+        assert charge_pump.soa_testbench(tb).pairs
+
+    @pytest.mark.parametrize("start", ["50n", "50n 1n UIC", "1e-500", "$start"])
+    def test_rejects_an_unverified_transient_start(self, start):
+        tb = load(SIM / "smoke")
+        tb.analyses = (f"tran 1n 100n {start}",)
+        with pytest.raises(ValueError, match="start at zero"):
+            charge_pump.soa_testbench(tb)
+
     def test_reads_extra_subcircuits_a_runner_injects(self):
         tb = load(SIM / "smoke")
         extra = f"xext a b 0 0 {soa.NMOS_5V}\n"
@@ -260,6 +273,18 @@ class TestCli:
         assert "raw M card" in capsys.readouterr().err
         assert cli.main(["selftest", str(tmp_path)]) == 1
         assert "raw M card" in capsys.readouterr().err
+
+    def test_conditional_switch_wiring_is_rejected_before_simulation(self, tmp_path, capsys):
+        (tmp_path / "tb.json").write_text(json.dumps({**CHARACTERIZATION, "analyses": ["tran 1n 100n"]}))
+        (tmp_path / "n.spice").write_text(
+            "Vgate gate 0 PWL(0 0 5n 6 15n 6 20n 0 100n 0)\n"
+            f".IF (1)\nXsw 0 gate 0 0 {soa.NMOS_5V}\n"
+            f".ELSE\nXsw 0 0 0 0 {soa.NMOS_5V}\n.ENDIF\n"
+        )
+        for command in (["soa"], ["run"], ["run", "--no-write"]):
+            assert cli.main([*command, str(tmp_path)]) == 1
+            assert "conditional" in capsys.readouterr().err
+        assert not (tmp_path / "_build").exists()
 
     @pytest.mark.parametrize("recorded", [False, True])
     def test_run_rejects_planted_faults_at_the_offending_point(self, tmp_path, monkeypatch, capsys, recorded):
