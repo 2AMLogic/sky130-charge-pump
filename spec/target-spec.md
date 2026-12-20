@@ -68,7 +68,10 @@ of the block, never as load.
 **Capacitances.** On-die `C_OUT` = 100 pF of MiM. The flying capacitors are
 on-die (record 0001, D7). The test load is named per row: **100 nF** to `VSS`
 at `VOUT` (the operating decoupling: OUT.1, OUT.3, REG.*, EFF.*), **1 nF**
-(the start-up test load: ST.*), **none** (SD.2).
+(the start-up test load: ST.*), **none** (SD.2). For OUT.1, also repeat
+the same steady-state accuracy sweep with 1 nF external in parallel with
+the on-die 100 pF. This second capacitance is part of the proposed OUT.1
+grade (§7 item 6).
 
 **Model set.** `sky130A` as built by open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
 — the pin `sim/toolchain.json` checks — through
@@ -225,7 +228,7 @@ accept, move or strike (§7).
 | IN.1 | Input supply `VIN` | 3.3 V ± 10 % (2.97–3.63 V) across −40 °C to 125 °C | 2.7–3.63 V | grid axis |
 | IN.2 | Enable `EN` | 3.3 V CMOS: `VIH` ≥ 0.7·`VIN`, `VIL` ≤ 0.3·`VIN`; `EN` = 0 V is shutdown | — | input current ≤ 1 µA at either level |
 | IN.3 | Reference `VREF` | 1.200 V ± 1 %, source impedance ≤ 1 kΩ | — | condition (§5): the reference's tolerance is charged to the accuracy budget; the stretch needs ± 0.5 % |
-| OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0–10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners, `C_LOAD` = 100 pF ∥ 100 nF | ± 2.5 % | `V̄OUT` at each of the three loads; every point, plus the R/C-skewed points |
+| OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0–10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners with 100 pF on-die ∥ 100 nF external. Additional proposed grade with 1 nF external (§2). | ± 2.5 % | Grade each capacitance at 0, 5 and 10 mA over P45, plus the two R/C skews at 10 mA, using steady-state `V̄OUT` |
 | OUT.2 | Continuous load current `I_LOAD,max` | ≥ 10 mA across all PVT corners | ≥ 15 mA | the largest `I_LOAD` at which OUT.1 still holds at each point |
 | OUT.3 | Output peak-to-peak voltage ripple | ≤ 60 mVpp at `I_LOAD` = 10 mA, on-die + 100 nF decoupling | ≤ 30 mVpp | every point; steady-state window |
 | REG.1 **(proposed)** | Line regulation | `V̄OUT` moves ≤ ±0.5 % (25 mV) over `VIN` 2.97 → 3.63 V | — | at each load; N0 and S1; inside the OUT.1 envelope (§5) |
@@ -361,7 +364,11 @@ control, not a passing block.
    on an explicit departure that would allow up to +300 mV in all states.
    Its nominal staged edge peaks at +141.2 mV, and its 10 mA capacitor
    restart precharge peaks at +0.07 mV (record 0001, B.4–B.5). Both pass
-   the proposed allowance and fail the zero-bias criterion. The EE review
+   the proposed allowance and fail the zero-bias criterion. For the separate
+   pre-charge PMOS, B.6 gives +305.8 mV from output to well on a prescribed
+   rail ramp, exceeding the allowance by 5.8 mV. Initializing the well at
+   the higher rail gives +275.3 mV on the same ramp. D8 uses the actual
+   well history and selector timing to grade the junction peaks. The EE review
    must assess the signed peaks and junction currents before recommending
    the allowance for ratification. Under the strict criterion, evaluate
    D3's tracking wells against 0 V throughout startup and regulation,
@@ -369,7 +376,8 @@ control, not a passing block.
    independently.
 6. **Proposed rows and conditions:** IN.2, IN.3, REG.1–3, EFF.2, ST.2, SD.2,
    the 125 °C reading of SD.1, SOA.4, SOA.5, the R/C-skewed points, the
-   mismatch Monte Carlo, and grading OUT.1 also at 1 nF.
+   mismatch Monte Carlo, and the additional OUT.1 steady-state grade with
+   1 nF external decoupling under the same conditions as the 100 nF run.
 7. **Startup under load.** ST.1 is graded at no load; ST.2 adds 10 mA.
    Should `t_start` also be bounded with a 10 mA load from `VOUT` = 0?
 8. **Flying capacitors off-die** are not supported by this draft: the
