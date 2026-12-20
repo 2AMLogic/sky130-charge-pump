@@ -11,7 +11,7 @@ budget behind each row are in
 [`decision-records/0001-stage-topology-and-soa-plan.md`](decision-records/0001-stage-topology-and-soa-plan.md)
 (record 0001). Issue #1 stays open for ratification. Issue #3 requires that
 ratified specification before schematic verification. Appendix B of the
-record contains device, off-state and single-edge probes. Full-converter
+record contains device, off-state, single-edge and restart-precharge probes. Full-converter
 behavior across the verification grid remains to be measured.
 
 ## 1. Block function and interface
@@ -86,8 +86,12 @@ of each flying capacitor (D7).
   drawn from `VREF` is excluded from `P_IN` and reported beside it (≤ 20 µW).
 - *Input source*: ideal, with 100 nF at the `VIN` pin. `EN` edges are 10 ns.
 - *Initial state*: `VIN` and `VREF` present and settled; `VOUT` and the flying
-  nodes at 0 V; `EN` rises at t = 0. ST.1 and the SOA rows also run with
-  `VOUT` pre-biased at 5.0 V (a restart into a charged output).
+  nodes at 0 V; `EN` rises at t = 0. For ST.1, ST.2 and SOA, also initialize the
+  1.1 nF output to `VIN − 0.1 V` and either side of that entry threshold
+  (±10 mV), `VIN + 0.8 V` (4.10 V at N0), and 5.0 V. The flying nodes
+  start at 0 V. Let the output capacitor move. Repeat the precharge
+  portion with the latter two voltages held to check reverse current.
+  Grade settling on the freely moving output.
 - *Averaging for peak currents*: a moving average over 100 ns.
 
 **Grading.** An N0 bound is checked at N0. An every-point bound is checked at
@@ -263,19 +267,20 @@ conservative: at low line and full load the load and line errors would
 normally move `VOUT` down, not up.
 
 **Dropout headroom.** The loop holds `VOUT` at its set point only while the
-pump can still deliver. With `R_out` the pump's output resistance (record
-0001, D6), `V_SET,max` = 5.1375 V the highest set point the allocation
-allows, 30 mV half the ripple and `V_pass` = 50 mV the drop of the driver
-rail's pass device, holding `VOUT` at the lowest line requires
-`I_del × R_out` ≤ 2 × 2.97 V − `V_SET,max` − 30 mV − `V_pass` =
-0.7225 V. Include the output-powered gate drivers and the divider in
-delivered current. At 19.2 MHz and 5.1675 V, the output gates draw 0.306 mA;
-with 10 µA for other output circuitry, 10 mA external requires **10.316 mA
-delivered**, and `R_out` ≤ 70.0 Ω. With MiM −11 %, estimated corner
-resistances and a 4 ns handover per half-cycle, the model gives 68.12 Ω:
-0.703 V of drop and **19.8 mV** to spare. The same calculation gives
-52.78 Ω at N0. The 3.63 V charge path and the 15 mA stretch have separate
-limitations (§7). There is no all-corner headroom claim.
+pump can still deliver. The highest allocated set point is 5.1375 V,
+half the ripple is 30 mV and the driver-rail pass device needs 50 mV.
+At the lowest line, the available transfer drive is
+`2 × 2.97 V − V_SET,max − 30 mV − V_pass = 0.7225 V`. At 19.2 MHz and
+5.1675 V the output gates draw 0.306 mA. With 10 µA for other output
+circuitry, 10 mA external requires **10.316 mA delivered**. In the
+zero-parasitic reference this permits 70.0 Ω. Record 0001, D6 equation 2,
+gives 68.12 Ω and 19.8 mV spare with MiM −11 % and a 4 ns handover.
+Including the
+2 % bottom-plate and 1 % flying-node capacitances in the periodic charge
+balance gives **10.247 mA at the 2.920 V rail limit**. Meeting the load
+would take 2.9247 V, a 4.7 mV shortfall in this model. Issue #3 measures
+net charge over both phases to establish the actual low-line margin.
+High-line charging and the 15 mA stretch have separate limitations (§7).
 
 **Output drain-to-well rise (SOA.2).** Before turn-on, pre-lift the plate in
 bounded increments and hold it while the gate settles. Then limit the
@@ -290,7 +295,7 @@ well net require transient verification in every state.
 ## 6. States and negative controls
 
 Every SOA row is checked in each of these states, at every point of P45:
-**start-up** (EN rising from `VOUT` = 0, and into 5.0 V), **steady no-load**,
+**start-up** (from 0 V and the pre-biases in §2, through first delivery), **steady no-load**,
 **steady full-load** (10 mA; 15 mA for the stretch), **load step** (0 ↔ 10 mA,
 1 µs edges), **line step** (2.97 ↔ 3.63 V, 100 ns), **shutdown** (EN falling,
 with and without an external hold-up on `VOUT`).
@@ -314,30 +319,31 @@ control, not a passing block.
 ## 7. Open items for the EE and market reviews
 
 1. **Efficiency at 5 mA.** At N0 the 2:1 charge cost leaves 8.67 mW of
-   overhead for a 60 % result. The worked sizing uses 9.30 mW at 5 mA and
-   10.03 mW at 10 mA (2 % bottom-plate, 1 % flying-node parasitics).
-   The estimated efficiencies are **59.1 % and 65.8 %**, a 0.63 mW miss
+   overhead for a 60 % result. The worked sizing uses 9.35 mW at 5 mA and
+   10.08 mW at 10 mA (2 % bottom-plate, 1 % flying-node parasitics).
+   The estimated efficiencies are **59.0 % and 65.7 %**, a 0.68 mW miss
    at 5 mA. A plate-over-field layout at 0.6 % bottom-plate, a half-swing
-   output gate and 0.1 mA controller bias together give 63.3 % and 68.5 %
+   output gate and 0.1 mA controller bias together give 63.2 % and 68.5 %
    before any additional low-rail bias. The harness's provisional 5 %
-   bottom-plate ratio gives 53.2 % at 5 mA. Review D6's levers and D7's
+   bottom-plate ratio gives 53.1 % at 5 mA. Review D6's levers and D7's
    parasitic allocations against the target.
 2. **Reference tolerance (IN.3).** ± 1 % is assumed; ± 2 % exceeds the
    accuracy band by 17.5 mV (§5). Which source supplies `VREF`?
-3. **Clock frequency range.** At the stacked corner (890 pF total), dropout
-   sets a low-frequency crossing of 18.224 MHz with the 4 ns handover and
-   output-gate loading (record 0001, D6). This is about 24 % below the
-   24 MHz nominal clock and 0.98 MHz below the stacked 19.2 MHz clock.
-   Check the oscillator across P45 and the low-capacitance corners, including
-   regulation and skip-loop timing at its slow end. If the clock falls below
-   the dropout floor, options include compensation, an external clock pin
+3. **Clock frequency range.** At 890 pF total and the 2.920 V rail limit,
+   the periodic RC calculation with both plate parasitics, output-gate
+   loading and the 4 ns handover crosses the 10 mA external load at
+   **19.459 MHz**, 0.259 MHz above the stacked 19.2 MHz clock (record 0001,
+   Appendix C). The zero-parasitic reference crosses at 18.224 MHz.
+   Measure the loaded crossing and skip-loop timing across P45 and the
+   low-capacitance corners before fixing an oscillator tolerance. Options
+   if the oscillator is too slow include compensation, an external clock
    (a sixth port), or more flying capacitance.
 4. **Output-switch drive (record 0001, D2).** Clocked output switches instead
    of the cross-coupled gates of the gf180 block. A cross-coupled PMOS
    cannot start without its body diode and forward-biases on every transfer
    [H, G1]. The output pull-up draws 1.85 mW from `VOUT` at full swing
    (2.44 mW at the input). A 2.5 V low level and wider devices bring the
-   modeled input cost to 2.20 mW; this lever alone gives 59.5 % at 5 mA.
+   modeled input cost to 2.20 mW; this lever alone gives 59.4 % at 5 mA.
    Verify the D2 handover, available charge time and D3 current limit for
    either drive choice.
 5. **Forward-bias bound 0.3 V (SOA.2).** Ratifies the harness default. The
@@ -350,8 +356,8 @@ control, not a passing block.
 8. **Flying capacitors off-die** are not supported by this draft: the
    clock-driven plate carries the full switching current and the boosted
    plate exceeds 5 V (record 0001, D7). Confirm, or scope a variant.
-9. **The 15 mA stretch (OUT.2).** Nominal and stacked operation would
-   need 0.812 and 1.043 V of transfer drop, respectively, before current
+9. **The 15 mA stretch (OUT.2).** The zero-parasitic reference already
+   requires 0.812 and 1.043 V of transfer drop, respectively, before current
    clipping. Both exceed the 0.75 V rail cap. Low line also exceeds the
    0.7225 V dropout budget. Review the stretch against the area cost of
    additional capacitance.
@@ -360,7 +366,8 @@ control, not a passing block.
     1.599 V with it held at 5.00 V (record 0001, D6). Only the former
     meets the cap. Actual charge time at attainable gate bias is unresolved.
     Issue #3 must measure net delivery, terminal stresses and restart over
-    the pre-bias range in D5.
+    the pre-bias range in D5, including the plate-low handoff and first
+    staged delivery from `VIN + 0.8 V`.
 
 ## 8. Commercial context
 
