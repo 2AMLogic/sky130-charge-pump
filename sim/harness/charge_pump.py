@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import platform
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -59,7 +60,7 @@ from .corners import (
     supply_points,
 )
 from .pdk import Pdk, PdkConfigError, PdkNotFound, find_pdk
-from .runner import NgspiceMissing, ngspice_version, run_point
+from .runner import NgspiceMissing, PointResult, ngspice_version, run_point
 from .testbench import Testbench, directive_kind, load
 
 SIM_DIR = Path(__file__).resolve().parent.parent
@@ -160,6 +161,12 @@ def soa_testbench(tb: Testbench, extra_texts: tuple[str, ...] = (), substrate: s
     """
     inventory = soa.inventory(tb.captured_netlist().decode("utf-8"), *extra_texts)
     pairs = soa.TerminalPairs.of(inventory, substrate)
+    # The runner evaluates expressions on the last analysis plot.
+    if pairs.pairs and not (
+        len(tb.analyses) == 1
+        and re.fullmatch(r"tran[ \t]+[^;\r\n]+", tb.analyses[0].strip(), re.IGNORECASE)
+    ):
+        raise ValueError(f"{tb.name}: SOA measurements require a single tran analysis")
     clash = sorted(set(tb.measure) & set(pairs.measures))
     if clash:
         raise ValueError(
@@ -168,6 +175,26 @@ def soa_testbench(tb: Testbench, extra_texts: tuple[str, ...] = (), substrate: s
         )
     tb.measure.update(pairs.measures)
     return pairs
+
+
+def soa_failures(pairs: soa.TerminalPairs, results: list[PointResult]) -> list[dict]:
+    """Score completed simulations against the same bounds as the single-point probe."""
+    failures = []
+    for result in results:
+        if result.status != "ok":
+            continue
+        at = result.point.corner_id
+        try:
+            report = pairs.score_measurements(result.measurements)
+        except soa.SoaError as exc:
+            failures.append({"measurement": "terminal extrema", "kind": "SOA", "at": at,
+                             "note": str(exc)})
+            continue
+        for violation in report.violations:
+            failures.append({"measurement": f"{violation.device}.{violation.metric}", "kind": "SOA",
+                             "at": at, "value": violation.value_v, "limit": violation.limit_v,
+                             "note": violation.detail})
+    return failures
 
 
 class ProbeSkip(RuntimeError):
@@ -192,7 +219,9 @@ def resolve_environment(allow_toolchain_drift: bool = False) -> tuple[Pdk, str, 
     """
     try:
         pdk = find_pdk()
-    except (PdkNotFound, PdkConfigError) as exc:
+    except PdkConfigError as exc:
+        raise ProbeRefused(f"invalid PDK configuration: {exc}") from exc
+    except PdkNotFound as exc:
         raise ProbeSkip(f"the pinned PDK is not installed: {exc}") from exc
     try:
         ngspice = ngspice_version()
@@ -292,9 +321,8 @@ def run_probe(*, fault: bool = False, corner: str = "tt", temp_c: float = 27.0,
     if result.status != "ok":
         print(f"FAIL: {point.corner_id}: ngspice did not complete -- {result.message}", file=sys.stderr)
         return 1
-    inventory = pairs.inventory
     try:
-        report = soa.score(inventory, pairs.extrema(result.measurements))
+        report = pairs.score_measurements(result.measurements)
     except ValueError as exc:
         print(f"FAIL: {point.corner_id}: {exc}", file=sys.stderr)
         return 1

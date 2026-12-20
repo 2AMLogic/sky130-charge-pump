@@ -41,9 +41,10 @@ python3 layout/smoke/run_smoke.py --check layout/smoke/reports/$(cat layout/smok
 python3 -m pytest layout/tests -q                    # hermetic: no klt, no PDK
 ```
 
-`--check` re-verifies a committed record without redrawing anything: the
-pin, every recorded input digest, then `klt lvs --check` on each compare and
-`klt drc --check` on the DRC report.
+`--check` verifies the toolchain pin and requires a completed, passing record
+with every mandatory gate, report and input. It verifies the input digests,
+then runs `klt lvs --check` on each comparison and `klt drc --check` on the
+DRC report.
 
 ## What the smoke found
 

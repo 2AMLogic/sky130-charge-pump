@@ -54,7 +54,7 @@ sys.path.insert(0, str(ROOT / "sim"))
 from harness.toolchain import (  # noqa: E402
     Drift,
     PinsError,
-    load_pins as _load_pin_file,
+    load_pin_file,
     strip_pins,
     version_tuple,
 )
@@ -162,7 +162,7 @@ def validate_pins(pins: object, source: str = "pins") -> dict:
 
 def load_pins(layout_dir: Path | None = None) -> dict:
     """Read and validate ``layout/toolchain.json`` (a duplicate key is fatal)."""
-    return _load_pin_file(layout_dir or HERE, validate=validate_pins)
+    return load_pin_file((layout_dir or HERE) / PINS_FILENAME, validate=validate_pins)
 
 
 def commands_in_help(text: str) -> list[str]:
@@ -405,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
 
     klt = tuple(shlex.split(args.klt)) or KLT
     try:
-        pins = load_pins(Path(args.pin).resolve().parent)
+        pins = load_pin_file(Path(args.pin), validate=validate_pins)
     except PinsError as exc:
         print(exc, file=sys.stderr)
         return EXIT_MALFORMED

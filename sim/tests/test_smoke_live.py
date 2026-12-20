@@ -16,7 +16,7 @@ import pytest
 
 from harness import charge_pump, runner, soa
 from harness import toolchain as toolchain_mod
-from harness.pdk import PdkConfigError, PdkNotFound, find_pdk
+from harness.pdk import PdkNotFound, find_pdk
 from harness.runner import ngspice_version
 
 _PEAKS = re.compile(r"^  (?P<device>\S+): (?P<metrics>.*)$")
@@ -26,7 +26,7 @@ _PEAK = re.compile(r"(\w+)=(-?[\d.]+)")
 def why_unpinned() -> str | None:
     try:
         pdk = find_pdk()
-    except (PdkNotFound, PdkConfigError) as exc:
+    except PdkNotFound as exc:
         return "the pinned sky130A install is not present: " + str(exc).splitlines()[0]
     if shutil.which(runner.NGSPICE) is None:
         return "ngspice is not on PATH"

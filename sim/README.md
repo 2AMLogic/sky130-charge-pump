@@ -45,8 +45,12 @@ and skip, printing why, when they are not.
 launched from it: on a fleet worker the 45-corner grid goes to the batch
 fleet (a `klt sim` request with `--wait-for-capacity 600`), never a
 hand-launched loop of ngspice. On a developer box the generic
-`python3 -m harness.cli run <slug>` is the grid runner, and every `run` and
-`selftest` passes through the SOA checker first (`harness.soa`).
+`python3 -m harness.cli run <slug>` is the grid runner. When a deck needs SOA voltage
+measurements, its manifest must specify a single `tran` analysis. Both
+recorded and disposable runs score each completed point. A violation makes
+`run` exit 1 and identifies the corner, device and metric in the diagnostics
+and any saved record. Only `probe` treats the bring-up deck's known violations
+as an expected result.
 
 ## The 45-corner grid
 

@@ -496,29 +496,82 @@ def _finish(work: Path, record: dict) -> tuple[int, dict]:
     return (0 if record["status"] == "pass" else 1), record
 
 
+# The unchecked flavour comparison is informational, but its report is part of the bundle.
+LVS_REPORTS = ("lvs", *(f"lvs.{name}" for name in CONTROLS), "lvs.wrong-flavour-unchecked")
+
+
+def _check_record(record_dir: Path, record: dict) -> None:
+    """Validate the evidence a completed version-1 run must have produced."""
+    if (record.get("kind") != "layout-smoke-device-recognition" or record.get("schema_version") != 1
+            or record.get("status") != "pass" or (record_dir / "INCOMPLETE").exists()):
+        raise ValueError("expected a completed, passing layout smoke record")
+
+    required_gates = {"pdk_version", "gen", "compose", "drc_curated", "extract_devices",
+                      "lvs_match", "no_host_paths", *(f"lvs_{name}" for name in CONTROLS)}
+    passed = set()
+    for verdict in record["verdicts"]:
+        if verdict["gated"] is True:
+            name = verdict["name"]
+            if verdict["status"] != "pass" or name in passed:
+                raise ValueError(f"failed or duplicate gate: {name}")
+            passed.add(name)
+    if missing := required_gates - passed:
+        raise ValueError(f"missing passing gates: {sorted(missing)}")
+
+    device_reports = {"compose", "extract", *(f"gen_{block_id}" for block_id, _, _, _ in BLOCKS)}
+    reports = device_reports | {"drc", "deck-info", *LVS_REPORTS}
+    for name in ("default", "mr-feol"):
+        if record["native_drc"][name]["status"] != "not_run":
+            reports.add(f"drc-native-{name}")
+    if unexpected := record["reports"].keys() - reports:
+        raise ValueError(f"unexpected reports: {sorted(unexpected)}")
+    for name in sorted(reports):
+        filename = f"{name}.json"
+        if record["reports"].get(name) != filename or not (record_dir / filename).is_file():
+            raise ValueError(f"missing report: {filename}")
+        if name in device_reports:
+            try:
+                raw = json.loads((record_dir / filename).read_text())
+            except ValueError as exc:
+                raise ValueError(f"invalid {filename}: {exc}") from exc
+            if not isinstance(raw, dict) or "schema_version" not in raw:
+                raise ValueError(f"incomplete report: {filename}")
+    if not (record_dir / "findings.md").is_file():
+        raise ValueError("missing findings.md")
+
+    inputs = {f"{TOP}.gds", f"{TOP}.spice", "compose.request.json", "reference.spice",
+              *(f"{cell}.gds" for _, _, cell, _ in BLOCKS),
+              *(f"{name}.request.json" for name in LVS_REPORTS),
+              *(f"reference.{name}.spice" for name in CONTROLS)}
+    if missing := inputs - record["inputs"].keys():
+        raise ValueError(f"missing input digests: {sorted(missing)}")
+    for name, meta in record["inputs"].items():
+        path = record_dir / name
+        if Path(name).name != name or not path.is_file() or sha256(path) != meta["sha256"]:
+            raise ValueError(f"changed or missing input: {name}")
+
+
 def check(record_dir: Path, klt: tuple[str, ...] = KLT) -> tuple[int, dict]:
-    """Re-verify a committed record: pin, input digests, then ``klt --check``."""
-    pins, state = toolchain_pin.require_pinned(klt)
-    record = json.loads((record_dir / "record.json").read_text())
-    verdicts: list[dict] = [
-        _verdict("pin", True, f"klt {state.version} at {state.git_commit} is the pinned build")]
-    drifted = [name for name, meta in record.get("inputs", {}).items()
-               if not (record_dir / name).is_file() or sha256(record_dir / name) != meta["sha256"]]
-    verdicts.append(_verdict(
-        "input_digests", not drifted,
-        f"{len(record.get('inputs', {}))} recorded input(s) hash to their recorded sha256"
-        if not drifted else f"input(s) changed or missing since the record: {drifted}"))
+    """Re-verify a completed record, its artifact inventory and the DRC/LVS reports."""
+    _, state = toolchain_pin.require_pinned(klt)
+    verdicts = [_verdict("pin", True, f"klt {state.version} at {state.git_commit} is the pinned build")]
+    try:
+        record = json.loads((record_dir / "record.json").read_text())
+        if not isinstance(record, dict):
+            raise ValueError("record.json must contain an object")
+        _check_record(record_dir, record)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        verdicts.append(_verdict("record", False, f"invalid layout smoke record: {exc}"))
+        return 1, {"record_id": record_dir.name, "status": "fail", "verdicts": verdicts}
+
+    verdicts.append(_verdict("record", True, f"gates, reports and {len(record['inputs'])} input digests verified"))
     with tempfile.TemporaryDirectory() as scratch:
-        for stem in [s for s in record.get("reports", {}) if s == "lvs" or s.startswith("lvs.")]:
-            code, _, err = _klt(klt, ["lvs", "--check", record["reports"][stem]], record_dir,
-                                Path(scratch) / f"{stem}.json")
+        for stem in (*LVS_REPORTS, "drc"):
+            filename = f"{stem}.json"
+            command = stem.split(".")[0]
+            code, _, err = _klt(klt, [command, "--check", filename], record_dir, Path(scratch) / filename)
             verdicts.append(_verdict(f"check_{stem}", code == 0,
-                                     f"klt lvs --check {record['reports'][stem]}: exit {code} {err}".strip()))
-        if "drc" in record.get("reports", {}):
-            code, _, err = _klt(klt, ["drc", "--check", record["reports"]["drc"]], record_dir,
-                                Path(scratch) / "drc.json")
-            verdicts.append(_verdict("check_drc", code == 0,
-                                     f"klt drc --check {record['reports']['drc']}: exit {code} {err}".strip()))
+                                     f"klt {command} --check {filename}: exit {code} {err}".strip()))
     status = "pass" if all(v["status"] == "pass" for v in verdicts) else "fail"
     return (0 if status == "pass" else 1), {"record_id": record.get("record_id"), "status": status,
                                             "verdicts": verdicts}

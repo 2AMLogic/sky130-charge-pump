@@ -8,6 +8,7 @@ deck is the bring-up deck plus -- exactly -- its probes.
 """
 
 import json
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -15,8 +16,8 @@ import pytest
 
 from harness import charge_pump, cli, soa
 from harness import toolchain as toolchain_mod
-from harness.pdk import Pdk, PdkConfigError, PdkNotFound
-from harness.runner import NgspiceMissing
+from harness.pdk import Pdk, PdkNotFound, find_pdk
+from harness.runner import NgspiceMissing, PointResult
 from harness.testbench import load
 
 SIM = Path(__file__).resolve().parents[1]
@@ -108,6 +109,15 @@ class TestSoaTestbench:
         assert tb.measure["soa_p0_min"] == "vecmin(0 - v(vin))"
         assert set(pairs.inventory.mos) == {"xdut.xmn1", "xdut.xmn2", "xdut.xmp1", "xdut.xmp2"}
 
+    @pytest.mark.parametrize("analyses", [
+        ("tran 1n 80n", "op"), ("op",), ("tran 1n 80n\nop",), ("tran 1n 80n; op",),
+    ])
+    def test_rejects_analyses_that_can_score_the_wrong_plot(self, analyses):
+        tb = load(SIM / "smoke")
+        tb.analyses = analyses
+        with pytest.raises(ValueError, match="single tran analysis"):
+            charge_pump.soa_testbench(tb)
+
     def test_reads_extra_subcircuits_a_runner_injects(self):
         tb = load(SIM / "smoke")
         extra = f"xext a b 0 0 {soa.NMOS_5V}\n"
@@ -182,13 +192,21 @@ class TestEnvironment:
 class TestRunProbe:
     def test_skips_quietly_when_nothing_can_simulate(self, monkeypatch, capsys):
         def no_pdk():
-            raise PdkConfigError("sim/pdk.json is not configured")
+            raise PdkNotFound("sky130A unavailable")
         monkeypatch.setattr(charge_pump, "find_pdk", no_pdk)
         assert charge_pump.run_probe(out=None) == 0
         out = capsys.readouterr().out
-        assert out.startswith("SKIP: simulation stage -- the pinned PDK is not installed: sim/pdk.json is not configured")
+        assert out.startswith("SKIP: simulation stage -- the pinned PDK is not installed: sky130A unavailable")
         assert charge_pump.run_probe(require_pdk=True) == 1
         assert capsys.readouterr().out.startswith("FAIL: simulation stage")
+
+    def test_probe_fails_for_invalid_pdk_json(self, tmp_path, monkeypatch, capsys):
+        (tmp_path / "pdk.json").write_text("{invalid")
+        monkeypatch.setattr(charge_pump, "find_pdk", lambda: find_pdk(tmp_path))
+        assert cli.main(["probe"]) == 1
+        output = capsys.readouterr()
+        assert "invalid PDK configuration" in output.err and "pdk.json" in output.err
+        assert "SKIP" not in output.out
 
     def test_refuses_a_point_off_the_grid_before_touching_the_environment(self, monkeypatch, capsys):
         def never():
@@ -242,6 +260,50 @@ class TestCli:
         assert "raw M card" in capsys.readouterr().err
         assert cli.main(["selftest", str(tmp_path)]) == 1
         assert "raw M card" in capsys.readouterr().err
+
+    @pytest.mark.parametrize("recorded", [False, True])
+    def test_run_rejects_planted_faults_at_the_offending_point(self, tmp_path, monkeypatch, capsys, recorded):
+        experiment = tmp_path / "smoke-fault"
+        bench = experiment / "testbench"
+        shutil.copytree(SIM / "smoke-fault" / "testbench", bench)
+        manifest = json.loads((bench / "tb.json").read_text())
+        manifest.update(corners=["tt"], temperatures_c=[-40, 27], supply_tolerance=0)
+        (bench / "tb.json").write_text(json.dumps(manifest))
+        monkeypatch.setattr(cli, "_resolve_pdk", lambda: stub_pdk(root=tmp_path))
+        monkeypatch.setattr(cli, "ngspice_version", lambda: "ngspice-47")
+
+        # Ground every node at the first point. At the second point apply the
+        # four DC sources from the planted-fault deck and emit their extrema.
+        pairs = soa.TerminalPairs.of(soa.inventory(fault_text()))
+        planted = {"pg": 6.0, "pd": 11.0, "pn": -0.45, "pw": -0.45}
+
+        def run_grid(tb, pdk, points, workdir, **kwargs):
+            results = []
+            for point in points:
+                voltages = planted if point.temp_c == 27 else {}
+                values = {"vout_max": 0.0}
+                for i, (a, b) in enumerate(pairs.pairs):
+                    delta = voltages.get(a, 0.0) - voltages.get(b, 0.0)
+                    values[f"soa_p{i}_min"] = values[f"soa_p{i}_max"] = delta
+                results.append(PointResult(point, "ok", values))
+            return results
+
+        monkeypatch.setattr(cli, "run_grid", run_grid)
+        options = ["--subset-reason", "planted fault regression"] if recorded else ["--no-write"]
+        assert cli.main(["run", str(experiment), *options]) == 1
+        diagnostic = capsys.readouterr().err
+        failures = diagnostic.splitlines()
+        assert len(failures) == len(charge_pump.PLANTED_EXPECTED)
+        for device, metric in charge_pump.PLANTED_EXPECTED:
+            assert f"{device}.{metric} SOA at tt_27c_3.30v" in diagnostic
+        if recorded:
+            record_path, = (experiment / "records").glob("*.md")
+            record = record_path.read_text()
+            assert "**Status**: fail" in record
+            for failure in failures:
+                assert failure.removeprefix("FAIL: ") in record
+        else:
+            assert not (experiment / "records").exists()
 
     def test_list_shows_the_bring_up_decks(self, capsys):
         assert cli.main(["list"]) == 0

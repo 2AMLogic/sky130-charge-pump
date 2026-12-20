@@ -292,6 +292,13 @@ class TestCli:
         result = self.run((str(tmp_path / "nope"),), ROOT / "layout")
         assert result.returncode == 1 and "exited 127" in result.stderr
 
+    def test_explicit_pin_path_selects_that_file(self, tmp_path):
+        (tmp_path / "toolchain.json").write_text(json.dumps(toolchain_pin.load_pins()))
+        selected = tmp_path / "other.json"
+        selected.write_text("{not json")
+        result = self.run(fake_klt(tmp_path), None, "--pin", str(selected))
+        assert result.returncode == 2 and str(selected) in result.stderr
+
     def test_malformed_pin_exits_2(self, tmp_path):
         bad = tmp_path / "bad"
         bad.mkdir()

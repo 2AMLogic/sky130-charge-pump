@@ -180,11 +180,18 @@ def inventory(*texts: str) -> Inventory:
     """
     blocks: dict[str, list[tuple[str, str, list[str]]]] = {"": []}
     ports: dict[str, list[str]] = {}
+    global_nets = {"0"}
     current = ""
     for text in texts:
         for _, joined in _logical_lines(text.lower()):
             tokens = joined.split()
+            if not tokens:
+                continue
             kind = directive_kind(tokens[0])
+            if kind == ".subckt" or tokens[0].startswith("x"):
+                # ngspice accepts parameter assignments with or without "params:".
+                tokens = re.split(r"\s+(?:params:|[^\s=]+\s*=)", joined, maxsplit=1)[0].split()
+
             if kind == ".control":
                 break
             if kind == ".end":
@@ -195,15 +202,16 @@ def inventory(*texts: str) -> Inventory:
                 current = tokens[1]
                 if current in blocks:
                     raise SoaError(f"duplicate subcircuit {current!r}")
-                ports[current] = tokens[2:tokens.index("params:")] if "params:" in tokens else tokens[2:]
+                ports[current] = tokens[2:]
                 blocks[current] = []
             elif kind == ".ends":
                 current = ""
+            elif tokens[0] == ".global":
+                global_nets.update(tokens[1:])
             elif tokens[0].startswith("x"):
-                end = next((i for i, word in enumerate(tokens) if "=" in word), len(tokens))
-                if end < 3:
+                if len(tokens) < 3:
                     raise SoaError(f"device call {tokens[0]!r} names no nets or no subcircuit")
-                blocks[current].append((tokens[0], tokens[end - 1], tokens[1:end - 1]))
+                blocks[current].append((tokens[0], tokens[-1], tokens[1:-1]))
             elif tokens[0][0] in _RAW_SEMICONDUCTOR:
                 raise SoaError(
                     f"raw {tokens[0][0].upper()} card {tokens[0]!r}: it names no sky130_fd_pr device, "
@@ -215,7 +223,7 @@ def inventory(*texts: str) -> Inventory:
     def walk(block: str, prefix: str, mapping: dict[str, str]) -> None:
         for name, model, nets in blocks[block]:
             instance = prefix + name
-            actual = [mapping.get(net, "0" if net == "0" else prefix + net) for net in nets]
+            actual = [net if net in global_nets else mapping.get(net, prefix + net) for net in nets]
             if model in blocks:
                 if len(ports[model]) != len(actual):
                     raise SoaError(
@@ -283,6 +291,7 @@ class TerminalPairs:
 
     inventory: Inventory
     pairs: tuple[tuple[str, str], ...]
+    substrate: str = "0"
 
     @classmethod
     def of(cls, inventory: Inventory, substrate: str = "0") -> TerminalPairs:
@@ -295,7 +304,7 @@ class TerminalPairs:
         for device in (*inventory.capacitors.values(), *inventory.diodes.values()):
             if device.nets[0] != device.nets[1]:
                 wanted.add(pair_key(*device.nets))
-        return cls(inventory, tuple(sorted(wanted)))
+        return cls(inventory, tuple(sorted(wanted)), substrate)
 
     @property
     def measures(self) -> dict[str, str]:
@@ -332,6 +341,10 @@ class TerminalPairs:
                 raise SoaError(f"the run did not report {', '.join(missing)} for the node pair {pair}")
             extrema[pair] = _checked_span(pair, measurements[names[0]], measurements[names[1]])
         return extrema
+
+    def score_measurements(self, measurements: Mapping[str, float]) -> SoaReport:
+        """Score one point with the same device and substrate mapping used in its deck."""
+        return score(self.inventory, self.extrema(measurements), substrate=self.substrate)
 
     def extrema_from_traces(self, traces: Mapping[str, Sequence[float]]) -> dict[tuple[str, str], tuple[float, float]]:
         """``pair -> (min, max)`` computed over node-voltage traces.
@@ -405,8 +418,10 @@ class Limits:
             _positive(getattr(self, field), field)
         if self.mim_plate_v is not None:
             _positive(self.mim_plate_v, "mim_plate_v")
-        if not self.allowed_mos or not all(isinstance(m, str) and classify(m) == "mos" for m in self.allowed_mos):
-            raise SoaError("allowed_mos must name sky130_fd_pr MOSFETs")
+        allowed = tuple(self.allowed_mos or ())
+        if not allowed or any(model not in THICK_OXIDE_MOS for model in allowed):
+            raise SoaError("allowed_mos must be a nonempty subset of the permitted thick-oxide MOSFETs")
+        object.__setattr__(self, "allowed_mos", allowed)
         if self.gate_oxide_v > GATE_OXIDE_MAX_V or self.drain_v > DRAIN_MAX_V:
             raise SoaError(
                 "the SOA limits may be tightened, never relaxed: the gate-oxide bound is at most "

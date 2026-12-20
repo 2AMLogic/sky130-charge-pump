@@ -150,8 +150,13 @@ def validate_pins(pins: object, source: str = "pins") -> dict:
     return out
 
 
-def load_pins(directory: Path | None = None, *, validate=validate_pins) -> dict:
-    """Read and validate the ``toolchain.json`` in ``directory`` (default: ``sim/``).
+def load_pins(sim_dir: Path | None = None, *, validate=validate_pins) -> dict:
+    """Read and validate ``toolchain.json`` in the given directory (default: ``sim/``)."""
+    return load_pin_file((sim_dir or SIM_DIR) / PINS_FILENAME, validate=validate)
+
+
+def load_pin_file(path: Path, *, validate=validate_pins) -> dict:
+    """Read and validate the pin file at ``path``.
 
     A missing file (or one holding only ``_`` commentary) means "nothing is
     pinned" and is reported as such rather than silently behaving like a
@@ -167,7 +172,6 @@ def load_pins(directory: Path | None = None, *, validate=validate_pins) -> dict:
     toolchain.json``, say) passes its own, built on :func:`strip_pins`, so
     the reading and the ``_``-key handling are never re-derived.
     """
-    path = (directory or SIM_DIR) / PINS_FILENAME
     if not path.is_file():
         return {}
     try:

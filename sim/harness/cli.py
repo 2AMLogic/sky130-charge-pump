@@ -70,7 +70,7 @@ import tempfile
 from pathlib import Path
 
 from . import HARNESS_VERSION
-from . import soa
+from . import charge_pump, soa
 from . import toolchain as toolchain_mod
 from .corners import (
     Corner,
@@ -118,16 +118,13 @@ def cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
-def _load_block_testbench(directory) -> Testbench:
+def _load_block_testbench(directory) -> tuple[Testbench, soa.TerminalPairs]:
     """``load()`` plus this block's layer: the SOA checker's measurements for
     the devices the deck instantiates (``charge_pump.soa_testbench``). A deck
     the checker cannot rate is a ``ValueError`` here, before any PDK resolve,
     workspace or launch."""
-    from . import charge_pump
-
     tb = load(directory)
-    charge_pump.soa_testbench(tb)
-    return tb
+    return tb, charge_pump.soa_testbench(tb)
 
 
 def _resolve_pdk() -> Pdk | None:
@@ -288,7 +285,7 @@ def _toolchain_preflight(
 
 def cmd_run(args: argparse.Namespace) -> int:
     try:
-        tb = _load_block_testbench(args.experiment)
+        tb, pairs = _load_block_testbench(args.experiment)
     except (FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -342,7 +339,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         if not _freeze_inputs(tb, workdir / FROZEN_DIRNAME):
             return 1
         return _simulate_and_record(
-            args, tb, pdk, points, workdir, None,
+            args, tb, pairs, pdk, points, workdir, None,
             started, git, ngspice, tc_summary, record_id=None,
         )
 
@@ -361,7 +358,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             mark_incomplete(bundle, "could not freeze testbench inputs")
             return 1
         rc = _simulate_and_record(
-            args, tb, pdk, points, workdir, bundle, started, git, ngspice, tc_summary,
+            args, tb, pairs, pdk, points, workdir, bundle, started, git, ngspice, tc_summary,
             record_id=record_id,
         )
     except BaseException as exc:
@@ -377,7 +374,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 def _simulate_and_record(
-    args, tb, pdk, points, workdir, log_dir, started, git, ngspice, tc_summary, record_id
+    args, tb, pairs, pdk, points, workdir, log_dir, started, git, ngspice, tc_summary, record_id
 ) -> int | None:
     """Run the grid and, for a recorded run (``record_id`` set), write its
     snapshot and record. Returns the exit code, or ``None`` if a reserved
@@ -386,10 +383,11 @@ def _simulate_and_record(
         tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads
     )
 
+    soa_failures = charge_pump.soa_failures(pairs, results)
     if record_id is None:
         # Disposable run: the same shared analysis the record builder runs
         # (report.analyze_results) drives the diagnostics directly.
-        analysis = analyze_results(tb, points, results)
+        analysis = analyze_results(tb, points, results, extra_failures=soa_failures)
         _print_diagnostics(
             analysis["n_ok"], len(results), analysis["failures"], analysis["reconciliation"]
         )
@@ -404,7 +402,7 @@ def _simulate_and_record(
         tb, pdk, points, results, ngspice, SIM_DIR.parent, record_id,
         started.isoformat(), wall_seconds, claim=args.claim or tb.claim,
         supersedes=args.supersedes or "", subset_reason=getattr(args, "subset_reason", ""),
-        git=git, toolchain=tc_summary, evidence_dir=log_dir,
+        git=git, toolchain=tc_summary, evidence_dir=log_dir, extra_failures=soa_failures,
     )
     # The record already carries the run's one analysis (build_record ran
     # it); print its failures and reconciliation so the terminal output,
@@ -433,7 +431,7 @@ def _print_diagnostics(n_ok: int, n_results: int, failures, reconciliation: dict
     """A run's terminal diagnostics, printed from one shared analysis: a
     disposable run from its own report.analyze_results call, a recorded run
     from the record that analysis already produced."""
-    print(f"{n_ok}/{n_results} points ok")
+    print(f"{n_ok}/{n_results} simulations completed")
     for failure in failures:
         print(f"FAIL: {describe_failure(failure)}", file=sys.stderr)
     _print_reconciliation(reconciliation)
@@ -483,7 +481,7 @@ def _grid_incomplete(results, points, measure_names) -> str | None:
 def cmd_selftest(args: argparse.Namespace) -> int:
     """Negative-control self-test: sabotaged corners must fail sensitivity."""
     try:
-        tb = _load_block_testbench(args.experiment)
+        tb, _ = _load_block_testbench(args.experiment)
     except (FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -578,8 +576,7 @@ def cmd_selftest(args: argparse.Namespace) -> int:
 def cmd_soa(args: argparse.Namespace) -> int:
     """Print a testbench's SOA inventory and node pairs; simulate nothing."""
     try:
-        tb = _load_block_testbench(args.experiment)
-        pairs = soa.TerminalPairs.of(soa.inventory(tb.captured_netlist().decode("utf-8")))
+        tb, pairs = _load_block_testbench(args.experiment)
     except (FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -605,8 +602,6 @@ def cmd_soa(args: argparse.Namespace) -> int:
 
 def cmd_probe(args: argparse.Namespace) -> int:
     """One-point SOA probe of the bring-up deck (see charge_pump.run_probe)."""
-    from . import charge_pump
-
     try:
         return charge_pump.run_probe(
             fault=args.fault, corner=args.corner, temp_c=args.temp, vin_v=args.vin,

@@ -193,7 +193,7 @@ class TestToolchainCore:
             seen.update(pins=pins, source=source)
             return {"x": pins["x"] * 2}
 
-        assert core_toolchain.load_pins(tmp_path, validate=validate) == {"x": 2}
+        assert core_toolchain.load_pins(sim_dir=tmp_path, validate=validate) == {"x": 2}
         assert seen == {"pins": {"x": 1, "_c": [2]}, "source": str(tmp_path / "toolchain.json")}
         (tmp_path / "toolchain.json").write_text('{"x": 1, "x": 2}')
         with pytest.raises(core_toolchain.PinsError, match="duplicate JSON object key 'x'"):

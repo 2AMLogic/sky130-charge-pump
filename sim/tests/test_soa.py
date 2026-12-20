@@ -99,6 +99,15 @@ class TestInventory:
         assert inventory.mos["xtop.xsw.xm"].model == PFET
         assert set(inventory.all) == {"xtop.xsw.xm", "xn1", "xc", "xd", "xr"}
 
+    @pytest.mark.parametrize("defaults", ["w=1", "params: w=1", "w = 1"])
+    def test_parameterized_subcircuit_preserves_global_and_local_nets(self, defaults):
+        deck = (f".subckt cell d g {defaults}\n"
+                f"xm d g local pumprail {NFET} w={{w}}\n.ends\n"
+                ".subckt wrap out\nxcell out pumprail cell w = 2\n.ends\n"
+                "x1 a wrap\n.global PUMPRAIL\n")
+        device = soa.inventory(deck).mos["x1.xcell.xm"]
+        assert device.nets == ("a", "pumprail", "x1.xcell.local", "pumprail")
+
     def test_reads_fragments_in_order_and_stops_at_the_control_block(self):
         body = f".subckt n6 d g s b\nxm d g s b {NFET}\n.ends\n"
         inventory = soa.inventory(body + "x1 a b c 0 n6\n.control\nxghost a b c 0 n6\n", f"x2 e f g 0 {NFET}\n")
@@ -305,10 +314,13 @@ class TestScorePmos:
         assert metrics(reverse, "xp")["well_forward"] == -6.0
 
     def test_the_well_is_judged_against_the_substrate_the_caller_names(self):
-        inventory, pairs = pairs_of(ONE_PFET, substrate="vsubs")
+        _, pairs = pairs_of(ONE_PFET, substrate="vsubs")
         extrema = {pair: (0.0, 0.0) for pair in pairs.pairs}
         extrema[("b", "vsubs")] = (-1.0, 0.0)
-        report = soa.score(inventory, extrema, substrate="vsubs")
+        measurements = {}
+        for i, pair in enumerate(pairs.pairs):
+            measurements[f"soa_p{i}_min"], measurements[f"soa_p{i}_max"] = extrema[pair]
+        report = pairs.score_measurements(measurements)
         assert flagged(report) == {("xp", "well_forward")} and metrics(report, "xp")["well_forward"] == 1.0
 
 
@@ -322,10 +334,11 @@ class TestScoreFamilies:
         assert "thin-oxide" in violation.detail and NFET in violation.detail and PFET in violation.detail
         assert metrics(report, "xn")["vgs"] == 6.0
 
-    def test_an_allowed_mos_may_be_widened_but_only_with_fets(self):
-        deck = pairs_of(f"xn d g s 0 {THIN}\n")[1]
-        assert soa.score(deck.inventory, spans(deck), soa.Limits(allowed_mos=soa.THICK_OXIDE_MOS + (THIN,))).ok
-        for bad in ((), (MIM,), (NFET, "nfet")):
+    def test_allowed_mos_can_only_narrow_the_thick_oxide_set(self):
+        deck = pairs_of(ONE_PFET)[1]
+        report = soa.score(deck.inventory, spans(deck), soa.Limits(allowed_mos=(NFET,)))
+        assert flagged(report) == {("xp", "device_family")}
+        for bad in ((), (MIM,), (NFET, "nfet"), (THIN,), soa.THICK_OXIDE_MOS + (THIN,)):
             with pytest.raises(soa.SoaError, match="allowed_mos"):
                 soa.Limits(allowed_mos=bad)
 

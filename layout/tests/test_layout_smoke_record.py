@@ -12,7 +12,9 @@ assembled from pieces that do not mean what their names say.
 import hashlib
 import json
 import re
+import shutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -257,3 +259,75 @@ class TestRunnerHelpers:
         verdict = run_smoke._verdict("x", False, "why")
         assert verdict == {"name": "x", "status": "fail", "detail": "why", "gated": True}
         assert run_smoke._verdict("y", True, "ok", gated=False)["gated"] is False
+
+
+@pytest.fixture
+def check_bundle(tmp_path, monkeypatch):
+    bundle = tmp_path / "record"
+    shutil.copytree(RECORD_DIR, bundle)
+    state = SimpleNamespace(**RECORD["provenance"]["klt"])
+    monkeypatch.setattr(toolchain_pin, "require_pinned", lambda _: ({}, state))
+    return bundle
+
+
+@pytest.mark.parametrize("patch", [
+    {"status": "fail", "inputs": {}, "reports": {}},
+    {"verdicts": RECORD["verdicts"][1:]},
+    {"verdicts": [{**RECORD["verdicts"][0], "status": "fail"}, *RECORD["verdicts"][1:]]},
+    {"verdicts": [{**RECORD["verdicts"][0], "gated": False}, *RECORD["verdicts"][1:]]},
+    {"inputs": {}},
+    {"reports": {}},
+], ids=["failed run", "missing gate", "failed gate", "downgraded gate", "empty inputs", "empty reports"])
+def test_check_rejects_failed_or_incomplete_record(check_bundle, patch):
+    (check_bundle / "record.json").write_text(json.dumps({**RECORD, **patch}))
+    code, result = run_smoke.check(check_bundle)
+    assert code == 1 and result["verdicts"][-1]["status"] == "fail"
+
+
+@pytest.mark.parametrize("filename, content", [
+    ("INCOMPLETE", "interrupted"), ("extract.json", None), ("smoke_devices.gds", None),
+    ("reference.spice", "* changed reference"), ("gen_mim.json", ""),
+])
+def test_check_rejects_incomplete_artifacts(check_bundle, filename, content):
+    artifact = check_bundle / filename
+    if content is None:
+        artifact.unlink()
+    else:
+        artifact.write_text(content)
+    code, result = run_smoke.check(check_bundle)
+    assert code == 1 and result["verdicts"][-1]["status"] == "fail"
+
+
+def test_complete_bundle_rechecks_drc_and_each_lvs_report(check_bundle, monkeypatch):
+    calls = []
+
+    def klt(command, args, cwd, output):
+        assert cwd == check_bundle
+        calls.append(tuple(args))
+        return 0, {}, ""
+
+    monkeypatch.setattr(run_smoke, "_klt", klt)
+    code, result = run_smoke.check(check_bundle)
+    assert code == 0 and result["status"] == "pass"
+    assert sorted(calls) == sorted((name.split(".")[0], "--check", f"{name}.json")
+                                   for name in (*run_smoke.LVS_REPORTS, "drc"))
+
+
+def test_check_rejects_the_writers_generator_failure(tmp_path, monkeypatch):
+    identity = RECORD["provenance"]["klt"]
+    state = SimpleNamespace(**identity, as_dict=lambda: identity)
+    monkeypatch.setattr(toolchain_pin, "require_pinned", lambda _: (toolchain_pin.load_pins(), state))
+
+    def fail_generators(command, args, cwd, output):
+        if args[:2] == ["pdk", "find"]:
+            return 0, RECORD["provenance"]["pdk"], ""
+        assert args[0] == "gen"
+        return 1, None, "injected generator failure"
+
+    monkeypatch.setattr(run_smoke, "_klt", fail_generators)
+    bundle = tmp_path / "failed"
+    code, record = run_smoke.run(out=bundle)
+    assert code == 1 and record["status"] == "fail"
+    assert not record["inputs"]
+    code, checked = run_smoke.check(bundle)
+    assert code == 1 and checked["status"] == "fail"
