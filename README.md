@@ -75,6 +75,7 @@ layout/        physical verification (DRC/LVS) + its tooling; artifact locations
 measurements/  silicon characterization (empty until tape-out)
 sim/           analog testbenches + PVT corner results
 spec/          ratified spec + decision records
+ROADMAP.md     hand-written project direction
 WORK_LOG.md    merged pull requests and closed issues
 WORK_PLAN.md   backlog snapshot
 ```

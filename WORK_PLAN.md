@@ -7,12 +7,12 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T10:58:59Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T11:07:27Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#7**: docs: draft proposed target spec and topology/SOA decision record *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -24,13 +24,13 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-_None._
+- **#3**: Capture regulated cross-coupled charge-pump schematic and run 45-corner load, ripple, efficiency, startup, and SOA sweeps *(held)*
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#1**: Draft 3.3 V-to-5.0 V regulated charge-pump target specification and g5v0d10v5 SOA / MIM parasitic budget
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -42,7 +42,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#1**: Draft 3.3 V-to-5.0 V regulated charge-pump target specification and g5v0d10v5 SOA / MIM parasitic budget
 
 ## PRs Awaiting Review
 
@@ -54,7 +54,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#7**: docs: draft proposed target spec and topology/SOA decision record *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -74,14 +74,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
-| Important | 0 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 0 |
+| Important | 1 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 1 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 1 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
