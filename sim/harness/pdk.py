@@ -58,7 +58,6 @@ from pathlib import Path
 
 HARNESS_DIR = Path(__file__).resolve().parent
 SIM_DIR = HARNESS_DIR.parent
-REPO_ROOT = SIM_DIR.parent
 
 CONFIG_FILENAME = "pdk.json"
 LOCAL_CONFIG_FILENAME = "pdk.local.json"

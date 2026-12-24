@@ -338,15 +338,6 @@ class TerminalPairs:
             out[f"{MEASURE_PREFIX}{i}_max"] = f"vecmax({difference})"
         return out
 
-    def _difference(self, extrema: Mapping[tuple[str, str], tuple[float, float]], a: str, b: str) -> tuple[float, float]:
-        if a == b:
-            return (0.0, 0.0)
-        key = pair_key(a, b)
-        if key not in extrema:
-            raise SoaError(f"no extrema for the node pair {key}: the run did not report {a!r} against {b!r}")
-        lo, hi = extrema[key]
-        return (lo, hi) if key == (a, b) else (-hi, -lo)
-
     def extrema(self, measurements: Mapping[str, float]) -> dict[tuple[str, str], tuple[float, float]]:
         """``pair -> (min, max)`` read back from printed measurements.
 
