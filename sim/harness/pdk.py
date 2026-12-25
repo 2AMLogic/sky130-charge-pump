@@ -183,6 +183,19 @@ def _is_valid_variant_dir(path: Path, model_lib_rel: str) -> bool:
     return (path / model_lib_rel).is_file()
 
 
+def request_models(sim_dir: Path | None = None) -> tuple[str, str, str | None]:
+    """``(variant, model_lib, design_include)`` as configured, without locating
+    an install: what a request resolved on another host names."""
+    sim_dir = sim_dir or SIM_DIR
+    config = _load_config(sim_dir)
+    variant = os.environ.get("PDK") or config.get("variant") or config.get("default_variant")
+    if not variant:
+        raise PdkConfigError(
+            f"{sim_dir / CONFIG_FILENAME}: missing 'default_variant' (or set $PDK)."
+        )
+    return variant, _require_config(config, "model_lib", sim_dir), config.get("design_include")
+
+
 def find_pdk(sim_dir: Path | None = None) -> Pdk:
     """Locate a PDK install, or raise :class:`PdkNotFound` / :class:`PdkConfigError`."""
     sim_dir = sim_dir or SIM_DIR

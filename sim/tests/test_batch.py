@@ -1,0 +1,331 @@
+"""The batch path (``harness.batch`` and ``run --backend batch``), hermetic:
+no PDK, no ngspice, no klt. ``klt sim`` is replaced at the one function that
+calls it, and answers with a report built from the request it was handed."""
+
+import itertools
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from harness import batch, charge_pump, cli, soa
+from harness.corners import CORNERS
+from harness.pdk import Pdk, request_models
+from harness.runner import PointResult, compose_deck
+
+SIM = Path(__file__).resolve().parent.parent
+GRID = charge_pump.SKY130_45_GRID
+PDK_REVISION = "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+MODEL_LIB = "libs.tech/combined/sky130.lib.spice"
+
+
+def request_for(tb, points=GRID, **kwargs):
+    return batch.build_request(tb, points, variant="sky130A", model_lib_rel=MODEL_LIB, **kwargs)
+
+
+def expand(request):
+    """The unit list klt crosses the request's axes into."""
+    axes = request["corners"]
+    assert axes["temperature_param"] == "temp_c" and "exclude" not in request
+    return list(itertools.product(axes["process"], axes["temperature_c"], axes["params"]["vdd_val"]))
+
+
+class TestTheRequest:
+    def test_it_is_exactly_the_45_points_each_once(self):
+        tb, _ = charge_pump.load_probe_testbench()
+        units = expand(request_for(tb))
+        assert len(units) == len(set(units)) == 45
+        assert set(units) == {(p.corner.name, p.temp_c, p.vdd) for p in GRID}
+
+    def test_a_point_list_that_is_not_a_full_grid_is_refused(self):
+        tb, _ = charge_pump.load_probe_testbench()
+        with pytest.raises(batch.BatchError, match="full process x temperature x supply grid"):
+            request_for(tb, GRID[:-1])
+        with pytest.raises(ValueError):
+            request_for(tb, [*GRID, GRID[0]])
+
+    def test_it_carries_the_local_decks_circuit_models_and_options(self, tmp_path):
+        tb, pairs = charge_pump.load_probe_testbench()
+        tb.options = ("reltol=1e-4",)
+        pdk = Pdk(name="sky130", path=tmp_path, variant="sky130A", source="test",
+                  model_lib_rel=MODEL_LIB)
+        point = charge_pump.probe_point("ss", 125, 2.97)
+        deck = compose_deck(tb, pdk, point).splitlines()
+        request, body = request_for(tb), batch.compose_body(tb).splitlines()
+
+        def params(lines):
+            swept = (".param vdd_val=", ".param temp_c=")
+            harness_owned = lines[:next(i for i, l in enumerate(lines)
+                                        if l.startswith(("* BENCH", ".include")))]
+            return [l for l in harness_owned if l.startswith(".param") and not l.startswith(swept)]
+
+        assert params(body) == params(deck) and ".param vdd_nom=3.3" in body
+        assert {".param vdd_val=3.3", ".param temp_c=27"} <= set(body)  # defaults each corner overrides
+        assert [l for l in body if l.startswith(".options")] == [
+            l for l in deck if l.startswith(".options")] == [".options reltol=1e-4"]
+        assert "\n".join(body).endswith(tb.captured_netlist().decode().rstrip("\n"))
+        assert body[0].startswith("*"), "klt includes the body: line 1 must not be a title"
+        assert not [l for l in body if l.startswith((".lib", ".temp", ".control", ".end ", ".include"))]
+
+        assert request["models"] == {"pdk": "sky130A", "lib": MODEL_LIB}
+        assert f'.lib "{pdk.model_lib}" ss' in deck and "ss" in request["corners"]["process"]
+        analysis = request["analysis"]
+        assert f"  {analysis['kind']} {analysis['args']}" in deck
+        for measure in request["measurements"]:
+            assert f"  let {measure['name']} = {measure['expr']}" in deck
+        assert [m["name"] for m in request["measurements"]] == [f"m_{n}" for n in tb.measure]
+        assert set(pairs.measures) <= set(tb.measure)
+
+    def test_every_non_comment_spiceinit_line_travels(self):
+        tb, _ = charge_pump.load_probe_testbench()
+        sent = request_for(tb)["options"]["ngspice_init"]
+        wanted = [l.strip() for l in (SIM / "spiceinit").read_text().splitlines()
+                  if l.strip() and not l.startswith("*")]
+        assert wanted and sent[:len(wanted)] == wanted
+        assert sent[len(wanted):] == ["set numdgt=10"]
+
+    def test_it_waits_for_capacity_and_splits_past_the_job_ceiling(self):
+        tb, _ = charge_pump.load_probe_testbench()
+        assert request_for(tb)["batch"] == {"capacity_wait_s": 600, "job_ceiling_check": "split"}
+
+    def test_the_models_come_from_config_without_an_install(self, monkeypatch):
+        monkeypatch.delenv("PDK", raising=False)
+        assert request_models(SIM) == ("sky130A", MODEL_LIB, None)
+
+
+class Fleet:
+    """Stands in for ``klt sim``: accepts the submission, then reports every
+    unit of the request with the values ``value(name, unit)`` gives."""
+
+    def __init__(self):
+        self.calls = []
+        self.values = {"m_vout_max": 5.0}
+        self.refuse = False
+        self.revision = PDK_REVISION
+        self.banner = "******\n** ngspice-47 : Circuit level simulation program\n******"
+        self.edit = lambda report: None
+
+    def __call__(self, bundle, *args):
+        self.calls.append(args)
+        done = lambda code, out: subprocess.CompletedProcess(args, code, stdout=json.dumps(out))
+        if "--submit-only" in args:
+            if self.refuse:
+                return done(1, {"error": {"code": "batch_no_capacity", "message": "fleet full"}})
+            return done(0, {"status": "submitted", "job_id": "klt-sim-0123456789ab",
+                            "launched_at": "2026-01-02T03:04:05Z"})
+        request = json.loads((bundle / "request.json").read_text())
+        corners = []
+        for name, temp, vdd in expand(request):
+            corners.append({
+                "corner_id": f"{name}/{temp:g}/{vdd}", "process": name, "temperature_c": temp,
+                "params": {"vdd_val": vdd, "temp_c": temp}, "status": "pass",
+                "engine_exit_code": 0, "runtime_s": 1.0, "diagnostics": [], "artifacts": {},
+                "measurements": [{"name": m["name"], "value": self.values.get(m["name"], 0.0)}
+                                 for m in request["measurements"]],
+            })
+        worker = {"pdk": {"stamp_text": self.revision}, "simulator": {"version_banner": self.banner}}
+        report = {"corners": corners, "environment": {"remote": {"worker_environment": worker}}}
+        self.edit(report)
+        Path(args[args.index("--report-out") + 1]).write_text(json.dumps(report))
+        return done(0, report)
+
+
+@pytest.fixture
+def fleet(monkeypatch):
+    stub = Fleet()
+    monkeypatch.setattr(batch, "_klt", stub)
+    return stub
+
+
+@pytest.fixture
+def experiment(tmp_path):
+    shutil.copytree(SIM / "smoke" / "testbench", tmp_path / "smoke" / "testbench")
+    return tmp_path / "smoke"
+
+
+@pytest.fixture
+def records(monkeypatch):
+    """Every record dict a run writes."""
+    seen = []
+    real = cli.write_record
+    monkeypatch.setattr(cli, "write_record", lambda rec, d: seen.append(rec) or real(rec, d))
+    return seen
+
+
+def run(experiment, *options):
+    return cli.main(["run", str(experiment), "--backend", "batch", *options])
+
+
+def evidence(experiment):
+    return [p for name in ("records", "corners", "netlist-snapshots")
+            for p in (experiment / name).glob("*")]
+
+
+def violate(fleet, experiment, value=6.0):
+    """Plant a 6 V gate-source on xdut.xmn1 (gate xdut.nb, source vin) in one corner."""
+    _, pairs = cli._load_block_testbench(experiment)
+    index = pairs.pairs.index(soa.pair_key("xdut.nb", "vin"))
+
+    def edit(report):
+        corner = next(c for c in report["corners"]
+                      if c["process"] == "ss" and c["temperature_c"] == 125
+                      and c["params"]["vdd_val"] == 3.63)
+        for measure in corner["measurements"]:
+            if measure["name"] in (f"m_soa_p{index}_min", f"m_soa_p{index}_max"):
+                measure["value"] = value
+    fleet.edit = edit
+
+
+class TestRun:
+    def test_a_complete_report_records_the_workers_toolchain(self, fleet, experiment, records):
+        assert run(experiment) == 0
+        (record,), env = records, records[0]["environment"]
+        assert record["status"] == "characterized" and record["grid"]["points_ok"] == 45
+        assert env["ngspice"].startswith("ngspice-47 ") and env["pdk"]["version"] == PDK_REVISION
+        text = next((experiment / "records").glob("*.md")).read_text()
+        assert "ngspice-47" in text and PDK_REVISION in text and "batch job klt-sim-0123456789ab" in text
+        bundle = next((experiment / "corners").iterdir())
+        assert {"request.json", "circuit.spice", "report.json", "frozen"} <= {
+            p.name for p in bundle.iterdir()}
+        assert not (bundle / "INCOMPLETE").exists()
+        submit, attach = fleet.calls
+        assert submit[submit.index("--wait-for-capacity") + 1] == "600"
+        assert attach[:2] == ("--attach", "klt-sim-0123456789ab")
+
+    def test_the_record_has_the_local_paths_fields(self, fleet, experiment, records, monkeypatch):
+        def local_grid(tb, pdk, points, workdir, **kwargs):
+            return [PointResult(point=p, status="ok", measurements={
+                n: fleet.values.get(f"m_{n}", 0.0) for n in tb.measure}) for p in points]
+
+        pdk = Pdk(name="sky130", path=experiment, variant="sky130A", source="test",
+                  model_lib_rel=MODEL_LIB)
+        monkeypatch.setattr(cli, "run_grid", local_grid)
+        monkeypatch.setattr(cli, "_resolve_pdk", lambda: pdk)
+        monkeypatch.setattr(cli, "_toolchain_preflight", lambda *a, **k: ("ngspice-47", {}))
+        assert cli.main(["run", str(experiment)]) == 0
+        assert run(experiment) == 0
+        local, remote = records
+        assert set(remote) == set(local)
+        assert set(local["environment"]) <= set(remote["environment"])
+        for key in ("status", "checks", "summary", "sensitivity", "reconciliation", "measure",
+                    "grid", "matrix", "testbench"):
+            strip = lambda v: ({k: x for k, x in v.items() if not k.startswith("frozen")}
+                               if key == "testbench" else v)
+            assert strip(remote[key]) == strip(local[key]), key
+        same = ("corner_id", "status", "measurements")
+        assert [[p[k] for k in same] for p in remote["points"]] == [
+            [p[k] for k in same] for p in local["points"]]
+        assert set(remote["points"][0]) == set(local["points"][0])
+
+    @pytest.mark.parametrize("damage", ["missing", "duplicate", "engine error", "no value"])
+    def test_a_damaged_report_is_an_error_never_a_pass(self, fleet, experiment, records, damage):
+        def edit(report):
+            corners = report["corners"]
+            if damage == "missing":
+                corners.pop(7)
+            elif damage == "duplicate":
+                corners[7] = corners[8]
+            elif damage == "engine error":
+                corners[7].update(status="error", diagnostics=[
+                    {"severity": "error", "code": "timeout", "message": "killed"}])
+            else:
+                corners[7]["measurements"][0]["value"] = None
+        fleet.edit = edit
+        assert run(experiment) == 1
+        assert records[0]["status"] == "error"
+
+    def test_a_planted_soa_violation_fails_and_names_corner_and_device(
+            self, fleet, experiment, records, capsys):
+        violate(fleet, experiment)
+        assert run(experiment) == 1
+        err = capsys.readouterr().err
+        assert "xdut.xmn1.vgs" in err and "ss_125c_3.63v" in err
+        assert records[0]["status"] == "fail"
+
+    def test_no_write_scores_and_records_nothing(self, fleet, experiment, capsys):
+        assert run(experiment, "--no-write") == 0
+        violate(fleet, experiment)
+        assert run(experiment, "--no-write") == 1
+        assert "xdut.xmn1.vgs" in capsys.readouterr().err
+        assert not evidence(experiment)
+
+    def test_a_refused_submission_records_nothing_and_runs_nothing_locally(
+            self, fleet, experiment, monkeypatch, capsys):
+        def local(*args, **kwargs):
+            raise AssertionError("local fallback")
+        monkeypatch.setattr(cli, "run_grid", local)
+        fleet.refuse = True
+        assert run(experiment) == 1
+        assert "batch_no_capacity" in capsys.readouterr().err
+        assert len(fleet.calls) == 1 and not evidence(experiment)
+
+    def test_an_unfinished_job_records_nothing(self, fleet, experiment, capsys):
+        fleet.edit = lambda report: report["corners"][0].update(diagnostics=[
+            {"severity": "error", "code": "batch_poll_timeout", "message": ""}])
+        assert run(experiment) == 1
+        assert "has not finished" in capsys.readouterr().err and not evidence(experiment)
+
+    @pytest.mark.parametrize("field,value", [
+        ("revision", "open_pdks 0000000"), ("revision", ""),
+        ("banner", "** ngspice-42 : Circuit level simulation program"), ("banner", "")])
+    def test_a_drifted_or_unstated_worker_toolchain_is_refused_or_qualified(
+            self, fleet, experiment, records, field, value):
+        setattr(fleet, field, value)
+        assert run(experiment) == 3
+        assert not evidence(experiment)
+        assert run(experiment, "--allow-toolchain-drift") == 0
+        toolchain = records[0]["environment"]["toolchain"]
+        assert not toolchain["conforms"] and toolchain["drift_allowed"]
+
+    def test_the_steps_span_invocations_and_use_the_frozen_inputs(
+            self, fleet, experiment, records, capsys):
+        assert run(experiment, "--step", "generate") == 0
+        bundle = next((experiment / "_build").iterdir())
+        assert not fleet.calls
+        assert run(experiment, "--step", "submit", "--bundle", str(bundle)) == 0
+        assert run(experiment, "--step", "submit", "--bundle", str(bundle)) == 1  # no second job
+        netlist = experiment / "testbench" / "netlist.spice"
+        frozen = netlist.read_bytes()
+        netlist.write_bytes(frozen + b"* edited after submission\n")
+        assert run(experiment, "--step", "collect", "--bundle", str(bundle)) == 0
+        assert next((experiment / "corners").glob("*/frozen/netlist.spice")).read_bytes() == frozen
+        assert run(experiment, "--step", "collect", "--bundle", str(bundle)) == 1  # one record
+        assert len(records) == 1
+
+    def test_a_request_edited_after_generate_is_refused(self, fleet, experiment):
+        assert run(experiment, "--step", "generate") == 0
+        bundle = next((experiment / "_build").iterdir())
+        request = json.loads((bundle / "request.json").read_text())
+        request["corners"]["params"]["vdd_val"] = [3.3]
+        (bundle / "request.json").write_text(json.dumps(request))
+        assert run(experiment, "--step", "submit", "--bundle", str(bundle)) == 1
+        assert not fleet.calls
+
+    def test_the_step_flags_belong_to_the_batch_backend(self, experiment):
+        assert cli.main(["run", str(experiment), "--step", "collect"]) == 2
+        assert run(experiment, "--step", "collect") == 2
+        assert run(experiment, "--sabotage") == 2
+
+
+def test_a_submission_without_a_receipt_is_a_refusal(tmp_path, monkeypatch):
+    monkeypatch.setattr(batch, "_klt", lambda bundle, *a: subprocess.CompletedProcess(a, 0, stdout=""))
+    with pytest.raises(batch.BatchError, match="submission refused"):
+        batch.submit(tmp_path)
+    assert not (tmp_path / "receipt.json").exists()
+
+
+def test_worker_artifacts_land_under_the_local_names(tmp_path):
+    tb, _ = charge_pump.load_probe_testbench()
+    (tmp_path / "x.log").write_text("log")
+    point = GRID[0]
+    corner = {"process": point.corner.name, "temperature_c": point.temp_c,
+              "params": {"vdd_val": point.vdd}, "status": "pass",
+              "artifacts": {"log": str(tmp_path / "x.log")},
+              "measurements": [{"name": f"m_{n}", "value": 0.0} for n in tb.measure]}
+    (tmp_path / "bundle").mkdir()
+    (result,) = batch.results_from_report(tb, GRID, {"corners": [corner]}, tmp_path / "bundle")
+    assert result.status == "ok" and result.log == f"{point.corner_id}.log"
+    assert (tmp_path / "bundle" / result.log).read_text() == "log"
+    assert result.point.corner == CORNERS[point.corner.name]

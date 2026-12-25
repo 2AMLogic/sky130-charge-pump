@@ -43,9 +43,9 @@ and skip, printing why, when they are not.
 
 `probe` is a single debug probe and writes no evidence. A grid is never
 launched from it: on a fleet worker the 45-corner grid goes to the batch
-fleet (a `klt sim` request with `--wait-for-capacity 600`), never a
-hand-launched loop of ngspice. On a developer box the generic
-`python3 -m harness.cli run <slug>` is the grid runner. When a deck needs SOA voltage
+fleet (`run --backend batch`, below), never a hand-launched loop of ngspice.
+On a developer box the generic `python3 -m harness.cli run <slug>` (the
+default, `--backend local`) is the grid runner. When a deck needs SOA voltage
 measurements, its manifest must specify one `tran` analysis with literal times. Omit `tstart`
 or set it to zero so the measurements include startup. Both
 recorded and disposable runs score each completed point. A violation makes
@@ -71,6 +71,40 @@ axis; MIM area density is 2 fF/um^2, -11 % / +11.5 % at cap low / high, and
 does not exist at the pinned revision: the library's header lists `sf_lh`, the
 file never defines it. It is not registered, and a run is refused if its
 library lacks a section it asks for.
+
+## The batch backend
+
+```
+python3 -m harness.cli run <slug> --backend batch             # generate, submit, collect
+python3 -m harness.cli run <slug> --backend batch --step generate          # prints the bundle
+python3 -m harness.cli run <slug> --backend batch --step submit  --bundle <dir>
+python3 -m harness.cli run <slug> --backend batch --step collect --bundle <dir>
+```
+
+The grid goes out as one `klt sim` request (`harness/batch.py`); submission
+waits up to 600 s for fleet capacity. `generate` needs no PDK or simulator.
+It freezes the manifest and netlist into the bundle
+(`sim/<slug>/_build/batch-*/`), and the later steps use those copies, so
+editing the testbench after `generate` changes nothing. `--corners`,
+`--claim`, `--supersedes`, `--subset-reason`, `--timeout-s` and `--no-write`
+are fixed at `generate`.
+
+- **Nothing falls back to local.** A refused submission exits 1 and writes no
+  record. Run `submit` again against the same bundle. An unfinished job
+  writes no record either; run `collect` again.
+- **The toolchain checked is the worker's**, read from the report: ngspice
+  banner and PDK revision. One that drifts from `toolchain.json`, or is not
+  stated, exits 3 with no record unless `--allow-toolchain-drift` is given to
+  `collect` (or to the all-in-one run).
+- **The record is the local path's**: same fields, limits, reconciliation and
+  SOA scoring, so a missing, repeated or errored point makes it `error`. Its
+  bundle under `corners/<record-id>/` also keeps the request, the circuit
+  body and `klt`'s report.
+- **`.spiceinit`** travels as `options.ngspice_init`. `klt` warns that it
+  cannot verify a batch worker applied it (`batch_ngspice_init_unverified`).
+- **Timeouts.** The fleet kills a job at its whole-job ceiling, so a grid
+  whose `--timeout-s` (default 300) x points could exceed it is split into
+  several jobs. A short deck can lower `--timeout-s` to stay in one.
 
 ## Deck conventions
 
