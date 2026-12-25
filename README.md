@@ -33,6 +33,10 @@ Design stage: spec
 **Just opened, specification phase.** Nothing is designed yet, nothing has been
 taped out, and nothing has been measured.
 
+The graded T1 evidence checklist is
+[`signoff/t1-report.json`](signoff/t1-report.json): 1 of 11 items met (item 10,
+repo hygiene). See [`signoff/README.md`](signoff/README.md).
+
 **Not being built yet:**
 - **Bandgap voltage reference.** The 1.20 V feedback reference (`VREF`) is supplied externally or from sibling [`sky130-bandgap`](https://github.com/2AMLogic/sky130-bandgap).
 - **High-voltage (>10 V) non-volatile flash erase/program pump** (this block targets regulated `5.0 V` at milliamps within SKY130 `g5v0d10v5` thick-oxide gate/drain SOA limits).
@@ -67,12 +71,48 @@ operator then ratifies, and the `2am/ratification` status turns green. The
 review instructions are not stored in this repo, and a new push to the PR
 starts the reviews over.
 
+## Reproducing recorded results
+
+Run everything from the repository root. Records are append-only: each
+`--check` verifies a committed one, and a run without it writes a new one.
+
+**Hermetic suite** (Python 3.12+ and `pytest==9.2.0`; no PDK, ngspice or klt):
+
+```
+npm run lint
+npm run check:ci
+```
+
+**Layout records** need klayout-tools 0.10.10 and sky130A at the revision
+`sim/pdk.json` names (details and the pin: [`layout/README.md`](layout/README.md)):
+
+```
+KLT="uvx --from klayout-tools==0.10.10 klt"
+python3 layout/smoke/run_smoke.py --klt "$KLT" --check layout/smoke/reports/$(cat layout/smoke/reports/LATEST)
+python3 layout/mim_parasitics/run_mim_parasitics.py --klt "$KLT" --check layout/mim_parasitics/reports/$(cat layout/mim_parasitics/reports/LATEST)
+```
+
+Drop `--check <dir>` to take a new record. An older smoke record needs the klt
+build and checkout named in [`layout/README.md`](layout/README.md).
+
+**Signoff records** (T1 item 10 and the graded report):
+
+```
+KLT="uvx --from klayout-tools==0.10.10 klt"
+$KLT signoff --attest 10 --inventory signoff/item10.inventory.json --check signoff/item10.attestation.json
+$KLT signoff --manifest signoff/block-manifest.json --check signoff/t1-report.json
+```
+
+**Simulation:** no simulation record exists yet. The bring-up probes, which
+write no evidence, are described in [`sim/README.md`](sim/README.md).
+
 ## Repo layout
 
 ```
 design/        schematics (xschem)
 layout/        physical verification (DRC/LVS) + its tooling; artifact locations set by the adopted flow
 measurements/  silicon characterization (empty until tape-out)
+signoff/       T1 signoff manifest, item 10 record, graded report
 sim/           analog testbenches + PVT corner results
 spec/          ratified spec + decision records
 ROADMAP.md     hand-written project direction
