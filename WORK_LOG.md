@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #13**: refactor(sim): remove unused SOA _difference and pdk.REPO_ROOT
+- **Issue #12** (closed): Remove unused SOA _difference method and pdk.REPO_ROOT constant in sim/harness
+
 ### 2026-12-21
 
 - **PR #9**: docs: write the roadmap
