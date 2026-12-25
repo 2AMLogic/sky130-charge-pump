@@ -72,12 +72,6 @@ def spans(pairs, **over):
     return extrema
 
 
-def same_extrema(actual, expected):
-    assert set(actual) == set(expected)
-    for pair, span in expected.items():
-        assert actual[pair] == pytest.approx(span), pair
-
-
 def metrics(report, device):
     return report.peaks[device]
 
@@ -231,23 +225,6 @@ class TestTerminalPairs:
             bad = {**good, "soa_p2_min": lo, "soa_p2_max": hi}
             with pytest.raises(soa.SoaError, match="node pair \\('a', 'b'\\)"):
                 pairs.extrema(bad)
-
-    def test_extrema_from_traces(self):
-        _, pairs = pairs_of(f"xn a b 0 0 {NFET}\n")
-        traces = {"a": [0.0, 3.3, -0.25, 1.0], "b": [2.7, 6.0, 2.7, 2.7]}
-        extrema = pairs.extrema_from_traces(traces)
-        same_extrema(extrema, {("0", "a"): (-3.3, 0.25), ("0", "b"): (-6.0, -2.7), ("a", "b"): (-2.95, -1.7)})
-        assert pairs.extrema_from_traces({"a": [1, 2], "b": [3, 4]})[("a", "b")] == (-2.0, -2.0)
-
-    def test_traces_are_held_to_the_input_contract(self):
-        _, pairs = pairs_of(f"xn a b 0 0 {NFET}\n")
-        with pytest.raises(soa.SoaError, match="no voltage trace for node 'b'"):
-            pairs.extrema_from_traces({"a": [0.0]})
-        with pytest.raises(soa.SoaError, match="differ in length"):
-            pairs.extrema_from_traces({"a": [0.0, 1.0], "b": [0.0]})
-        for bad in ([0.0, math.nan], [0.0, math.inf], [0.0, True], []):
-            with pytest.raises(soa.SoaError, match="trace 'b'"):
-                pairs.extrema_from_traces({"a": [0.0, 1.0], "b": bad})
 
 
 class TestScoreNmos:

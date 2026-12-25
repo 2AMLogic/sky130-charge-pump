@@ -16,8 +16,8 @@ Three steps, each pure and unit-tested on its own:
 to its top-level nets and sorts it by family. :class:`TerminalPairs` derives
 the node pairs whose signed extrema over the transient every metric needs,
 names the ngspice measurements that report them, and reads the extrema back
-from printed measurements or from node traces. :func:`score` turns extrema
-into per-device peaks and violations against :class:`Limits`.
+from printed measurements. :func:`score` turns extrema into per-device peaks
+and violations against :class:`Limits`.
 
 Nothing is skipped or defaulted. A pair whose extrema are missing, or are not
 two finite numbers with ``min <= max``, is a :class:`ValueError` naming the
@@ -52,7 +52,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from .testbench import _logical_lines, directive_kind
@@ -357,48 +357,6 @@ class TerminalPairs:
         """Score one point with the same device and substrate mapping used in its deck."""
         return score(self.inventory, self.extrema(measurements), substrate=self.substrate)
 
-    def extrema_from_traces(self, traces: Mapping[str, Sequence[float]]) -> dict[tuple[str, str], tuple[float, float]]:
-        """``pair -> (min, max)`` computed over node-voltage traces.
-
-        ``traces`` maps a node name to its voltage samples; every non-ground
-        node of every pair needs one trace, all of the same nonzero length,
-        each sample a finite real number. Ground is zero by definition.
-        """
-        nodes = sorted({node for pair in self.pairs for node in pair if node != "0"})
-        columns: dict[str, list[float]] = {}
-        for node in nodes:
-            if node not in traces:
-                raise SoaError(f"no voltage trace for node {node!r}")
-            columns[node] = _samples(node, traces[node])
-        lengths = {len(column) for column in columns.values()} if columns else {0}
-        if len(lengths) > 1:
-            raise SoaError(f"voltage traces differ in length: {sorted(lengths)}")
-        extrema: dict[tuple[str, str], tuple[float, float]] = {}
-        for i, (a, b) in enumerate(self.pairs):
-            va, vb = columns.get(a), columns.get(b)
-            if va is None and vb is None:
-                span = (0.0, 0.0)
-            elif vb is None:
-                span = (min(va), max(va))
-            elif va is None:
-                span = (-max(vb), -min(vb))
-            else:
-                differences = [x - y for x, y in zip(va, vb)]
-                span = (min(differences), max(differences))
-            extrema[(a, b)] = _checked_span((a, b), span[0], span[1])
-        return extrema
-
-
-def _samples(name: str, values: Sequence[float]) -> list[float]:
-    out: list[float] = []
-    for index, value in enumerate(values):
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-            raise SoaError(f"voltage trace {name!r}, sample {index}: {value!r} is not a finite real number")
-        out.append(float(value))
-    if not out:
-        raise SoaError(f"voltage trace {name!r} is empty")
-    return out
-
 
 def _checked_span(pair: tuple[str, str], lo: float, hi: float) -> tuple[float, float]:
     for value in (lo, hi):
@@ -503,10 +461,9 @@ def score(inventory: Inventory, extrema: Mapping[tuple[str, str], tuple[float, f
     """Turn node-pair extrema into per-device peaks and violations.
 
     ``extrema`` maps ``pair_key(a, b)`` to ``(min, max)`` of ``V(a) - V(b)``
-    over the transient, as :meth:`TerminalPairs.extrema` or
-    :meth:`TerminalPairs.extrema_from_traces` produce for an inventory built
-    with the same ``substrate``. A MOSFET outside ``limits.allowed_mos`` is a
-    violation by name whatever its terminals read.
+    over the transient, as :meth:`TerminalPairs.extrema` produces for an
+    inventory built with the same ``substrate``. A MOSFET outside
+    ``limits.allowed_mos`` is a violation by name whatever its terminals read.
     """
     peaks: dict[str, dict[str, float]] = {}
     violations: list[Violation] = []
