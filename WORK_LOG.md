@@ -10,6 +10,13 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #21**: Extract MiM plate parasitics and replace the 5 % bottom-plate placeholder
+- **PR #20**: Re-take the layout smoke on klt 0.10.10 and gate on clean_partial
+- **Issue #16** (closed): Extract the MiM flying capacitor's plate parasitics and replace the 5 % bottom-plate placeholder
+- **Issue #15** (closed): Re-take the layout smoke on a released klt and gate on the corrected clean_partial DRC verdict
+
 ### 2026-12-24
 
 - **PR #13**: refactor(sim): remove unused SOA _difference and pdk.REPO_ROOT
