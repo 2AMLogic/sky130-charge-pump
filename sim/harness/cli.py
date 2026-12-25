@@ -413,7 +413,7 @@ def _batch_collect(args: argparse.Namespace, bundle: Path) -> int:
         for name in (batch.REQUEST_NAME, batch.NETLIST_NAME, batch.REPORT_NAME):
             shutil.copyfile(bundle / name, evidence / name)
         results = batch.results_from_report(tb, points, report, log_dir=evidence)
-        jobs = receipt.get("job_id") or ", ".join(s["job_id"] for s in receipt.get("shards", []))
+        jobs = receipt.get("job_id") or ", ".join(s["job_id"] for s in receipt.get("shards") or [])
         record = build_record(
             tb, _WorkerPdk((report.get("provenance") or {}).get("pdk") or {},
                            request_models(SIM_DIR)[0], pdk_version),

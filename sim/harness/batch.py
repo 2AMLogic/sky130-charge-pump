@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import math
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -51,6 +52,14 @@ ARTIFACT_DIR = "klt"
 #: The prefix the local deck gives its measurement vectors, kept so a
 #: measurement name can never shadow a node or a device in the circuit.
 MEASURE_VECTOR = "m_"
+
+#: ``klt sim``'s diagnostic codes for a unit that never ran on the fleet.
+#: ``environment.remote.resumable`` says the same, but klt sets it only when it
+#: retained state to resume from, so a single-job report can lack it.
+UNRUN_CODES = frozenset({
+    "lost_shard", "batch_launch_credentials", "batch_job_failed",
+    "batch_job_timeout", "batch_poll_timeout", "batch_job_interrupted",
+})
 
 
 class BatchError(RuntimeError):
@@ -199,6 +208,32 @@ def submit(bundle: Path) -> dict:
     return receipt
 
 
+def _refuse_unfinished(bundle: Path, receipt: dict, report: dict) -> None:
+    """Raise when any unit of the report never ran: that is a job to finish,
+    not a result to record."""
+    remote = (report.get("environment") or {}).get("remote") or {}
+    unrun = [found[0] for corner in report["corners"]
+             if (found := [d for d in corner.get("diagnostics") or []
+                           if d.get("code") in UNRUN_CODES])]
+    if not (unrun or remote.get("resumable")):
+        return
+    count = remote.get("unrun_units") or len(unrun) or "some"
+    why = f" First: {unrun[0].get('code')}: {unrun[0].get('message')}" if unrun else ""
+    message = (f"the job has not finished: {count} unit(s) never ran (or their outputs are "
+               f"unreachable).{why}\n")
+    if receipt.get("manifest_path"):
+        command = shlex.join([
+            KLT, "sim", str(bundle / REQUEST_NAME), "--backend", "batch", "--resume",
+            "--wait-for-capacity", str(CAPACITY_WAIT_S), "-o", str(bundle / ARTIFACT_DIR)])
+        message += (f"Collect again later. To re-run lost or failed shards: {command}\n"
+                    f"(retained shard map: {remote.get('shard_map') or receipt['manifest_path']}), "
+                    "then collect again.")
+    else:
+        message += (f"Collect job {receipt.get('job_id')} again later; if it failed for good, "
+                    "generate a new bundle.")
+    raise BatchError(message)
+
+
 def collect(bundle: Path) -> dict:
     """Wait for the submitted job and return its report. Raises while there is
     no finished report to speak of (not submitted, klt error, still running)."""
@@ -213,11 +248,7 @@ def collect(bundle: Path) -> dict:
     if not isinstance(report.get("corners"), list):
         raise BatchError(f"klt returned no corner report (exit {proc.returncode}): "
                          f"{proc.stdout.strip()[:2000]}")
-    unfinished = {"batch_poll_timeout", "lost_shard"}
-    if any(d.get("code") in unfinished
-           for corner in report["corners"] for d in corner.get("diagnostics") or []):
-        raise BatchError(f"the job {target} has not finished (or its outputs are unreachable); "
-                         "collect again later")
+    _refuse_unfinished(bundle, receipt, report)
     return report
 
 
@@ -227,6 +258,9 @@ def worker_toolchain(report: dict) -> tuple[str, str]:
     remote = (report.get("environment") or {}).get("remote") or {}
     revisions, banners = set(), set()
     for member in remote.get("fleet") or [remote]:
+        # A shard that never ran is a null slot in fleet[].
+        if member is None:
+            continue
         seen = member.get("worker_environment") or {}
         stamp = str((seen.get("pdk") or {}).get("stamp_text") or "").strip()
         banner = str((seen.get("simulator") or {}).get("version_banner") or "")

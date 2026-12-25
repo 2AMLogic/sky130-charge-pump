@@ -106,6 +106,7 @@ class Fleet:
         self.revision = PDK_REVISION
         self.banner = "******\n** ngspice-47 : Circuit level simulation program\n******"
         self.edit = lambda report: None
+        self.shards = 1  # > 1: the split receipt and fleet[] report shape
 
     def __call__(self, bundle, *args):
         self.calls.append(args)
@@ -113,8 +114,13 @@ class Fleet:
         if "--submit-only" in args:
             if self.refuse:
                 return done(1, {"error": {"code": "batch_no_capacity", "message": "fleet full"}})
-            return done(0, {"status": "submitted", "job_id": "klt-sim-0123456789ab",
-                            "launched_at": "2026-01-02T03:04:05Z"})
+            receipt = {"status": "submitted", "launched_at": "2026-01-02T03:04:05Z"}
+            if self.shards == 1:
+                return done(0, {**receipt, "job_id": "klt-sim-0123456789ab"})
+            return done(0, {**receipt, "sharded": True,
+                            "manifest_path": str(bundle / "klt" / "batch-shards.json"),
+                            "shards": [{"index": i, "job_id": f"klt-sim-shard{i}"}
+                                       for i in range(self.shards)]})
         request = json.loads((bundle / "request.json").read_text())
         corners = []
         for name, temp, vdd in expand(request):
@@ -126,7 +132,10 @@ class Fleet:
                                  for m in request["measurements"]],
             })
         worker = {"pdk": {"stamp_text": self.revision}, "simulator": {"version_banner": self.banner}}
-        report = {"corners": corners, "environment": {"remote": {"worker_environment": worker}}}
+        remote = {"worker_environment": worker}
+        if self.shards > 1:
+            remote = {"fleet": [{"worker_environment": worker} for _ in range(self.shards)]}
+        report = {"corners": corners, "environment": {"remote": remote}}
         self.edit(report)
         Path(args[args.index("--report-out") + 1]).write_text(json.dumps(report))
         return done(0, report)
@@ -261,11 +270,39 @@ class TestRun:
         assert "batch_no_capacity" in capsys.readouterr().err
         assert len(fleet.calls) == 1 and not evidence(experiment)
 
-    def test_an_unfinished_job_records_nothing(self, fleet, experiment, capsys):
-        fleet.edit = lambda report: report["corners"][0].update(diagnostics=[
-            {"severity": "error", "code": "batch_poll_timeout", "message": ""}])
+    @pytest.mark.parametrize("code", sorted(batch.UNRUN_CODES))
+    def test_an_unfinished_job_records_nothing(self, fleet, experiment, capsys, code):
+        fleet.edit = lambda report: report["corners"][0].update(status="error", diagnostics=[
+            {"severity": "error", "code": code, "message": "why it did not run"}])
         assert run(experiment) == 1
-        assert "has not finished" in capsys.readouterr().err and not evidence(experiment)
+        err = capsys.readouterr().err
+        assert "has not finished" in err and code in err and "why it did not run" in err
+        assert "klt-sim-0123456789ab again" in err and not evidence(experiment)
+
+    def test_a_split_grid_records_from_every_shards_toolchain(self, fleet, experiment, records):
+        fleet.shards = 5
+        assert run(experiment) == 0
+        env = records[0]["environment"]
+        assert env["pdk"]["version"] == PDK_REVISION and env["ngspice"].startswith("ngspice-47 ")
+        assert env["batch_job"] == ", ".join(f"klt-sim-shard{i}" for i in range(5))
+
+    @pytest.mark.parametrize("code", ["lost_shard", "batch_job_interrupted", "a_future_code"])
+    def test_a_split_grid_with_an_unrun_shard_records_nothing_and_says_how_to_resume(
+            self, fleet, experiment, capsys, code):
+        fleet.shards = 5
+
+        def edit(report):
+            remote = report["environment"]["remote"]
+            remote["fleet"][2] = None
+            remote.update(resumable=True, unrun_units=9, shard_map="kept/batch-shards.json")
+            for corner in report["corners"][18:27]:
+                corner.update(status="error", measurements=[], diagnostics=[
+                    {"severity": "error", "code": code, "message": "shard 2"}])
+        fleet.edit = edit
+        assert run(experiment) == 1
+        err = capsys.readouterr().err
+        assert "9 unit(s) never ran" in err and "kept/batch-shards.json" in err
+        assert "--resume --wait-for-capacity 600" in err and not evidence(experiment)
 
     @pytest.mark.parametrize("field,value", [
         ("revision", "open_pdks 0000000"), ("revision", ""),
@@ -314,6 +351,15 @@ def test_a_submission_without_a_receipt_is_a_refusal(tmp_path, monkeypatch):
     with pytest.raises(batch.BatchError, match="submission refused"):
         batch.submit(tmp_path)
     assert not (tmp_path / "receipt.json").exists()
+
+
+def test_null_fleet_slots_are_skipped_when_reading_the_worker_toolchain():
+    member = {"worker_environment": {"pdk": {"stamp_text": PDK_REVISION},
+                                     "simulator": {"version_banner": "** ngspice-47 : x"}}}
+    report = {"environment": {"remote": {"fleet": [None, member]}}}
+    assert batch.worker_toolchain(report) == (PDK_REVISION, "ngspice-47 : x")
+    report["environment"]["remote"]["fleet"] = [None]
+    assert batch.worker_toolchain(report) == ("unknown", "unknown")
 
 
 def test_worker_artifacts_land_under_the_local_names(tmp_path):

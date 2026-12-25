@@ -90,8 +90,10 @@ editing the testbench after `generate` changes nothing. `--corners`,
 are fixed at `generate`.
 
 - **Nothing falls back to local.** A refused submission exits 1 and writes no
-  record. Run `submit` again against the same bundle. An unfinished job
-  writes no record either; run `collect` again.
+  record. Run `submit` again against the same bundle. A job with any unit
+  that never ran (still running, interrupted, lost or failed) writes no record
+  either; run `collect` again. For lost or failed shards of a split grid,
+  the error prints the `klt sim ... --resume` command to run first.
 - **The toolchain checked is the worker's**, read from the report: ngspice
   banner and PDK revision. One that drifts from `toolchain.json`, or is not
   stated, exits 3 with no record unless `--allow-toolchain-drift` is given to
