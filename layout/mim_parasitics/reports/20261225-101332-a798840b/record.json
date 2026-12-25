@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "kind": "mim-plate-parasitics",
+  "record_id": "20261225-101332-a798840b",
+  "created_utc": "2026-12-25T10:14:01+00:00",
+  "provenance": {
+    "klt": {
+      "version": "0.10.10",
+      "git_commit": "a798840becfaaf58afc60767ee10e6721539611d",
+      "dirty": false,
+      "is_release": true,
+      "git_tag": "v0.10.10",
+      "klayout_version": "0.30.14",
+      "commands": [
+        "layers",
+        "stats",
+        "diff",
+        "economy",
+        "cells",
+        "cell-hash",
+        "clip",
+        "inspect",
+        "components",
+        "cut",
+        "drc",
+        "precheck",
+        "socket-check",
+        "interface-check",
+        "reset-coverage",
+        "power-intent",
+        "lef-abstract",
+        "ring-check",
+        "seam-check",
+        "corner-matrix",
+        "keepout-check",
+        "route",
+        "fill",
+        "array-check",
+        "tap-distance",
+        "layout-metrics",
+        "render",
+        "pdk",
+        "deck",
+        "env-provenance",
+        "evidence",
+        "artifact",
+        "version",
+        "extract",
+        "lvs",
+        "netlist",
+        "synthesize",
+        "arith-gen",
+        "techmap",
+        "equiv",
+        "formal",
+        "erc",
+        "functional-verification",
+        "place-and-route",
+        "wave",
+        "sta",
+        "characterize",
+        "liberty",
+        "eval",
+        "gen",
+        "gen-compose",
+        "layout-plan",
+        "draw",
+        "sim",
+        "sim-merge",
+        "sim-plan",
+        "pex",
+        "size",
+        "report",
+        "signoff",
+        "trajectory",
+        "kb",
+        "mom",
+        "em",
+        "power",
+        "yield",
+        "yield-samples",
+        "yield-csv",
+        "yield-campaign",
+        "yield-sensitivity",
+        "yield-threshold",
+        "design-centering",
+        "mcp"
+      ]
+    },
+    "pins": {
+      "klt_install": "git+https://github.com/2AMLogic/klayout-tools@a798840becfaaf58afc60767ee10e6721539611d",
+      "klt_required_commands": [
+        "drc",
+        "extract",
+        "lvs",
+        "pdk",
+        "deck",
+        "gen",
+        "gen-compose",
+        "stats",
+        "draw"
+      ],
+      "klt_last_verified_commit": "a798840becfaaf58afc60767ee10e6721539611d",
+      "klayout_package_min": "klayout>=0.30"
+    },
+    "deck": {
+      "name": "sky130",
+      "content_hash": "sha256:293a797ec83ffe99843aefb706a2af006bb4a99ebb918687cc7f4ada0c7fa257",
+      "released": true,
+      "options": {
+        "parasitic_corner": "nominal"
+      },
+      "options_explicit": {
+        "parasitic_corner": false
+      },
+      "options_hash": "sha256:a433e944a4ca6fd4ae89a3d0239b2c0eb35742dd4ccc3b013da947e9d8c0913d"
+    },
+    "pdk": {
+      "variant": "sky130A",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "install_sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8"
+    }
+  },
+  "limits": [
+    "Extracted estimate from klt's curated `sky130` deck; not silicon data, not a DRC or LVS result, and no efficiency claim.",
+    "Nominal (typical) interconnect corner only.",
+    "The extractor charges coupling only between vertically adjacent metal levels and models no fringe shielding: metal two levels down (met1) does not change the reported substrate term.",
+    "A substrate tie is seen only when the substrate net is also labelled elsewhere; every layout here carries a labelled `VSS` tap for that reason."
+  ],
+  "coefficients": {
+    "magic_tech": {
+      "file": "libs.tech/magic/sky130A.tech",
+      "sha256": "f23e3f5a7c8669820ac35393b95b71242da72e8ab36ccb18ee29c77958399043",
+      "area_ff_per_um2": 0.012369999999999999,
+      "perimeter_ff_per_um": 0.04099
+    },
+    "ngspice_table": {
+      "file": "libs.tech/ngspice/parameters/typical.spice",
+      "sha256": "315e71e2896bfbfad4f2ed0d86ff28cc1e44f56eb12eaf2371fb672de1507c6d",
+      "area_ff_per_um2": 0.0126,
+      "perimeter_ff_per_um": 0.030899999999999997
+    }
+  },
+  "analysis": {
+    "cases": {
+      "w5_bare": {
+        "plate_um": 5,
+        "met3_side_um": 6.0,
+        "variant": "bare",
+        "beyond_pdk_generator_limit": false,
+        "device_ff": 53.8,
+        "bottom_to_substrate_ff": 1.426482,
+        "top_to_substrate_ff": 0.385073,
+        "plate_to_plate_parasitic_ff": 0.017646,
+        "bottom_to_under_metal_ff": 0.0,
+        "cp_ratio": 0.026515,
+        "cp_top_ratio": 0.007157,
+        "cp_ratio_with_under_metal": 0.026515,
+        "hand": {
+          "magic_tech": {
+            "area_ff": 0.44532,
+            "fringe_ff": 0.98376,
+            "total_ff": 1.42908,
+            "relative_to_extracted": 0.001821
+          },
+          "ngspice_table": {
+            "area_ff": 0.4536,
+            "fringe_ff": 0.7416,
+            "total_ff": 1.1952,
+            "relative_to_extracted": -0.162135
+          }
+        }
+      },
+      "w10_bare": {
+        "plate_um": 10,
+        "met3_side_um": 11.0,
+        "variant": "bare",
+        "beyond_pdk_generator_limit": false,
+        "device_ff": 207.6,
+        "bottom_to_substrate_ff": 3.297732,
+        "top_to_substrate_ff": 0.577314,
+        "plate_to_plate_parasitic_ff": 0.017646,
+        "bottom_to_under_metal_ff": 0.0,
+        "cp_ratio": 0.015885,
+        "cp_top_ratio": 0.002781,
+        "cp_ratio_with_under_metal": 0.015885,
+        "hand": {
+          "magic_tech": {
+            "area_ff": 1.49677,
+            "fringe_ff": 1.80356,
+            "total_ff": 3.30033,
+            "relative_to_extracted": 0.000788
+          },
+          "ngspice_table": {
+            "area_ff": 1.5246,
+            "fringe_ff": 1.3596,
+            "total_ff": 2.8842,
+            "relative_to_extracted": -0.125399
+          }
+        }
+      },
+      "w20_bare": {
+        "plate_um": 20,
+        "met3_side_um": 21.0,
+        "variant": "bare",
+        "beyond_pdk_generator_limit": false,
+        "device_ff": 815.2,
+        "bottom_to_substrate_ff": 8.895732,
+        "top_to_substrate_ff": 0.961796,
+        "plate_to_plate_parasitic_ff": 0.017646,
+        "bottom_to_under_metal_ff": 0.0,
+        "cp_ratio": 0.010912,
+        "cp_top_ratio": 0.00118,
+        "cp_ratio_with_under_metal": 0.010912,
+        "hand": {
+          "magic_tech": {
+            "area_ff": 5.45517,
+            "fringe_ff": 3.44316,
+            "total_ff": 8.89833,
+            "relative_to_extracted": 0.000292
+          },
+          "ngspice_table": {
+            "area_ff": 5.5566,
+            "fringe_ff": 2.5956,
+            "total_ff": 8.1522,
+            "relative_to_extracted": -0.083583
+          }
+        }
+      },
+      "w30_bare": {
+        "plate_um": 30,
+        "met3_side_um": 31.0,
+        "variant": "bare",
+        "beyond_pdk_generator_limit": false,
+        "device_ff": 1822.8,
+        "bottom_to_substrate_ff": 16.967732,
+        "top_to_substrate_ff": 1.346278,
+        "plate_to_plate_parasitic_ff": 0.017646,
+        "bottom_to_under_metal_ff": 0.0,
+        "cp_ratio": 0.009309,
+        "cp_top_ratio": 0.000739,
+        "cp_ratio_with_under_metal": 0.009309,
+        "hand": {
+          "magic_tech": {
+            "area_ff": 11.88757,
+            "fringe_ff": 5.08276,
+            "total_ff": 16.97033,
+            "relative_to_extracted": 0.000153
+          },
+          "ngspice_table": {
+            "area_ff": 12.1086,
+            "fringe_ff": 3.8316,
+            "total_ff": 15.9402,
+            "relative_to_extracted": -0.060558
+          }
+        }
+      },
+      "w50_bare": {
+        "plate_um": 50,
+        "met3_side_um": 51.0,
+        "variant": "bare",
+        "beyond_pdk_generator_limit": true,
+        "device_ff": 5038.0,
+        "bottom_to_substrate_ff": 40.533732,
+        "top_to_substrate_ff": 2.115242,
+        "plate_to_plate_parasitic_ff": 0.017646,
+        "bottom_to_under_metal_ff": 0.0,
+        "cp_ratio": 0.008046,
+        "cp_top_ratio": 0.00042,
+        "cp_ratio_with_under_metal": 0.008046,
+        "hand": {
+          "magic_tech": {
+            "area_ff": 32.17437,
+            "fringe_ff": 8.36196,
+            "total_ff": 40.53633,
+            "relative_to_extracted": 6.4e-05
+          },
+          "ngspice_table": {
+            "area_ff": 32.7726,
+            "fringe_ff": 6.3036,
+            "total_ff": 39.0762,
+            "relative_to_extracted": -0.035958
+          }
+        }
+      },
+      "w50_under_met2": {
+        "plate_um": 50,
+        "met3_side_um": 51.0,
+        "variant": "under_met2",
+        "beyond_pdk_generator_limit": true,
+        "device_ff": 5038.0,
+        "bottom_to_substrate_ff": 8.36196,
+        "top_to_substrate_ff": 2.115242,
+        "plate_to_plate_parasitic_ff": 0.017646,
+        "bottom_to_under_metal_ff": 224.18019,
+        "cp_ratio": 0.00166,
+        "cp_top_ratio": 0.00042,
+        "cp_ratio_with_under_metal": 0.046158
+      },
+      "w50_under_met1": {
+        "plate_um": 50,
+        "met3_side_um": 51.0,
+        "variant": "under_met1",
+        "beyond_pdk_generator_limit": true,
+        "device_ff": 5038.0,
+        "bottom_to_substrate_ff": 40.533732,
+        "top_to_substrate_ff": 2.115242,
+        "plate_to_plate_parasitic_ff": 0.017646,
+        "bottom_to_under_metal_ff": 0.0,
+        "cp_ratio": 0.008046,
+        "cp_top_ratio": 0.00042,
+        "cp_ratio_with_under_metal": 0.008046
+      }
+    },
+    "fit": {
+      "bottom_to_substrate_ff": {
+        "area_ff_per_um2": 0.01237,
+        "perimeter_ff_per_um": 0.047175,
+        "constant_ff": 0.173732,
+        "worst_relative_residual": 0.0
+      },
+      "top_to_substrate_ff": {
+        "area_ff_per_um2": 0.0,
+        "perimeter_ff_per_um": 0.00961205,
+        "constant_ff": 0.192832,
+        "worst_relative_residual": 0.0
+      }
+    },
+    "negative_control": {
+      "case": "w50_tied_to_substrate",
+      "refused": true,
+      "reason": "labels merged onto one net (CB|VSS): a plate is shorted"
+    },
+    "default": {
+      "case": "w50_bare",
+      "plate_um": 50,
+      "cp_ratio": 0.008046,
+      "cp_top_ratio": 0.00042
+    }
+  },
+  "files_sha256": {
+    "findings.md": "0eec4cc419449c00a2bca61c03b71474fba733ba7a76be7a37258df1a03a6e73",
+    "w10.gen.json": "48e1fffbdfd83e2b265f25e0e0c003dc468ca2cb71673e5d436d7042194879fc",
+    "w10.unit.gds": "1e09453286f4069e37255fb9acb82cb2f39f72e597388d99da9a6578ce9f0402",
+    "w10_bare.draw.json": "3d4d8a4b0d7b0a2796775d3f12c3863db8731c1f08bdec14250cc72dbea5e032",
+    "w10_bare.extract.json": "d9fdbb8e4c7971649edec417652745156f7558d14607490c8ede198ba6dee575",
+    "w10_bare.gds": "2c112b2ac4342ffa6a6e455b85898ed0a20a89005d00282cc665ff32c81e2a8e",
+    "w10_bare.spice": "839f5b304f053c5ed873d7ef40381ea133519ca98dbc752412e5fef92431d040",
+    "w20.gen.json": "26932deab040df87535dacf869a853920b9af5cd3c6bf18cdd1c5c0bb9be3f94",
+    "w20.unit.gds": "86861ae3a98916c6f0c8a349f78efe5b516de7036cea659dd8aa422b397caa0e",
+    "w20_bare.draw.json": "62957fea6abee42f1a3d1864d09f7a8204a156b291c23a9ebb7af9ccb3789a84",
+    "w20_bare.extract.json": "2248532a4add9944ed16a425f89039b48f1979132ef608e3cfb4f45777c0e203",
+    "w20_bare.gds": "9bf257e1c2f5957735a141cfa0083b52d74d3c668d90317488106a5a5bf286b8",
+    "w20_bare.spice": "a9b13cbc01e4b078aa8fee7f038d0f43535dc960e2555f5617d43e525c63e6fd",
+    "w30.gen.json": "bd93bda8f8cac68dfb8c8c19869022165846a063ac3626d648dd756f6e8ab09a",
+    "w30.unit.gds": "6168c21b0826450ef6f20c8d56eafaaee5885b7201f5f84d5b3d0791ba436fca",
+    "w30_bare.draw.json": "f5c939fb1a496bf443e47954a26e0fffaf269c4a5cab202040b1906286f214b9",
+    "w30_bare.extract.json": "655408d75398fb2a8907bb5469fcdd1b208818b20fec4eab2790183a6d6e1509",
+    "w30_bare.gds": "78f46384c60013a73523f308311e139c05254d3e50368ef1e8ebc9b02ab7d691",
+    "w30_bare.spice": "b44a533e96235943ef025293ea1df90e23a538a12e9e4d59b52242962c73ab3f",
+    "w5.gen.json": "f847522787febe6f7ac9d887f9c1d4c72685d03a3ce55c209281ec5cdbfd1782",
+    "w5.unit.gds": "a02a91d8d62af6ad5d2349d9d76f029bcf4950c4fa8a8597df9a20e920a3b062",
+    "w50.gen.json": "9a6184caf534b080ef5f144936b86427ddc7c362b19d1b2b6244f800a0d1a501",
+    "w50.unit.gds": "357c54aea0d478e601cdfa1828441c63f8f8a9663ace1ddf9a84337bb9f3ae25",
+    "w50_bare.draw.json": "4141cad757164cac17f446823fbc822cebae39911594d94083c5a6949378e5be",
+    "w50_bare.extract.json": "14b0288391b45e0c4d891d567d9e7ac55b1d420698e7e4e0870a579dd35e6863",
+    "w50_bare.gds": "c1a2e66a2b2313509b35d0c9fae2ae828e670f31bc290b8d72b06b6400c54cdd",
+    "w50_bare.spice": "1d977050cade4e4cd41b2344835f023e36a8264869cd5ca3d29891880fcf2728",
+    "w50_tied_to_substrate.draw.json": "77d6db5024c9912580ed7cde3e5230a1572ae44e2430d0ceaccca969b99f770e",
+    "w50_tied_to_substrate.extract.json": "75681b71ac44d5cd6ec95332cf7e6edc58a7e7c1e3d768aeaff515eec4c4dbab",
+    "w50_tied_to_substrate.gds": "c69f616838b8dc166708e5449a7b232df330b1ffbfc60dc7d1c4dcc0d51d3b75",
+    "w50_tied_to_substrate.spice": "4d8bdb00c894c42599ba728f283b044f4f00522ea605c6b4306fed02a7e99a64",
+    "w50_under_met1.draw.json": "4a43289ae3bfcb8793fa81becaf27ddd1ceb71e2615221cdeedb6f53dd902bc5",
+    "w50_under_met1.extract.json": "d03da087c4e7b60d565d450b4714f2890f09da429a5c52ea79635c1de1942728",
+    "w50_under_met1.gds": "dc0caa6f9e3fe8b3775db8212b541480b843b11a5d57a57f0990bf93f67a4ec6",
+    "w50_under_met1.spice": "94c4d01064ed02aabcb965db194ff5b9885d1324056aca272349844d26e7e0fe",
+    "w50_under_met2.draw.json": "45620ad14f1dbf686eaedd5431c74297ed0a10d537866fadd782d277c8d75c8c",
+    "w50_under_met2.extract.json": "648dbfcc2d882d07b463303659fa4eaac36dcd139ea7f857a598dbfeaf79ee01",
+    "w50_under_met2.gds": "df1b2adf0676ece0a5d4a7a6098f6cc0c56ac7b79784adefd93e42aa36b6ef9a",
+    "w50_under_met2.spice": "adb9a9a8e1f55044a0acb9599dcd9326d47230fb766bd2140ead204319f3f4db",
+    "w5_bare.draw.json": "6717943fa5e0412c1e0e754c14d87dbb41361d6153ccbb0f58b2ddb10c6885fd",
+    "w5_bare.extract.json": "29dc700b30f1b852581e9f2df22cd4010f9a5570c4b353ee1872abb5ebef4e9e",
+    "w5_bare.gds": "44ab7b28ed5f44ab142238530b6db3116afd825ea438027cdfe0b7c6e0e58a73",
+    "w5_bare.spice": "291ba2510fd37d6a2fdcdc3403e5fd02dbd7338e51c42fa0f621a7be03c0461e"
+  }
+}

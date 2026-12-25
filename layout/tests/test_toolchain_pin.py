@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PIN_FILE = ROOT / "layout" / "toolchain.json"
 COMMIT = "a798840becfaaf58afc60767ee10e6721539611d"
 OTHER_COMMIT = "0" * 40
-REQUIRED = ("drc", "extract", "lvs", "pdk", "deck", "gen", "gen-compose", "stats")
+REQUIRED = ("drc", "extract", "lvs", "pdk", "deck", "gen", "gen-compose", "stats", "draw")
 OTHER_COMMANDS = ("report", "functional-verification", "sim")
 VERSION = "0.10.10"
 

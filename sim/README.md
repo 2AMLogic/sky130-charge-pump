@@ -83,9 +83,12 @@ library lacks a section it asks for.
   `.temp` and the measurement block are the harness's (see
   `harness/README.md`).
 - **MiM bottom-plate parasitic is explicit.** Each flying capacitor carries
-  one (`cp_ratio`), as CLAUDE.md requires of pre-layout runs; its value in
-  the bring-up deck is a provisional placeholder until the parasitic has an
-  extracted record of its own.
+  one (`cp_ratio`), as CLAUDE.md requires of pre-layout runs. No deck sets
+  it: the harness defines it from `mim_parasitics.json`, which cites the
+  record it comes from (`layout/mim_parasitics/`, the measured 50 x 50 um
+  plate with nothing underneath). It is an extracted estimate from a curated
+  deck, not silicon data, and it supports no efficiency claim; metal routed
+  under the plate raises it several times over.
 - **PMOS bodies name their n-well.** A PFET's fourth terminal is its well, and
   the SOA checker reads it as such.
 

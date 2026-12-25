@@ -126,7 +126,7 @@ class TestTheDecks:
     def test_the_fragment_follows_the_sky130_deck_conventions(self, decks):
         _, tb, _, _ = decks
         fragment = tb.captured_netlist().decode()
-        for parameter in ("cfly", "cp_ratio", "wn", "wp", "lmos", "mwim"):
+        for parameter in ("cfly", "wn", "wp", "lmos", "mwim"):
             assert re.search(rf"^\.param .*\b{parameter}=", fragment, re.M), parameter
         # geometry is plain micrometres: a `u` suffix on w= / l= breaks the model bin lookup
         assert not re.search(r"\b[wl]=\{?[\w.]*\}?u\b", fragment), "a suffixed geometry parameter"
