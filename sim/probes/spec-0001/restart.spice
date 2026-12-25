@@ -1,0 +1,28 @@
+* record 0001 probe: restart
+.param v0=4.1 iload=0
+vvin vin 0 3.3
+ven en 0 pwl(0 1 2.1u 1 2.105u 0)
+vt t 0 pwl(0 0 10u 10)
+br r 0 v=min(v(vin)-0.05, 2*v(t))
+cout vout 0 1.1n
+bload vout 0 i={iload}*u(v(vout)-0.5)
+bmk vin vout i=min(0.018, max(0, (v(vin)-v(vout))/6.8))
+bg1 gd1 0 v=v(vout)-v(en)*min(v(vout), max(0, 50*(v(r)-v(n1))))
+rg1 gd1 g1 2k
+c1 n1 b1 500p
+cbp1 b1 0 10p
+cfn1 n1 0 5p
+rb1 b1 0 10
+xp1 n1 g1 vout vout sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5 m=10
+xn1 n1 n2 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5 m=15
+bm1 m1 0 v=v(n1)-v(vout)
+bg2 gd2 0 v=v(vout)-v(en)*min(v(vout), max(0, 50*(v(r)-v(n2))))
+rg2 gd2 g2 2k
+c2 n2 b2 500p
+cbp2 b2 0 10p
+cfn2 n2 0 5p
+rb2 b2 0 10
+xp2 n2 g2 vout vout sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5 m=10
+xn2 n2 n1 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5 m=15
+bm2 m2 0 v=v(n2)-v(vout)
+.ic v(vout)={v0} v(n1)=0 v(n2)=0 v(b1)=0 v(b2)=0 v(g1)={v0} v(g2)={v0}

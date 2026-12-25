@@ -1,0 +1,78 @@
+{
+ "netlist": "screen.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt",
+   "ss",
+   "ff",
+   "sf",
+   "fs"
+  ],
+  "temperature_c": [
+   -40,
+   27,
+   125
+  ],
+  "supply_v": {
+   "vvin": [
+    2.97,
+    3.3,
+    3.63
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "op",
+  "args": ""
+ },
+ "measurements": [
+  {
+   "name": "rho_n_g500_ohm_um",
+   "expr": "0.05/(-i(vd_g500))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_n_g5138_ohm_um",
+   "expr": "0.05/(-i(vd_g5138))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_n_g530_ohm_um",
+   "expr": "0.05/(-i(vd_g530))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "i_nbody_03_a",
+   "expr": "abs(i(vbn03))/2",
+   "unit": "SI"
+  },
+  {
+   "name": "i_pwell_03_a",
+   "expr": "abs(i(vpf03))",
+   "unit": "SI"
+  },
+  {
+   "name": "i_nbody_05_a",
+   "expr": "abs(i(vbn05))/2",
+   "unit": "SI"
+  },
+  {
+   "name": "i_pwell_05_a",
+   "expr": "abs(i(vpf05))",
+   "unit": "SI"
+  }
+ ],
+ "options": {
+  "ngspice_init": [
+   "set ngbehavior=hsa",
+   "set ng_nomodcheck",
+   "option klu",
+   "set numdgt=12",
+   "set measureprec=12"
+  ]
+ }
+}
