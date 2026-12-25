@@ -928,6 +928,8 @@ def render_markdown(record: dict) -> str:
         "## Environment",
         f"- Harness: v{env['harness_version']} (upstream pattern: {env['harness_upstream']})",
         f"- ngspice: {env['ngspice']}",
+        *([f"- Execution backend: klt sim batch job {env['batch_job']}; ngspice and PDK are "
+           "the worker's"] if env.get("batch_job") else []),
         (f"- PDK: {env['pdk'].get('name')} {env['pdk'].get('variant')} "
          f"({env['pdk'].get('version')}, via {env['pdk'].get('discovered_via')})"),
         f"- Python: {env['python']} on {env['platform']}",

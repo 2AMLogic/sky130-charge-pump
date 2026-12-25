@@ -65,17 +65,20 @@ import argparse
 import datetime as _dt
 import difflib
 import json
+import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 from . import HARNESS_VERSION
-from . import charge_pump, soa
+from . import batch, charge_pump, soa
 from . import toolchain as toolchain_mod
 from .corners import (
+    CORNERS,
     Corner,
     CornerSelectionError,
     DuplicateArtifactError,
+    PvtPoint,
     build_grid,
     check_unique_artifact_ids,
     parse_corner_list,
@@ -84,7 +87,7 @@ from .corners import (
     select_corner_names,
     supply_points,
 )
-from .pdk import Pdk, PdkConfigError, PdkNotFound, find_pdk
+from .pdk import Pdk, PdkConfigError, PdkNotFound, find_pdk, request_models
 from .report import (
     RECORDS_DIR,
     RecordExists,
@@ -102,7 +105,7 @@ from .report import (
     write_netlist_snapshot,
     write_record,
 )
-from .runner import NgspiceMissing, absolute_path, ngspice_version, run_grid
+from .runner import DEFAULT_TIMEOUT_S, NgspiceMissing, absolute_path, ngspice_version, run_grid
 from .testbench import Testbench, discover, freeze, load
 
 SIM_DIR = Path(__file__).resolve().parent.parent
@@ -283,7 +286,213 @@ def _toolchain_preflight(
     return ngspice, toolchain_mod.summary(drifts, pins, allowed=allow_drift)
 
 
+def _batch_generate(args: argparse.Namespace) -> Path | int:
+    """Write the bundle (frozen inputs, request, plan) without a PDK or a
+    simulator. Returns its directory, or an exit code."""
+    try:
+        tb, _ = _load_block_testbench(args.experiment)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    corners = _select_corners(args, tb)
+    if corners is None:
+        return 2
+    points = build_grid(corners, tb.temperatures_c,
+                        supply_points(tb.nominal_supply_v, tb.supply_tolerance))
+    if not args.no_write and not _subset_reason_ok(tb, points, args.subset_reason):
+        return 2
+    supersedes = (args.supersedes or "").strip()
+    if not args.no_write and not _supersedes_ok(tb, supersedes):
+        return 2
+    try:
+        variant, model_lib_rel, design_include_rel = request_models(SIM_DIR)
+        request = batch.build_request(
+            tb, points, variant=variant, model_lib_rel=model_lib_rel,
+            design_include_rel=design_include_rel, timeout_s=args.timeout_s)
+        body = batch.compose_body(tb)
+    except (batch.BatchError, PdkConfigError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    bundle = _allocate_workspace(args.workdir or tb.experiment_dir / "_build", "batch")
+    if bundle is None or not _freeze_inputs(tb, bundle / FROZEN_DIRNAME):
+        return 1
+    batch.write_bundle(bundle, request, body, {
+        "experiment": tb.experiment,
+        "points": [[p.corner.name, p.temp_c, p.vdd] for p in points],
+        "git": git_provenance(SIM_DIR.parent),
+        "claim": args.claim,
+        "supersedes": supersedes,
+        "subset_reason": args.subset_reason,
+        "no_write": args.no_write,
+    })
+    print(f"batch request for {len(points)} point(s): {bundle / batch.REQUEST_NAME}")
+    return bundle
+
+
+def _batch_load(args: argparse.Namespace, bundle: Path):
+    """``(plan, tb, pairs, points)`` from a bundle: the inputs are the ones
+    frozen at generate time, and the request on disk must still be theirs."""
+    plan = batch.read_json(bundle / batch.PLAN_NAME)
+    live, _ = _load_block_testbench(args.experiment)
+    if plan.get("experiment") != live.experiment:
+        raise batch.BatchError(f"{bundle} belongs to experiment {plan.get('experiment')!r}, "
+                               f"not {live.experiment!r}")
+    tb = load(bundle / FROZEN_DIRNAME)
+    tb.directory = live.directory  # evidence belongs to the live experiment
+    pairs = charge_pump.soa_testbench(tb)
+    points = [PvtPoint(corner=CORNERS[c], temp_c=t, vdd=v) for c, t, v in plan["points"]]
+    request = batch.read_json(bundle / batch.REQUEST_NAME)
+    models = request.get("models") or {}
+    expected = batch.build_request(
+        tb, points, variant=models.get("pdk"), model_lib_rel=models.get("lib"),
+        design_include_rel=models.get("param_file"),
+        timeout_s=(request.get("options") or {}).get("timeout_s"))
+    if request != expected or (bundle / batch.NETLIST_NAME).read_text() != batch.compose_body(tb):
+        raise batch.BatchError(
+            f"the request in {bundle} no longer matches its frozen inputs and sim/spiceinit; "
+            "generate it again")
+    return plan, tb, pairs, points
+
+
+def _batch_collect(args: argparse.Namespace, bundle: Path) -> int:
+    """Collect the report, check the worker's toolchain, then score and (unless
+    --no-write) record. The record id is reserved only once there is a
+    finished report to record."""
+    plan, tb, pairs, points = _batch_load(args, bundle)
+    if plan.get("record_id"):
+        raise batch.BatchError(f"{bundle} was already recorded as {plan['record_id']}")
+    no_write = args.no_write or plan["no_write"]
+    report = batch.collect(bundle)
+
+    pdk_version, ngspice = batch.worker_toolchain(report)
+    try:
+        pins = toolchain_mod.load_pins(SIM_DIR)
+    except toolchain_mod.PinsError as exc:
+        print(f"error: invalid toolchain pins: {exc}", file=sys.stderr)
+        return 1
+    drifts = toolchain_mod.check(pdk_version, ngspice, sys.version.split()[0], pins)
+    absent = [name for name, value in (("PDK revision", pdk_version), ("ngspice version", ngspice))
+              if value == "unknown"]
+    print(f"worker: ngspice {ngspice}; PDK {pdk_version}")
+    if (drifts or absent) and not args.allow_toolchain_drift:
+        if absent:
+            print(f"error: the report does not state the worker's {' or '.join(absent)}",
+                  file=sys.stderr)
+        if drifts:
+            print(toolchain_mod.format_drifts(drifts), file=sys.stderr)
+        print(f"Nothing was recorded; the report is kept in {bundle}.", file=sys.stderr)
+        return 3
+    tc_summary = toolchain_mod.summary(drifts, pins, allowed=args.allow_toolchain_drift)
+
+    if no_write:
+        results = batch.results_from_report(tb, points, report)
+        analysis = analyze_results(tb, points, results,
+                                   extra_failures=charge_pump.soa_failures(pairs, results))
+        _print_diagnostics(analysis["n_ok"], len(results), analysis["failures"],
+                           analysis["reconciliation"])
+        for result in results:
+            if result.status != "ok":
+                print(f"ERROR: {result.point.corner_id}: {result.message}", file=sys.stderr)
+        print(f"--no-write: nothing recorded; report: {bundle / batch.REPORT_NAME}")
+        ok = (analysis["reconciliation"]["complete"] and not analysis["failures"]
+              and analysis["n_ok"] == len(results))
+        return 0 if ok else 1
+
+    if not _supersedes_ok(tb, plan["supersedes"]):
+        return 2
+    git = plan["git"]
+    receipt = batch.read_json(bundle / batch.RECEIPT_NAME)
+    now = _dt.datetime.now(_dt.timezone.utc)
+    started = _dt.datetime.fromisoformat(str(receipt.get("launched_at") or now.isoformat())
+                                         .replace("Z", "+00:00"))
+    if started.tzinfo is None:
+        started = started.replace(tzinfo=_dt.timezone.utc)
+    record_id, evidence = reserve_record_id(SIM_DIR.parent, tb.experiment_dir, started, git)
+    try:
+        freeze(tb, evidence / FROZEN_DIRNAME)
+        for name in (batch.REQUEST_NAME, batch.NETLIST_NAME, batch.REPORT_NAME):
+            shutil.copyfile(bundle / name, evidence / name)
+        results = batch.results_from_report(tb, points, report, log_dir=evidence)
+        jobs = receipt.get("job_id") or ", ".join(s["job_id"] for s in receipt.get("shards") or [])
+        record = build_record(
+            tb, _WorkerPdk((report.get("provenance") or {}).get("pdk") or {},
+                           request_models(SIM_DIR)[0], pdk_version),
+            points, results, ngspice, SIM_DIR.parent, record_id, started.isoformat(),
+            (now - started).total_seconds(), claim=plan["claim"] or tb.claim,
+            supersedes=plan["supersedes"], subset_reason=plan["subset_reason"], git=git,
+            toolchain=tc_summary, evidence_dir=evidence,
+            extra_failures=charge_pump.soa_failures(pairs, results),
+        )
+        record["environment"]["batch_job"] = jobs
+        _print_diagnostics(record["grid"]["points_ok"], len(results),
+                           record["checks"]["failures"], record["reconciliation"])
+        write_netlist_snapshot(tb, tb.experiment_dir, record_id)
+        path = write_record(record, tb.experiment_dir)
+    except BaseException as exc:
+        mark_incomplete(evidence, f"collect aborted: {type(exc).__name__}: {exc}")
+        raise
+    finalize_bundle(evidence)
+    batch.write_json(bundle / batch.PLAN_NAME, {**plan, "record_id": record_id})
+    print(f"wrote {path}")
+    print(f"raw logs and decks: {evidence}")
+    return 0 if record["status"] in PASSING_STATUSES else 1
+
+
+class _WorkerPdk:
+    """The record's PDK provenance for a batch run: the worker's, not this
+    host's."""
+
+    def __init__(self, reported: dict, variant: str, version: str):
+        self._provenance = {
+            "name": reported.get("name") or variant, "path": "(batch worker)",
+            "variant": variant, "version": version, "discovered_via": "batch worker report",
+        }
+
+    def provenance(self) -> dict:
+        return dict(self._provenance)
+
+
+def cmd_run_batch(args: argparse.Namespace) -> int:
+    """``run --backend batch``: generate, submit, collect -- all, or one step
+    against an earlier step's ``--bundle``."""
+    if args.sabotage:
+        print("error: --sabotage is a local negative control; it does not apply to --backend batch",
+              file=sys.stderr)
+        return 2
+    needs_bundle = args.step in ("submit", "collect")
+    if needs_bundle != bool(args.bundle):
+        print("error: --step submit / collect take --bundle (printed by generate); "
+              "--step generate / all do not", file=sys.stderr)
+        return 2
+    try:
+        if needs_bundle:
+            bundle = absolute_path(args.bundle)
+        else:
+            bundle = _batch_generate(args)
+            if isinstance(bundle, int):
+                return bundle
+        if args.step == "generate":
+            return 0
+        if args.step in ("all", "submit"):
+            _batch_load(args, bundle)
+            receipt = batch.submit(bundle)
+            print(f"submitted: {receipt.get('job_id') or receipt.get('manifest_path')}")
+            print(f"collect with: run {args.experiment} --backend batch --step collect "
+                  f"--bundle {bundle}")
+        if args.step == "submit":
+            return 0
+        return _batch_collect(args, bundle)
+    except (batch.BatchError, FileNotFoundError, ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
 def cmd_run(args: argparse.Namespace) -> int:
+    if args.backend == "batch":
+        return cmd_run_batch(args)
+    if args.step != "all" or args.bundle:
+        print("error: --step and --bundle belong to --backend batch", file=sys.stderr)
+        return 2
     try:
         tb, pairs = _load_block_testbench(args.experiment)
     except (FileNotFoundError, ValueError) as exc:
@@ -661,6 +870,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--sabotage", action="store_true",
                         help="force every corner to typical (implies --no-write)")
     p_run.add_argument("--allow-toolchain-drift", action="store_true")
+    p_run.add_argument("--backend", choices=("local", "batch"), default="local",
+                       help="local: one ngspice per point on this host (default); "
+                            "batch: the grid as one klt sim request to the Spot fleet")
+    p_run.add_argument("--step", choices=("all", "generate", "submit", "collect"), default="all",
+                       help="batch only: run one step, so a long run can span sessions")
+    p_run.add_argument("--bundle", default="",
+                       help="batch only: the directory --step generate printed, for submit / collect")
+    p_run.add_argument("--timeout-s", type=_int_at_least(1), default=DEFAULT_TIMEOUT_S,
+                       help="batch only: per-point timeout; timeout x points must fit the fleet's "
+                            "whole-job ceiling or the grid is split into several jobs")
     p_run.set_defaults(func=cmd_run)
 
     p_selftest = sub.add_parser("selftest", help="negative-control corner-switching self-test")
