@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T06:30:40Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T14:30:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,14 +26,12 @@ _None._
 
 - **#3**: Capture regulated cross-coupled charge-pump schematic and run 45-corner load, ripple, efficiency, startup, and SOA sweeps *(held)*
 - **#14**: Send the 45-corner grid through a klt sim batch request from the harness
-- **#15**: Re-take the layout smoke on a released klt and gate on the corrected clean_partial DRC verdict
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#17**: Add a T1 signoff manifest and attest item 10 (repo hygiene)
-- **#18**: Remove the test-only trace-input path (extrema_from_traces) from the SOA checker
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -46,25 +44,30 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#1**: Draft 3.3 V-to-5.0 V regulated charge-pump target specification and g5v0d10v5 SOA / MIM parasitic budget
+- **#14**: Send the 45-corner grid through a klt sim batch request from the harness
+- **#17**: Add a T1 signoff manifest and attest item 10 (repo hygiene)
+- **#18**: Remove the test-only trace-input path (extrema_from_traces) from the SOA checker
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#7**: docs: draft proposed target spec and topology/SOA decision record
+- **#23**: feat(sim): send the 45-corner grid through a klt sim batch request
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#22**: Add T1 signoff manifest and attest item 10 (owner merge required) — closes #17
+- **#24**: refactor(soa): remove the test-only extrema_from_traces path — closes #18
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
 - **#1**: Draft 3.3 V-to-5.0 V regulated charge-pump target specification and g5v0d10v5 SOA / MIM parasitic budget *(curated)*
-- **#16**: Extract the MiM flying capacitor's plate parasitics and replace the 5 % bottom-plate placeholder *(curated)* *(held)*
+- **#14**: Send the 45-corner grid through a klt sim batch request from the harness *(curated)*
 - **#17**: Add a T1 signoff manifest and attest item 10 (repo hygiene) *(curated)*
 
 ## Proposed (Architect / Hermit)
@@ -81,12 +84,12 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 3 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
-| In Progress (`loom:building`) | 1 |
+| Important | 2 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 4 |
 | Held, no other bucket | 1 |
-| PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 0 |
+| PRs awaiting review | 2 |
+| Approved PRs awaiting merge | 2 |
 | Curated | 3 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
