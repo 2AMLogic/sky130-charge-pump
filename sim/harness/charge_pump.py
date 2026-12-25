@@ -14,6 +14,9 @@ what the core cannot know:
                                    .lib sections a run asks for
     soa_testbench                  gives any loaded testbench the SOA checker's
                                    measurements (harness.soa) for its own devices
+    mim_cp_ratio / bind_mim_parasitics
+                                   the extracted MiM bottom-plate ratio, from
+                                   sim/mim_parasitics.json, for decks that use it
     resolve_environment / run_probe
                                    the environment preflight, and the single-point
                                    SOA probe over sim/smoke (or its planted-fault
@@ -39,6 +42,7 @@ into every point's workdir, so nothing here does it again.
 from __future__ import annotations
 
 import datetime as _dt
+import json
 import platform
 import re
 import sys
@@ -61,9 +65,12 @@ from .corners import (
 )
 from .pdk import Pdk, PdkConfigError, PdkNotFound, find_pdk
 from .runner import NgspiceMissing, PointResult, ngspice_version, run_point
+from .strict_json import no_duplicate_keys
 from .testbench import Testbench, directive_kind, load
 
 SIM_DIR = Path(__file__).resolve().parent.parent
+#: The one place the MiM flying capacitor's bottom-plate ratio is stated.
+MIM_PARASITICS = SIM_DIR / "mim_parasitics.json"
 
 #: The process axis of the mandated grid: the five sky130 sections at
 #: nominal poly-resistor and MIM-capacitor values.
@@ -159,6 +166,30 @@ _STARTUP_TRAN = re.compile(
 )
 
 
+def mim_cp_ratio(path: Path = MIM_PARASITICS) -> float:
+    """The bottom-plate parasitic ratio of the MiM flying capacitor, from
+    ``sim/mim_parasitics.json`` (which cites the extraction record)."""
+    value = json.loads(path.read_text(), object_pairs_hook=no_duplicate_keys).get("cp_ratio")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value < 1:
+        raise ValueError(f"{path}: 'cp_ratio' must be a number between 0 and 1, got {value!r}")
+    return float(value)
+
+
+def bind_mim_parasitics(tb: Testbench) -> None:
+    """Define ``cp_ratio`` for a deck that uses it.
+
+    A fragment or manifest that sets its own value is refused: a second copy
+    would drift from the record the shared file cites.
+    """
+    code = re.sub(r"(?m)^\s*\*.*$|[;$].*$", "", tb.captured_netlist().decode("utf-8"))
+    if not re.search(r"(?i)\bcp_ratio\b", code):
+        return
+    value = mim_cp_ratio()
+    if re.search(r"(?i)\bcp_ratio\s*=", code) or tb.params.get("cp_ratio", value) != value:
+        raise ValueError(f"{tb.name}: cp_ratio is read from sim/{MIM_PARASITICS.name}; do not set it in the deck")
+    tb.params["cp_ratio"] = value
+
+
 def soa_testbench(tb: Testbench, extra_texts: tuple[str, ...] = (), substrate: str = "0") -> soa.TerminalPairs:
     """Give ``tb`` the SOA checker's measurements for the devices it instantiates.
 
@@ -169,7 +200,10 @@ def soa_testbench(tb: Testbench, extra_texts: tuple[str, ...] = (), substrate: s
     A manifest measurement that already uses one of those names, or a device
     :mod:`harness.soa` cannot rate, is a :class:`ValueError` -- before any
     simulation. Returns the :class:`soa.TerminalPairs` a result is scored with.
+    Also binds ``cp_ratio`` (:func:`bind_mim_parasitics`), so every deck the
+    CLI runs or probes takes it from the one file.
     """
+    bind_mim_parasitics(tb)
     inventory = soa.inventory(tb.captured_netlist().decode("utf-8"), *extra_texts)
     pairs = soa.TerminalPairs.of(inventory, substrate)
     # The runner evaluates expressions on the last analysis plot.

@@ -12,6 +12,8 @@ proven on this block's three device families.
 | `toolchain_pin.py` | The one shared check every layout/ runner imports before it does anything (`require_pinned()`), and a CLI: `python3 layout/toolchain_pin.py [--json]`. |
 | `smoke/run_smoke.py` | The device-recognition smoke: draws one `sky130_fd_pr__nfet_g5v0d10v5`, one `pfet_g5v0d10v5` and one `cap_mim_m3_1` with `klt gen`, composes them, and runs `klt drc` / `extract` / `lvs` with three planted LVS corruptions as negative controls. The DRC gate takes zero violations with either `clean` or a `clean_partial` whose unchecked rule families are all named in `DISCLOSED_UNCHECKED`. |
 | `smoke/reports/<record-id>/` | Append-only evidence: one directory per run, `findings.md` and `record.json` beside every raw report, the stream, the references and the request documents. `smoke/reports/LATEST` names the newest. |
+| `mim_parasitics/run_mim_parasitics.py` | Plate parasitics of the met3 MiM unit at several sizes (`klt gen` / `draw` / `extract --parasitics`), with metal under the plate, a hand calculation, and a plate-tied-to-substrate negative control. |
+| `mim_parasitics/reports/<record-id>/` | Append-only evidence, `findings.md` first; `LATEST` names the newest. `sim/mim_parasitics.json` cites one and carries the harness's `cp_ratio`. |
 | `tests/` | Hermetic pytest: the pin against a stand-in `klt`, and the committed record read as a reviewer would (no `klt` needed). |
 
 ## The pin
@@ -34,12 +36,14 @@ different build is not comparable with the records under `smoke/reports/`.
 From the repository root, with `klt` on `PATH` and a sky130A install
 resolvable (`~/.ciel/sky130A`, the pin `sim/pdk.json` names). If the `klt` on
 `PATH` is not the pinned build, leave it in place and pass the pinned release to
-either runner with `--klt "uvx --from klayout-tools==0.10.10 klt"`:
+any runner with `--klt "uvx --from klayout-tools==0.10.10 klt"`:
 
 ```
 python3 layout/toolchain_pin.py                      # the pin against the installed klt
 python3 layout/smoke/run_smoke.py                    # draw, check, record a new report
 python3 layout/smoke/run_smoke.py --check layout/smoke/reports/$(cat layout/smoke/reports/LATEST)
+python3 layout/mim_parasitics/run_mim_parasitics.py  # extract, record a new report
+python3 layout/mim_parasitics/run_mim_parasitics.py --check layout/mim_parasitics/reports/$(cat layout/mim_parasitics/reports/LATEST)
 python3 -m pytest layout/tests -q                    # hermetic: no klt, no PDK
 ```
 

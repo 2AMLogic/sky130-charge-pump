@@ -99,7 +99,11 @@
     "drc_curated gate now accepts `clean_partial` only with zero violations",
     "and only for the families run_smoke.DISCLOSED_UNCHECKED names. All",
     "klt_required_commands are listed by this release, klayout_package_min",
-    "stays `klayout>=0.30`, and the smoke was re-run on klayout 0.30.14."
+    "stays `klayout>=0.30`, and the smoke was re-run on klayout 0.30.14.",
+    "",
+    "#16 (2026-12-25): the pinned commit is unchanged. klt_required_commands",
+    "gains `draw`, which layout/mim_parasitics/ uses to add the substrate tap,",
+    "the plate labels and the under-plate metal to a generated capacitor."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@a798840becfaaf58afc60767ee10e6721539611d",
   "klt_required_commands": [
@@ -110,7 +114,8 @@
     "deck",
     "gen",
     "gen-compose",
-    "stats"
+    "stats",
+    "draw"
   ],
   "klt_last_verified_commit": "a798840becfaaf58afc60767ee10e6721539611d",
   "klayout_package_min": "klayout>=0.30"

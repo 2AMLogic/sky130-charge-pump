@@ -33,7 +33,7 @@
     "data_provenance": "simulated: an ngspice transient of the hand-written bring-up deck at each PVT point; harness.soa adds its node-pair measurements to every deck",
     "notes": [
       "Bring-up deck, not the design: its numbers characterize the harness, never the block.",
-      "cp_ratio (bottom-plate parasitic / flying capacitance) is a provisional placeholder, not an extracted value.",
+      "cp_ratio (bottom-plate parasitic / flying capacitance) comes from sim/mim_parasitics.json: an extracted estimate from a curated deck, not silicon data.",
       "Sized for the harness, not for the spec: 5 pF flying capacitors at 10 MHz deliver well under 1 mA, so the load is about 50 kOhm."
     ]
   }

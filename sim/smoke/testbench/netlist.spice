@@ -11,8 +11,8 @@
 * Geometry is in micrometres as plain numbers (the library sets
 * .option scale=1.0u): w=100 l=0.5, never 100u / 0.5u -- a suffixed value
 * fails the device model's bin lookup ("could not find a valid modelname").
-* cp_ratio is a provisional placeholder until the bottom-plate parasitic has
-* an extracted record of its own.
+* cp_ratio is not set here: the harness defines it from sim/mim_parasitics.json,
+* an extracted estimate of the bottom-plate parasitic (not silicon data).
 *
 * Soft start: VIN ramps up over tsoft and the clocks are VIN x a 0/1 square,
 * so the pump rises through its operating regime instead of being hit with a
@@ -21,7 +21,7 @@
 * cannot remove is the diode-mode start-up of the PMOS bodies at VOUT: the SOA
 * checker flags their drain junctions (see harness/charge_pump.py,
 * BRINGUP_EXPECTED, and sim/README.md, "What bring-up found").
-.param cfly=5p cp_ratio=0.05 wn=100 wp=100 lmos=0.5 mwim=50
+.param cfly=5p wn=100 wp=100 lmos=0.5 mwim=50
 .subckt pump_dut vin vout clk clkb gnd
 xcfly1 na clk sky130_fd_pr__cap_mim_m3_1 w={mwim} l={mwim}
 xcfly2 nb clkb sky130_fd_pr__cap_mim_m3_1 w={mwim} l={mwim}
