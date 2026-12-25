@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "generator": "cap_array",
+  "cell_name": "smoke_mim",
+  "gds_path": "smoke_mim.gds",
+  "pdk": {
+    "name": "sky130A",
+    "variant": "sky130A",
+    "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+  },
+  "dbu_um": 0.001,
+  "bbox_um": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 6.0,
+    "y1": 7.42
+  },
+  "subcell_naming_scheme": "core-suffix-v1",
+  "device_count": 1,
+  "ports": [
+    {
+      "name": "C0_BOT",
+      "net": null,
+      "layer": {
+        "layer": 70,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 0.25,
+      "y_um": 3.0,
+      "width_um": 6.0,
+      "direction_deg": 180
+    },
+    {
+      "name": "C0_TOP",
+      "net": null,
+      "layer": {
+        "layer": 71,
+        "datatype": 20,
+        "name": null
+      },
+      "x_um": 3.0,
+      "y_um": 7.21,
+      "width_um": 0.42000000000000004,
+      "direction_deg": 90
+    }
+  ],
+  "navigable_regions": [],
+  "drc_hints": {
+    "min_spacing_um": 0.5,
+    "foreign_clearance_um": 0.4,
+    "matched_group_id": "cap_array:1",
+    "snapped_to_grid": false,
+    "notes": []
+  },
+  "warnings": [],
+  "provenance": {
+    "klt_version": "0.10.10",
+    "klt_git_commit": "a798840becfaaf58afc60767ee10e6721539611d",
+    "klt_reinstall_spec": "klayout-tools==0.10.10",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "search root: ~/.ciel",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "ambiguous_sources": [
+        "search root: ~/.volare"
+      ],
+      "install": {
+        "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T07:17:36Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": null,
+    "input": null
+  }
+}

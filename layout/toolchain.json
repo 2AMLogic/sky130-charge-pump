@@ -84,9 +84,24 @@
     "below the floor exits 3, a malformed pin exits 2.",
     "",
     "#2 (2026-12-20): record verification also uses klt stats --geometry-digest",
-    "to compare each placed block with its generated GDS at the pinned commit."
+    "to compare each placed block with its generated GDS at the pinned commit.",
+    "",
+    "#15 (2026-12-25): the pin moved from 213e27f14aa3 to a798840becfa, the",
+    "release tag v0.10.10 (klayout-tools 0.10.10 on PyPI; `klt version --format",
+    "json` reports git_commit a798840becfa..., dirty false, is_release true).",
+    "What changed upstream: klayout-tools#10040 (in v0.10.9 and later) makes",
+    "`klt drc` answer `clean_partial`, naming the untranscribed rule family,",
+    "where applicable thick-oxide or MiM rules are not checked; the old build",
+    "answered `clean` on the same geometry. The curated sky130 deck's hash is",
+    "now sha256:293a797e... and it reports released: true; that is a release",
+    "label, not a DRC sign-off of this block's devices. Why: the committed",
+    "smoke record stated a verdict the tool has since corrected. The smoke's",
+    "drc_curated gate now accepts `clean_partial` only with zero violations",
+    "and only for the families run_smoke.DISCLOSED_UNCHECKED names. All",
+    "klt_required_commands are listed by this release, klayout_package_min",
+    "stays `klayout>=0.30`, and the smoke was re-run on klayout 0.30.14."
   ],
-  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@213e27f14aa3cf0a262a84777996603f456c2a48",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@a798840becfaaf58afc60767ee10e6721539611d",
   "klt_required_commands": [
     "drc",
     "extract",
@@ -97,6 +112,6 @@
     "gen-compose",
     "stats"
   ],
-  "klt_last_verified_commit": "213e27f14aa3cf0a262a84777996603f456c2a48",
+  "klt_last_verified_commit": "a798840becfaaf58afc60767ee10e6721539611d",
   "klayout_package_min": "klayout>=0.30"
 }

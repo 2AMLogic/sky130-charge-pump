@@ -1,0 +1,530 @@
+{
+  "schema_version": 1,
+  "kind": "layout-smoke-device-recognition",
+  "record_id": "20261225-081054-a798840b",
+  "created_utc": "2026-12-25T08:10:54+00:00",
+  "top": "smoke_devices",
+  "provenance": {
+    "klt": {
+      "version": "0.10.10",
+      "git_commit": "a798840becfaaf58afc60767ee10e6721539611d",
+      "dirty": false,
+      "is_release": true,
+      "git_tag": "v0.10.10",
+      "klayout_version": "0.30.14",
+      "commands": [
+        "layers",
+        "stats",
+        "diff",
+        "economy",
+        "cells",
+        "cell-hash",
+        "clip",
+        "inspect",
+        "components",
+        "cut",
+        "drc",
+        "precheck",
+        "socket-check",
+        "interface-check",
+        "reset-coverage",
+        "power-intent",
+        "lef-abstract",
+        "ring-check",
+        "seam-check",
+        "corner-matrix",
+        "keepout-check",
+        "route",
+        "fill",
+        "array-check",
+        "tap-distance",
+        "layout-metrics",
+        "render",
+        "pdk",
+        "deck",
+        "env-provenance",
+        "evidence",
+        "artifact",
+        "version",
+        "extract",
+        "lvs",
+        "netlist",
+        "synthesize",
+        "arith-gen",
+        "techmap",
+        "equiv",
+        "formal",
+        "erc",
+        "functional-verification",
+        "place-and-route",
+        "wave",
+        "sta",
+        "characterize",
+        "liberty",
+        "eval",
+        "gen",
+        "gen-compose",
+        "layout-plan",
+        "draw",
+        "sim",
+        "sim-merge",
+        "sim-plan",
+        "pex",
+        "size",
+        "report",
+        "signoff",
+        "trajectory",
+        "kb",
+        "mom",
+        "em",
+        "power",
+        "yield",
+        "yield-samples",
+        "yield-csv",
+        "yield-campaign",
+        "yield-sensitivity",
+        "yield-threshold",
+        "design-centering",
+        "mcp"
+      ]
+    },
+    "pins": {
+      "klt_install": "git+https://github.com/2AMLogic/klayout-tools@a798840becfaaf58afc60767ee10e6721539611d",
+      "klt_required_commands": [
+        "drc",
+        "extract",
+        "lvs",
+        "pdk",
+        "deck",
+        "gen",
+        "gen-compose",
+        "stats"
+      ],
+      "klt_last_verified_commit": "a798840becfaaf58afc60767ee10e6721539611d",
+      "klayout_package_min": "klayout>=0.30"
+    },
+    "pdk": {
+      "variant": "sky130A",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "resolved_via": "search root: ~/.ciel",
+      "install_sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8"
+    },
+    "deck": {
+      "name": "sky130",
+      "content_hash": "sha256:293a797ec83ffe99843aefb706a2af006bb4a99ebb918687cc7f4ada0c7fa257",
+      "released": true,
+      "enforced_rule_count": 154,
+      "unmodeled_rule_count": 348,
+      "unmodeled_for_these_devices": {
+        "hv": [
+          "hv.diff.1",
+          "hv.diff.2",
+          "hv.diff.3a",
+          "hv.nwell.1",
+          "hv.poly.2",
+          "hv.poly.3",
+          "hv.poly.4",
+          "hv.poly.6"
+        ],
+        "hvi": [
+          "hvi.1",
+          "hvi.2",
+          "hvi.2a",
+          "hvi.4"
+        ],
+        "hvdifftap": [
+          "hvdifftap.14",
+          "hvdifftap.14a",
+          "hvdifftap.15a",
+          "hvdifftap.15b",
+          "hvdifftap.16",
+          "hvdifftap.17",
+          "hvdifftap.18",
+          "hvdifftap.19",
+          "hvdifftap.20",
+          "hvdifftap.21",
+          "hvdifftap.22",
+          "hvdifftap.23",
+          "hvdifftap.24",
+          "hvdifftap.25"
+        ],
+        "hvpoly": [
+          "hvpoly.13",
+          "hvpoly.14"
+        ],
+        "hvnwel": [
+          "hvnwel.9"
+        ],
+        "hvnwell": [
+          "hvnwell.8"
+        ],
+        "hvtp": [
+          "hvtp",
+          "hvtp.1",
+          "hvtp.2",
+          "hvtp.3",
+          "hvtp.4",
+          "hvtp.5"
+        ],
+        "hvtr": [
+          "hvtr.1",
+          "hvtr.2",
+          "hvtr.2_a"
+        ],
+        "hvntm": [
+          "hvntm.1",
+          "hvntm.2",
+          "hvntm.3",
+          "hvntm.4",
+          "hvntm.5",
+          "hvntm.6a",
+          "hvntm.9"
+        ],
+        "capm": [
+          "capm.10",
+          "capm.11",
+          "capm.2b",
+          "capm.2b_a",
+          "capm.3 (sky130A.lydrc)",
+          "capm.4 (sky130A.lydrc)",
+          "capm.5 (sky130A.lydrc)",
+          "capm.6",
+          "capm.7",
+          "capm.8"
+        ],
+        "cap2m": [
+          "cap2m.11",
+          "cap2m.2b",
+          "cap2m.2b_a",
+          "cap2m.3"
+        ]
+      }
+    }
+  },
+  "verdicts": [
+    {
+      "name": "pdk_version",
+      "status": "pass",
+      "detail": "klt pdk find --pdk sky130A reports 'open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7'; sim/toolchain.json pins 'open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7'",
+      "gated": true
+    },
+    {
+      "name": "gen",
+      "status": "pass",
+      "detail": "three klt gen blocks drawn on sky130A: nfet_g5v0d10v5 (hvi marker present), pfet_g5v0d10v5 (hvi marker present), one 5 x 5 um met3 MiM unit",
+      "gated": true
+    },
+    {
+      "name": "compose",
+      "status": "pass",
+      "detail": "klt gen-compose placed the three blocks in a row and labelled 10 of 10 top-level nets",
+      "gated": true
+    },
+    {
+      "name": "drc_curated",
+      "status": "pass",
+      "detail": "klt drc --deck sky130: status 'clean_partial', 0 violation(s), 68 rule(s) checked, unchecked: drc.unmodeled_family:[\"capm\"], drc.unmodeled_family:[\"hvi\"]",
+      "gated": true
+    },
+    {
+      "name": "extract_devices",
+      "status": "pass",
+      "detail": "klt extract --pdk names nfet -> sky130_fd_pr__nfet_g5v0d10v5, pfet -> sky130_fd_pr__pfet_g5v0d10v5, sky130_fd_pr__model__cap_mim -> sky130_fd_pr__cap_mim_m3_1",
+      "gated": true
+    },
+    {
+      "name": "lvs_match",
+      "status": "pass",
+      "detail": "klt lvs against reference.spice (the reference names the three drawn devices): status 'match', 0 error(s), devices matched 3/3",
+      "gated": true
+    },
+    {
+      "name": "lvs_wrong-flavour",
+      "status": "pass",
+      "detail": "klt lvs against reference.wrong-flavour.spice (the NFET is a 1.8 V core device (sky130_fd_pr__nfet_01v8) where the layout drew the 5 V thick-oxide one): status 'mismatch', 6 error(s), device.class error naming the layout's nfet__hvi",
+      "gated": true
+    },
+    {
+      "name": "lvs_broken-topology",
+      "status": "pass",
+      "detail": "klt lvs against reference.broken-topology.spice (the MiM top plate is wired to the NFET drain (ND) instead of CT): status 'mismatch', 3 error(s)",
+      "gated": true
+    },
+    {
+      "name": "lvs_missing-device",
+      "status": "pass",
+      "detail": "klt lvs against reference.missing-device.spice (the PFET is absent from the reference): status 'mismatch', 6 error(s)",
+      "gated": true
+    },
+    {
+      "name": "lvs_wrong-flavour-unchecked",
+      "status": "pass",
+      "detail": "the same 1.8 V reference without compare_mos_flavour: status 'match'",
+      "gated": false
+    },
+    {
+      "name": "no_host_paths",
+      "status": "pass",
+      "detail": "no report carries an absolute host path",
+      "gated": true
+    }
+  ],
+  "reports": {
+    "gen_nfet5v": "gen_nfet5v.json",
+    "gen_pfet5v": "gen_pfet5v.json",
+    "gen_mim": "gen_mim.json",
+    "compose": "compose.json",
+    "drc": "drc.json",
+    "extract": "extract.json",
+    "lvs": "lvs.json",
+    "lvs.wrong-flavour": "lvs.wrong-flavour.json",
+    "lvs.broken-topology": "lvs.broken-topology.json",
+    "lvs.missing-device": "lvs.missing-device.json",
+    "lvs.wrong-flavour-unchecked": "lvs.wrong-flavour-unchecked.json",
+    "deck-info": "deck-info.json",
+    "drc-native-default": "drc-native-default.json",
+    "drc-native-mr-feol": "drc-native-mr-feol.json"
+  },
+  "native_drc": {
+    "default": {
+      "deck": "sky130A.lydrc",
+      "deck_sha256": "sha256:81cf4f998fc6fb6925ccc8618afba3dc8530058db1d0e31dc1f6ad5299e52372",
+      "status": "coverage_unknown",
+      "exit_code": 4,
+      "violation_count": 0,
+      "rule_category_count": 145,
+      "has_capm_rules": false,
+      "has_hvi_rules": false,
+      "klayout_version": "0.30.12",
+      "klayout_version_mismatch": true,
+      "error": "klt: warning: the standalone KLayout application that ran this deck reports version '0.30.12', but this klayout-tools build/commit was tested against KLayout 0.30.14 -- DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) may differ from a report generated with KLayout 0.30.14, even though the verdict itself is unaffected. To reproduce the exact engine: point --klayout-bi"
+    },
+    "mr-feol": {
+      "deck": "sky130A_mr.drc",
+      "deck_sha256": "sha256:caf4a6b08cb12f78d6bb2d120737424c786b3bae8d6489234b9b269e91107bfc",
+      "status": "coverage_unknown",
+      "exit_code": 4,
+      "violation_count": 0,
+      "rule_category_count": 244,
+      "has_capm_rules": true,
+      "has_hvi_rules": true,
+      "klayout_version": "0.30.12",
+      "klayout_version_mismatch": true,
+      "error": "klt: warning: the standalone KLayout application that ran this deck reports version '0.30.12', but this klayout-tools build/commit was tested against KLayout 0.30.14 -- DRC/LVS report counts (deck content hash, rules_skipped, category_counts, ...) may differ from a report generated with KLayout 0.30.14, even though the verdict itself is unaffected. To reproduce the exact engine: point --klayout-bi"
+    }
+  },
+  "supersedes": {
+    "record_id": "20261220-094615-213e27f1",
+    "reason": "That record states `clean` from a curated deck that does not check the thick-oxide or MiM rule families. klayout-tools#10040 (in the v0.10.10 release pinned here) makes the same situation read `clean_partial` and name the unchecked families, so the older verdict overstates what was checked."
+  },
+  "extracted_devices": [
+    {
+      "class": "nfet",
+      "model": "sky130_fd_pr__nfet_g5v0d10v5",
+      "nets": [
+        "ND",
+        "NG",
+        "NS",
+        "NB"
+      ]
+    },
+    {
+      "class": "pfet",
+      "model": "sky130_fd_pr__pfet_g5v0d10v5",
+      "nets": [
+        "PD",
+        "PG",
+        "PS",
+        "PB"
+      ]
+    },
+    {
+      "class": "sky130_fd_pr__model__cap_mim",
+      "model": "sky130_fd_pr__cap_mim_m3_1",
+      "nets": [
+        "CB",
+        "CT"
+      ]
+    }
+  ],
+  "lvs_notes": [
+    "`AS`, `AD`, `PS` and `PD` are secondary parameters that KLayout's comparer never reads: only `L` and `W` of each FET were compared.",
+    "The MiM capacitance was **not compared**: the reference is in the PDK's simulation form (`reference.form: subckt-call`) and klt has no sheet-capacitance data for it, so `C` is a placeholder on the reference side and the capacitor was matched on topology and class alone. A plain-element reference carrying a real `C` value is the way to compare it."
+  ],
+  "flavour_flag": {
+    "status_without_compare_mos_flavour": "match",
+    "status_with_compare_mos_flavour": "mismatch"
+  },
+  "curated_drc_coverage": {
+    "status": "clean_partial",
+    "violation_count": 0,
+    "known": true,
+    "nothing_checked": false,
+    "skipped": [
+      {
+        "id": "drc.unmodeled_family:[\"capm\"]",
+        "reason": "unmodeled_rule_family",
+        "count": 10,
+        "missing": [
+          "A capm (89/44) plate lies over met3: capm.1, capm.2a, capm.3, capm.4 and capm.5 from sky130A_mr.drc are transcribed. The distinct met2/via2 variants of capm.3, capm.4 and capm.5 from sky130A.lydrc are among the missing checks. Check them with the PDK's own decks: klt drc --engine klayout --pdk sky130A --deck-var feol=true runs sky130A_mr.drc. The other listed checks and deck-qualified variants sit in sky130A.lydrc's FEOL block, which ships disabled (docs/cli/drc.md, 'Geometry-scoped unmodeled rule families'). Not transcribed: capm.10, capm.11, capm.2b, capm.2b_a, capm.3 (sky130A.lydrc), capm.4 (sky130A.lydrc), capm.5 (sky130A.lydrc), capm.6, capm.7, capm.8."
+        ]
+      },
+      {
+        "id": "drc.unmodeled_family:[\"hvi\"]",
+        "reason": "unmodeled_rule_family",
+        "count": 30,
+        "missing": [
+          "Diffusion or tap inside hvi (75/20) is checked against the 1.8 V column only; the thick-oxide hvi, hvdifftap, hvpoly and hv.* rules are not transcribed by this deck. Check them with the PDK's own decks: klt drc --engine klayout --pdk sky130A --deck-var feol=true runs sky130A_mr.drc. The other listed checks and deck-qualified variants sit in sky130A.lydrc's FEOL block, which ships disabled (docs/cli/drc.md, 'Geometry-scoped unmodeled rule families'). Not transcribed: hv.diff.1, hv.diff.2, hv.diff.3a, hv.nwell.1, hv.poly.2, hv.poly.3, hv.poly.4, hv.poly.6, hvdifftap.14, hvdifftap.14a, hvdifftap.15a, hvdifftap.15b, hvdifftap.16, hvdifftap.17, hvdifftap.18, hvdifftap.19, hvdifftap.20, hvdifftap.21, hvdifftap.22, hvdifftap.23, hvdifftap.24, hvdifftap.25, hvi.1, hvi.2, hvi.2a, hvi.4, hvnwel.9, hvnwell.8, hvpoly.13, hvpoly.14."
+        ]
+      }
+    ],
+    "unknown": [],
+    "unchecked_rules": [],
+    "checked": [
+      "capm.enclosing.via3.1",
+      "capm.separation.via3.1",
+      "capm.space.1",
+      "capm.width.1",
+      "diff.angle.1",
+      "diff.enclosing.licon.1",
+      "diff.ongrid.1",
+      "diff.space.1",
+      "diff.width.1",
+      "hvi.angle.1",
+      "hvi.ongrid.1",
+      "li1.angle.1",
+      "li1.enclosing.licon1.1",
+      "li1.ongrid.1",
+      "li1.space.1",
+      "li1.width.1",
+      "licon1.angle.1",
+      "licon1.ongrid.1",
+      "licon1.width.1",
+      "met3.angle.1",
+      "met3.area.1",
+      "met3.enclosing.capm.1",
+      "met3.enclosing.via3.1",
+      "met3.enclosing_adjacent.via3.1",
+      "met3.holes_area.1",
+      "met3.ongrid.1",
+      "met3.space.1",
+      "met3.width.1",
+      "met4.angle.1",
+      "met4.area.1",
+      "met4.enclosing.via3.1",
+      "met4.holes_area.1",
+      "met4.ongrid.1",
+      "met4.space.1",
+      "met4.width.1",
+      "npc.angle.1",
+      "npc.ongrid.1",
+      "npc.space.1",
+      "npc.width.1",
+      "nsdm.angle.1",
+      "nsdm.ongrid.1",
+      "nsdm.space.1",
+      "nsdm.width.1",
+      "nwell.angle.1",
+      "nwell.enclosed.hvi.1",
+      "nwell.ongrid.1",
+      "nwell.space.1",
+      "nwell.width.1",
+      "poly.angle.1",
+      "poly.enclosing.licon.1",
+      "poly.endcap.diff.1",
+      "poly.ongrid.1",
+      "poly.space.1",
+      "poly.width.1",
+      "psdm.angle.1",
+      "psdm.ongrid.1",
+      "psdm.space.1",
+      "psdm.width.1",
+      "tap.angle.1",
+      "tap.enclosed.nwell.1",
+      "tap.enclosing.licon.1",
+      "tap.ongrid.1",
+      "tap.space.1",
+      "tap.width.1",
+      "via3.angle.1",
+      "via3.ongrid.1",
+      "via3.space.1",
+      "via3.width.1"
+    ],
+    "voltage_domain_warnings": [
+      {
+        "marker": "75/20",
+        "description": "hvi (75/20) marks sky130's 5V-gate/10.5V-drain thick-oxide voltage domain (see sky130.lvs's ngate_high_voltage/pgate_high_voltage). This curated deck models it for MOS device recognition/model binding (issue #1369: sky130_fd_pr__nfet_g5v0d10v5/pfet_g5v0d10v5 under --pdk) and for one DRC rule (nwell.enclosed.hvi.1, nwell.9, issue #3031); no other DRC rule here reads hvi, so every rule still applies its general-case threshold to geometry drawn inside hvi (e.g. diff.width.1 checks difftap.1's 0.15 um where the real DRM's medium-voltage column, difftap.14, requires 0.29 um -- not transcribed in this deck yet)."
+      }
+    ],
+    "ignored_layers": [
+      "67/5",
+      "70/5",
+      "71/5"
+    ]
+  },
+  "inputs": {
+    "compose.request.json": {
+      "sha256": "da7e4a600910124bc10a0a19d5a906ed67f497022401819464444212c37d9436",
+      "bytes": 1373
+    },
+    "lvs.broken-topology.request.json": {
+      "sha256": "a9110c3f5669478ab910857f71081be776103037044cbeb29e7c39a4821265f0",
+      "bytes": 421
+    },
+    "lvs.missing-device.request.json": {
+      "sha256": "003cb1f587f3be318d3606b5fcf804665d7135d0f39474c2181518f7ca85f7b4",
+      "bytes": 420
+    },
+    "lvs.request.json": {
+      "sha256": "7ca27182b5c9b7bd3118798d3f6b8eca47180c7e6eae29b1f5de307fd64f838e",
+      "bytes": 405
+    },
+    "lvs.wrong-flavour-unchecked.request.json": {
+      "sha256": "e439e44123d1249e9c319c23a9c315e9e1f250105c78a36a674148c4bad17153",
+      "bytes": 386
+    },
+    "lvs.wrong-flavour.request.json": {
+      "sha256": "7ceb5b1ef7f725093455604d38e9e53d722041b93189bf5a6fd5ac77c752e776",
+      "bytes": 419
+    },
+    "reference.broken-topology.spice": {
+      "sha256": "71548205d5c5bc517c9d57d1358c6055265025172a49ac8ec64f542a5bcc7c81",
+      "bytes": 457
+    },
+    "reference.missing-device.spice": {
+      "sha256": "65d4273a45a85c3cd810c4a05f2c4029312f658e2347dfba8f8efcdd5eada20e",
+      "bytes": 403
+    },
+    "reference.spice": {
+      "sha256": "fb9f0e1311d46c44e6684e3da7c1b59a2268bcf6fbfe41a133305cecffb42b9f",
+      "bytes": 457
+    },
+    "reference.wrong-flavour.spice": {
+      "sha256": "ac5d11934a38d0eb7d23034312f15194e3481b9a338ed4511a509641a10ce92d",
+      "bytes": 452
+    },
+    "smoke_devices.gds": {
+      "sha256": "285ca00dd380f736be1c033c04d551a184b87b0c461af161c9248913cffa7057",
+      "bytes": 5132
+    },
+    "smoke_devices.spice": {
+      "sha256": "f75fdfcaa0b5703f099ef1ae24e5737a40db783d4c3d7950cf680cca5bb6c0d6",
+      "bytes": 596
+    },
+    "smoke_mim.gds": {
+      "sha256": "d758d78b29d0e5da068b39cbd9bee77dd92a05629665d49f21e4249b84417d72",
+      "bytes": 588
+    },
+    "smoke_nfet5v.gds": {
+      "sha256": "3bcd291f5928a1a0a1b34bf91a3f40d76e1d2d63c54d92113952dd21c0216f56",
+      "bytes": 1954
+    },
+    "smoke_pfet5v.gds": {
+      "sha256": "d604e0ee2237ee3663610107b88fcf211ec0e47195700bf5b9498810ba5d7347",
+      "bytes": 2146
+    }
+  },
+  "host_path_leaks": [],
+  "record_dir": "layout/smoke/reports/20261225-081054-a798840b",
+  "status": "pass"
+}

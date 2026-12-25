@@ -30,6 +30,9 @@ GATED = {v["name"]: v for v in RECORD["verdicts"] if v["gated"]}
 MODEL = "sky130_fd_pr__(?:nfet_g5v0d10v5|pfet_g5v0d10v5|cap_mim_m3_1)"
 
 
+HISTORICAL_ID = "20261220-094615-213e27f1"
+
+
 def report(name: str) -> dict:
     return json.loads((RECORD_DIR / RECORD["reports"][name]).read_text())
 
@@ -151,14 +154,19 @@ class TestLvs:
 
 
 class TestDrc:
-    def test_curated_deck_is_clean_and_its_coverage_is_recorded(self):
+    def test_curated_deck_is_partial_and_its_coverage_is_recorded(self):
         drc = report("drc")
-        assert drc["status"] == "clean" and drc["violation_count"] == 0
+        assert drc["status"] == "clean_partial" and drc["violation_count"] == 0
         assert drc["provenance"]["deck"] == {
             "name": "sky130", "content_hash": RECORD["provenance"]["deck"]["content_hash"],
-            "released": False}
+            "released": True}
+        assert run_smoke.drc_problems(drc) == []
         coverage = RECORD["curated_drc_coverage"]
-        assert coverage["status"] == "clean"
+        assert coverage["status"] == "clean_partial" and coverage["violation_count"] == 0
+        for key in ("known", "nothing_checked", "skipped", "unknown", "unchecked_rules"):
+            assert coverage[key] == drc["coverage"][key], key
+        assert coverage["checked"] == sorted(drc["coverage"]["checked"])
+        assert {entry["id"] for entry in coverage["skipped"]} == set(run_smoke.DISCLOSED_UNCHECKED)
         assert "nwell.enclosed.hvi.1" in coverage["checked"] and "capm.space.1" in coverage["checked"]
         assert any("hvi" in w["description"] for w in coverage["voltage_domain_warnings"])
 
@@ -169,10 +177,10 @@ class TestDrc:
         assert deck["unmodeled_rule_count"] == len(info["unmodeled_rules"])
         assert deck["content_hash"] == info["content_hash"]
         unmodeled = set(info["unmodeled_rules"])
-        for family in ("hvi", "hvdifftap", "hvpoly", "hvtp", "hvtr", "capm", "cap2m"):
+        for family in ("hv", "hvi", "hvdifftap", "hvpoly", "hvtp", "hvtr", "capm", "cap2m"):
             assert deck["unmodeled_for_these_devices"][family]
             assert set(deck["unmodeled_for_these_devices"][family]) <= unmodeled
-        assert {"capm.5", "capm.6", "capm.7", "capm.8", "capm.10", "capm.11"} <= unmodeled
+        assert {"capm.6", "capm.7", "capm.8", "capm.10", "capm.11"} <= unmodeled
 
     def test_pdk_native_decks_are_recorded_with_their_limits(self):
         native = RECORD["native_drc"]
@@ -191,17 +199,118 @@ class TestDrc:
 
 
 class TestFindings:
-    def test_says_what_was_found_including_the_limits_of_the_clean_verdict(self):
+    def test_says_what_was_found_including_the_limits_of_the_partial_verdict(self):
         findings = (RECORD_DIR / "findings.md").read_text()
         for needle in ("Status: **PASS**", "sky130_fd_pr__nfet_g5v0d10v5", "sky130_fd_pr__pfet_g5v0d10v5",
-                       "sky130_fd_pr__cap_mim_m3_1", "not a released deck",
+                       "sky130_fd_pr__cap_mim_m3_1", "not a DRC sign-off of these devices",
                        "does **not** establish that the thick-oxide devices or the MiM capacitor meet their own design rules",
                        run_smoke.TOOL_GAP_ISSUE, "FEOL = false", "coverage_unknown",
                        "compare_mos_flavour` is what makes `klt lvs` refuse", "not compared",
-                       "not the charge pump's layout"):
+                       "not the charge pump's layout", "A `clean_partial` verdict",
+                       "No DRC sign-off for this block's devices exists",
+                       f"It supersedes `{HISTORICAL_ID}`", *run_smoke.DISCLOSED_UNCHECKED):
             assert needle in findings, needle
+        assert RECORD["supersedes"]["record_id"] == HISTORICAL_ID
         for verdict in RECORD["verdicts"]:
             assert f"| {verdict['name']} | {verdict['status']} |" in findings
+
+
+class TestHistoricalRecord:
+    """The superseded record, read as taken: independent of ``LATEST`` and the pin."""
+
+    DIR = REPORTS / HISTORICAL_ID
+    DECK_HASH = "sha256:4c9f613f8c991fb5bac882b4db0ee4a22cb6b8a6b8c93bc7e7869c2c8ceefc7a"
+
+    def load(self, name):
+        return json.loads((self.DIR / f"{name}.json").read_text())
+
+    def test_keeps_its_clean_verdict_on_an_unreleased_deck(self):
+        record, drc = self.load("record"), self.load("drc")
+        assert record["status"] == "pass" and record["curated_drc_coverage"]["status"] == "clean"
+        assert record["provenance"]["klt"]["git_commit"] == "213e27f14aa3cf0a262a84777996603f456c2a48"
+        assert drc["status"] == "clean" and drc["violation_count"] == 0
+        assert drc["provenance"]["deck"] == {"name": "sky130", "content_hash": self.DECK_HASH, "released": False}
+
+    def test_recorded_inputs_still_hash_to_their_digests(self):
+        for name, meta in self.load("record")["inputs"].items():
+            assert sha256(self.DIR / name) == meta["sha256"], name
+
+
+def _partial(drc):
+    return drc["coverage"]["skipped"]
+
+
+#: Mutations of the recorded DRC report that must each fail the gate.
+DRC_CONTROLS = {
+    "one violation": lambda drc: drc.update(violation_count=1, violations=[{"rule": "met3.width.1"}]),
+    "violations status": lambda drc: drc.update(status="violations"),
+    "undisclosed family": lambda drc: _partial(drc).append(
+        {"id": 'drc.unmodeled_family:["hvtp"]', "reason": "unmodeled_rule_family"}),
+    "other skip reason": lambda drc: _partial(drc)[0].update(reason="rule_failed_to_run"),
+    "coverage unknown": lambda drc: drc.update(status="coverage_unknown"),
+    "coverage not known": lambda drc: drc["coverage"].update(known=False),
+    "unexplained partial": lambda drc: drc["coverage"].update(skipped=[]),
+    "clean with skips": lambda drc: drc.update(status="clean"),
+    "unchecked rules": lambda drc: drc["coverage"].update(unchecked_rules=["met3.width.1"]),
+}
+
+
+@pytest.fixture
+def replay(monkeypatch):
+    """Drive ``run_smoke.run`` from the recorded reports, optionally mutating DRC."""
+    identity = RECORD["provenance"]["klt"]
+    state = SimpleNamespace(**identity, as_dict=lambda: identity)
+    monkeypatch.setattr(toolchain_pin, "require_pinned", lambda _: (toolchain_pin.load_pins(), state))
+    monkeypatch.setattr(run_smoke.shutil, "which", lambda _: None)
+
+    def run(out, mutate=None):
+        def klt(command, args, cwd, output):
+            if args[:2] == ["pdk", "find"]:
+                return 0, RECORD["provenance"]["pdk"], ""
+            raw = report(output.stem)
+            if output.stem == "drc" and mutate:
+                mutate(raw)
+            output.write_text(json.dumps(raw))
+            streams = {"compose": "smoke_devices.gds", "extract": "smoke_devices.spice",
+                       **{f"gen_{block}": f"{cell}.gds" for block, _, cell, _ in run_smoke.BLOCKS}}
+            if output.stem in streams:
+                shutil.copyfile(RECORD_DIR / streams[output.stem], cwd / streams[output.stem])
+            return (3 if raw.get("status") == "mismatch" else 0), raw, ""
+
+        monkeypatch.setattr(run_smoke, "_klt", klt)
+        return run_smoke.run(out=out)
+
+    return run
+
+
+def test_run_gate_passes_the_recorded_partial_verdict(replay, tmp_path):
+    code, record = replay(tmp_path / "run")
+    assert code == 0, [v for v in record["verdicts"] if v["status"] == "fail"]
+    assert "supersedes" not in record
+
+
+@pytest.mark.parametrize("control", DRC_CONTROLS)
+def test_run_gate_fails_each_drc_negative_control(replay, tmp_path, control):
+    code, record = replay(tmp_path / "run", DRC_CONTROLS[control])
+    assert code == 1 and record["status"] == "fail"
+    assert [v["name"] for v in record["verdicts"] if v["status"] == "fail"] == ["drc_curated"]
+
+
+@pytest.mark.parametrize("control", DRC_CONTROLS)
+def test_check_fails_each_drc_negative_control(check_bundle, monkeypatch, control):
+    monkeypatch.setattr(run_smoke, "_klt", lambda *args: (0, {}, ""))
+    path = check_bundle / "drc.json"
+    drc = json.loads(path.read_text())
+    DRC_CONTROLS[control](drc)
+    path.write_text(json.dumps(drc))
+    # The record is made to agree with the report, so only the gate can refuse it.
+    coverage = {**RECORD["curated_drc_coverage"], "status": drc["status"],
+                "violation_count": drc["violation_count"], "skipped": drc["coverage"]["skipped"]}
+    (check_bundle / "record.json").write_text(json.dumps({**RECORD, "curated_drc_coverage": coverage}))
+    code, result = run_smoke.check(check_bundle)
+    detail = result["verdicts"][-1]["detail"]
+    assert code == 1 and "drc: " in detail
+    assert run_smoke.drc_problems(drc)[0] in detail
 
 
 class TestRunnerHelpers:

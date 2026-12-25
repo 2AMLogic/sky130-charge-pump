@@ -17,14 +17,17 @@ What it proves, on the pinned klt build and the pinned sky130A install, is
   PDK's simulation form and -- with ``compare_mos_flavour`` -- refuses a
   reference that substitutes a 1.8 V device, corrupts the topology, or drops
   a device;
-- ``klt drc`` runs the curated sky130 deck on the stream, and how far that
-  deck's coverage reaches for these device families.
+- ``klt drc`` runs the curated sky130 deck on the stream with no violation,
+  and how far that deck's coverage reaches for these device families. A
+  ``clean_partial`` answer passes only when every unchecked rule family is one
+  :data:`DISCLOSED_UNCHECKED` names; neither verdict is a DRC sign-off.
 
 Every verdict is recorded under ``layout/smoke/reports/<record-id>/`` with
 the raw reports, the stream, the reference netlists and the request
 documents, so ``klt lvs --check`` can re-verify the committed record::
 
     python3 layout/smoke/run_smoke.py                 # run, write a record
+    python3 layout/smoke/run_smoke.py --supersedes ID --because TEXT
     python3 layout/smoke/run_smoke.py --check DIR     # re-verify a record
 
 Exit 0 when every gated verdict holds, 1 otherwise. The toolchain pin
@@ -140,6 +143,15 @@ LVS_NOTES = {
         "only `L` and `W` of each FET were compared.",
 }
 
+#: The rule families the curated deck may leave unchecked on this stream, by the
+#: ``coverage.skipped`` id ``klt drc`` reports them under. A ``clean_partial``
+#: naming anything else fails the gate: a new gap has to be read and disclosed
+#: here before it can pass.
+DISCLOSED_UNCHECKED = {
+    'drc.unmodeled_family:["capm"]': "MiM `capm` rules",
+    'drc.unmodeled_family:["hvi"]': "thick-oxide `hvi`, `hvdifftap`, `hvpoly` and `hv.*` rules",
+}
+
 #: A PDK device call: ``X<instance> <net>... <sky130_fd_pr__model>`` -- four
 #: nets for a FET, two for a capacitor -- once ``+`` continuation lines are
 #: joined. The instance keeps ngspice's ``$`` spelling (``X$1`` -> ``$1``) so
@@ -245,8 +257,48 @@ def _unmodeled_family(unmodeled: list[str], family: str) -> list[str]:
     return sorted(rule for rule in unmodeled if rule.split(".")[0] == family)
 
 
-def run(klt: tuple[str, ...] = KLT, out: Path | None = None) -> tuple[int, dict]:
-    """Draw, compose, check and record. Returns ``(exit code, record)``."""
+def drc_problems(drc: dict) -> list[str]:
+    """Why a curated ``klt drc`` report does not pass the gate; empty when it does.
+
+    Shared by the run and ``--check``. ``clean`` passes with nothing skipped.
+    ``clean_partial`` passes when each skip is an unmodeled rule family listed
+    in :data:`DISCLOSED_UNCHECKED`. Both need zero violations and a coverage
+    block that says what was checked.
+    """
+    problems = []
+    status = drc.get("status")
+    if status not in ("clean", "clean_partial"):
+        problems.append(f"status {status!r} is neither clean nor clean_partial")
+    if drc.get("violation_count") != 0 or drc.get("violations") != []:
+        problems.append(f"violation_count {drc.get('violation_count')!r}, expected no violations")
+    coverage = drc.get("coverage") or {}
+    if coverage.get("known") is not True or coverage.get("nothing_checked") is not False or not coverage.get("checked"):
+        problems.append("coverage does not establish what was checked")
+    for key in ("unknown", "unchecked_rules"):
+        if coverage.get(key) != []:
+            problems.append(f"coverage.{key} is {coverage.get(key)!r}, expected []")
+    skipped = coverage.get("skipped")
+    if not isinstance(skipped, list):
+        return [*problems, "coverage.skipped is not a list"]
+    if status == "clean" and skipped:
+        problems.append("status is clean but coverage.skipped is not empty")
+    if status == "clean_partial" and not skipped:
+        problems.append("status is clean_partial but coverage.skipped names nothing")
+    for entry in skipped:
+        if entry.get("reason") != "unmodeled_rule_family":
+            problems.append(f"skip {entry.get('id')!r} has reason {entry.get('reason')!r}")
+        elif entry.get("id") not in DISCLOSED_UNCHECKED:
+            problems.append(f"undisclosed unchecked rule family: {entry.get('id')!r}")
+    return problems
+
+
+def run(klt: tuple[str, ...] = KLT, out: Path | None = None,
+        supersedes: dict | None = None) -> tuple[int, dict]:
+    """Draw, compose, check and record. Returns ``(exit code, record)``.
+
+    ``supersedes`` is ``{"record_id": ..., "reason": ...}`` for a run that
+    replaces an earlier record as the current evidence.
+    """
     pins, state = toolchain_pin.require_pinned(klt)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")
     record_id = f"{stamp}-{state.git_commit[:8]}"
@@ -266,6 +318,8 @@ def run(klt: tuple[str, ...] = KLT, out: Path | None = None) -> tuple[int, dict]
         "reports": {},
         "native_drc": {},
     }
+    if supersedes:
+        record["supersedes"] = dict(supersedes)
     reports: dict[str, str] = record["reports"]
 
     def step(name: str, args: list[str]) -> tuple[int, object]:
@@ -333,10 +387,14 @@ def run(klt: tuple[str, ...] = KLT, out: Path | None = None) -> tuple[int, dict]
                                   "--top", TOP, "--portable-paths"])
     drc = drc if isinstance(drc, dict) else {}
     coverage = drc.get("coverage") or {}
+    problems = drc_problems(drc)
+    unchecked_ids = [str(entry.get("id")) for entry in coverage.get("skipped") or []]
     verdicts.append(_verdict(
-        "drc_curated", code == 0 and drc.get("status") == "clean",
+        "drc_curated", code == 0 and not problems,
         f"klt drc --deck {DECK}: status {drc.get('status')!r}, {drc.get('violation_count')} violation(s), "
         f"{len(coverage.get('checked') or [])} rule(s) checked"
+        + (f", unchecked: {', '.join(unchecked_ids)}" if unchecked_ids else "")
+        + (f"; refused: {'; '.join(problems)}" if problems else "")
         + (f"; exit {code}: {err}" if code else ""),
     ))
     deck_info = (drc.get("provenance") or {}).get("deck") or {}
@@ -428,11 +486,14 @@ def run(klt: tuple[str, ...] = KLT, out: Path | None = None) -> tuple[int, dict]
         "unmodeled_rule_count": len(unmodeled),
         "unmodeled_for_these_devices": {
             family: _unmodeled_family(unmodeled, family)
-            for family in ("hvi", "hvdifftap", "hvpoly", "hvtp", "hvtr", "hvntm", "capm", "cap2m")
+            for family in ("hv", "hvi", "hvdifftap", "hvpoly", "hvnwel", "hvnwell", "hvtp", "hvtr",
+                           "hvntm", "capm", "cap2m")
         },
     }
     record["curated_drc_coverage"] = {
         "status": drc.get("status"),
+        "violation_count": drc.get("violation_count"),
+        **{key: coverage.get(key) for key in ("known", "nothing_checked", "skipped", "unknown", "unchecked_rules")},
         "checked": sorted(coverage.get("checked") or []),
         "voltage_domain_warnings": coverage.get("voltage_domain_warnings") or [],
         "ignored_layers": drc.get("ignored_layers") or coverage.get("layers_in_stream_without_rules"),
@@ -618,7 +679,12 @@ def _check_reports(directory: Path, reports: dict, record: dict) -> None:
             _expect(name, provenance["deck"], name=DECK, content_hash=deck["content_hash"])
 
     _check_composition(directory, reports)
-    _expect("drc", reports["drc"], status="clean", deck=DECK, violation_count=0, violations=[])
+    drc = reports["drc"]
+    _expect("drc", drc, deck=DECK)
+    if problems := drc_problems(drc):
+        raise ValueError(f"drc: {'; '.join(problems)}")
+    _expect("drc", record["curated_drc_coverage"], status=drc["status"],
+            violation_count=drc["violation_count"], skipped=drc["coverage"]["skipped"])
     _check_extraction(directory, reports["extract"], record)
     for stem in LVS_REPORTS:
         _check_lvs(directory, stem, reports[stem], record)
@@ -727,6 +793,18 @@ def _table(rows: list[list[str]], header: list[str]) -> str:
     return "\n".join(lines)
 
 
+def _supersedes_section(supersedes: dict | None) -> list[str]:
+    if not supersedes:
+        return []
+    return [
+        "## What this record supersedes",
+        "",
+        f"It supersedes `{supersedes['record_id']}`, which stays unchanged as the record of its own run. "
+        f"{supersedes['reason']}",
+        "",
+    ]
+
+
 def render_findings(record: dict) -> str:
     """The human-readable record: every verdict, then what each verb found."""
     prov = record["provenance"]
@@ -740,12 +818,14 @@ def render_findings(record: dict) -> str:
         f"at `{klt['git_commit']}` (klayout {klt['klayout_version']}) on {pdk.get('variant')} "
         f"`{pdk.get('version')}` (resolved via {pdk.get('resolved_via')}). "
         f"Curated deck `sky130`: `{deck.get('content_hash')}`"
-        + (", released" if deck.get("released") else ", **not a released deck**") + ".",
+        + (", a released deck (a release label, not a DRC sign-off of these devices)"
+           if deck.get("released") else ", **not a released deck**") + ".",
         "",
         "This is the layout harness's gating proof on sky130A -- one `sky130_fd_pr__nfet_g5v0d10v5`, "
         "one `sky130_fd_pr__pfet_g5v0d10v5` and one `sky130_fd_pr__cap_mim_m3_1` drawn with `klt gen` "
         "and composed with `klt gen-compose` -- not the charge pump's layout.",
         "",
+        *_supersedes_section(record.get("supersedes")),
         "## Verdicts",
         "",
         _table([[v["name"], v["status"], "yes" if v["gated"] else "no", v["detail"]]
@@ -785,12 +865,33 @@ def render_findings(record: dict) -> str:
             f"{deck.get('unmodeled_rule_count')} it does not model. Of those, "
             + ", ".join(f"{n} `{f}.*`" for f, n in families.items())
             + (" concern exactly these device families." if families else " none concern these devices."),
-            "A `clean` verdict from the curated deck therefore does **not** establish that the "
+            f"A `{coverage.get('status')}` verdict from the curated deck therefore does **not** establish that the "
             "thick-oxide devices or the MiM capacitor meet their own design rules; it establishes "
-            "that the stream passes every rule the deck does model. No DRC sign-off for this block's "
-            f"devices exists until that changes: {TOOL_GAP_ISSUE}.",
+            "that the rules the deck did apply found no more than the violation count above. No DRC "
+            f"sign-off for this block's devices exists. The gap was reported as {TOOL_GAP_ISSUE}; a "
+            "`clean_partial` status names it, and does not check the missing rules.",
+            "",
+            "As `klt drc` reported it (`drc.json`):",
+            "",
+            *[f"- `{key}`: `{json.dumps(coverage.get(key))}`"
+              for key in ("status", "violation_count", "known", "nothing_checked", "unknown", "unchecked_rules")],
+            f"- `checked`: {len(coverage.get('checked') or [])} rule ids (listed in `record.json`)",
             "",
         ]
+        skipped = coverage.get("skipped") or []
+        if skipped:
+            out += [
+                "Unchecked rule families (`coverage.skipped`, verbatim):",
+                "",
+                _table([[f"`{e.get('id')}`", f"`{e.get('reason')}`", str(e.get("count")),
+                         " ".join(e.get("missing") or []).replace("|", "\\|")] for e in skipped],
+                       ["id", "reason", "count", "missing"]),
+                "",
+                "The gate accepts these because the smoke discloses them: "
+                + "; ".join(f"{what} (`{key}`)" for key, what in DISCLOSED_UNCHECKED.items())
+                + ". Any other family, skip reason or violation fails it.",
+                "",
+            ]
         for warning in coverage.get("voltage_domain_warnings") or []:
             out += [f"> klt: {warning.get('description')}", ""]
     native = record.get("native_drc") or {}
@@ -844,13 +945,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--klt", default=" ".join(KLT), help="command that runs klt (default: klt)")
     parser.add_argument("--check", metavar="DIR", default=None, help="re-verify a committed record")
     parser.add_argument("--json", action="store_true", help="print the verdict list as JSON")
+    parser.add_argument("--supersedes", metavar="ID", help="record id this run replaces as current evidence")
+    parser.add_argument("--because", metavar="TEXT", help="why it does (required with --supersedes)")
     args = parser.parse_args(argv)
+    if bool(args.supersedes) != bool(args.because):
+        parser.error("--supersedes and --because go together")
+    if args.supersedes and not (REPORTS_DIR / args.supersedes / "record.json").is_file():
+        parser.error(f"--supersedes: no record {args.supersedes!r} under {REPORTS_DIR.name}/")
+    supersedes = {"record_id": args.supersedes, "reason": args.because} if args.supersedes else None
     klt = tuple(args.klt.split()) or KLT
     try:
         if args.check:
             code, result = check(Path(args.check).resolve(), klt)
         else:
-            code, result = run(klt, Path(args.out).resolve() if args.out else None)
+            code, result = run(klt, Path(args.out).resolve() if args.out else None, supersedes)
     except (toolchain_pin.PinsError, toolchain_pin.ToolchainMissing, toolchain_pin.ToolchainDrift) as exc:
         print(exc, file=sys.stderr)
         return {toolchain_pin.PinsError: toolchain_pin.EXIT_MALFORMED,

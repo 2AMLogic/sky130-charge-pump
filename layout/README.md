@@ -10,7 +10,7 @@ proven on this block's three device families.
 |---|---|
 | `toolchain.json` | The klt / klayout pin: the exact `klt` commit every layout/ runner verifies against, the subcommands they invoke, and the `klayout` floor. Its `_comment` is append-only (a new paragraph per pin bump, never an edit). |
 | `toolchain_pin.py` | The one shared check every layout/ runner imports before it does anything (`require_pinned()`), and a CLI: `python3 layout/toolchain_pin.py [--json]`. |
-| `smoke/run_smoke.py` | The device-recognition smoke: draws one `sky130_fd_pr__nfet_g5v0d10v5`, one `pfet_g5v0d10v5` and one `cap_mim_m3_1` with `klt gen`, composes them, and runs `klt drc` / `extract` / `lvs` with three planted LVS corruptions as negative controls. |
+| `smoke/run_smoke.py` | The device-recognition smoke: draws one `sky130_fd_pr__nfet_g5v0d10v5`, one `pfet_g5v0d10v5` and one `cap_mim_m3_1` with `klt gen`, composes them, and runs `klt drc` / `extract` / `lvs` with three planted LVS corruptions as negative controls. The DRC gate takes zero violations with either `clean` or a `clean_partial` whose unchecked rule families are all named in `DISCLOSED_UNCHECKED`. |
 | `smoke/reports/<record-id>/` | Append-only evidence: one directory per run, `findings.md` and `record.json` beside every raw report, the stream, the references and the request documents. `smoke/reports/LATEST` names the newest. |
 | `tests/` | Hermetic pytest: the pin against a stand-in `klt`, and the committed record read as a reviewer would (no `klt` needed). |
 
@@ -32,7 +32,9 @@ different build is not comparable with the records under `smoke/reports/`.
 ## Running it
 
 From the repository root, with `klt` on `PATH` and a sky130A install
-resolvable (`~/.ciel/sky130A`, the pin `sim/pdk.json` names):
+resolvable (`~/.ciel/sky130A`, the pin `sim/pdk.json` names). If the `klt` on
+`PATH` is not the pinned build, leave it in place and pass the pinned release to
+either runner with `--klt "uvx --from klayout-tools==0.10.10 klt"`:
 
 ```
 python3 layout/toolchain_pin.py                      # the pin against the installed klt
@@ -51,7 +53,7 @@ checks read their inputs from the bundle.
 ## What the smoke found
 
 The record under `smoke/reports/LATEST` is the evidence; in short, on
-klt `213e27f14aa3` and open_pdks `f6eeac7dad`:
+klt `0.10.10` (`a798840becfa`) and open_pdks `f6eeac7dad`:
 
 - **Device recognition works.** `klt extract --pdk sky130A` writes
   `sky130_fd_pr__nfet_g5v0d10v5`, `sky130_fd_pr__pfet_g5v0d10v5` and
@@ -63,16 +65,25 @@ klt `213e27f14aa3` and open_pdks `f6eeac7dad`:
 - **`compare_mos_flavour` is load-bearing.** The same 1.8 V reference
   *matches* the 5 V layout without it. Every LVS request this repo writes sets
   it (and `anchor_top_level_pins`).
-- **`klt drc` is clean, and that is not a sign-off.** The curated `sky130`
-  deck models 154 rules (68 apply to this stream) and lists 347 it does not,
-  among them every `hvi`, `hvdifftap`, `hvpoly`, `hvtp`, `hvtr` rule and the
-  `capm` / `cap2m` MiM rules, and it is not a released deck. The PDK's own
-  decks do not close the gap on their own: its default `sky130A.lydrc` ships
-  with `FEOL = false`, and the maintained `sky130A_mr.drc` (`-rd feol=true`)
-  runs the `capm` and `hvi` rules but reports `coverage_unknown`. Filed as
-  [klayout-tools#10032](https://github.com/2AMLogic/klayout-tools/issues/10032).
-  Until it is answered, no DRC result from `klt` covers this block's devices'
-  own rules.
+- **`klt drc` is `clean_partial`, and that is not a sign-off.** Zero violations
+  from the 68 rules of the curated `sky130` deck that apply to this stream (it
+  models 154 and lists 348 it does not). It names two unchecked families: the
+  `capm` MiM rules it has not transcribed, and the thick-oxide `hvi`,
+  `hvdifftap`, `hvpoly` and `hv.*` rules. The deck reports `released: true`,
+  which is a release label and says nothing about these devices being signed
+  off. The PDK's own decks do not close the gap on their own: its default
+  `sky130A.lydrc` ships with `FEOL = false`, and the maintained
+  `sky130A_mr.drc` (`-rd feol=true`) runs the `capm` and `hvi` rules but
+  reports `coverage_unknown`. No DRC result from `klt` covers this block's
+  devices' own rules.
+- **The earlier record said `clean`.** `smoke/reports/20261220-094615-213e27f1`
+  was taken on a build that answered `clean` with the same rules unchecked
+  ([klayout-tools#10032](https://github.com/2AMLogic/klayout-tools/issues/10032),
+  fixed by
+  [klayout-tools#10040](https://github.com/2AMLogic/klayout-tools/pull/10040)).
+  It is kept unchanged as historical evidence; the current record says why it
+  supersedes it. Re-running its `--check` needs the old build and a checkout at
+  `803b1c6`.
 - **Two limits of a matching `klt lvs`** are recorded with it: the MiM
   capacitance is not compared (the reference is in `subckt-call` form), and
   only `L` / `W` of each FET are compared (`AS`, `AD`, `PS`, `PD` are secondary
