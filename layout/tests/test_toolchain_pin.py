@@ -20,11 +20,11 @@ from harness.toolchain import PinsError
 
 ROOT = Path(__file__).resolve().parents[2]
 PIN_FILE = ROOT / "layout" / "toolchain.json"
-COMMIT = "213e27f14aa3cf0a262a84777996603f456c2a48"
+COMMIT = "a798840becfaaf58afc60767ee10e6721539611d"
 OTHER_COMMIT = "0" * 40
 REQUIRED = ("drc", "extract", "lvs", "pdk", "deck", "gen", "gen-compose", "stats")
 OTHER_COMMANDS = ("report", "functional-verification", "sim")
-VERSION = "0.10.8.dev285+g213e27f14aa3"
+VERSION = "0.10.10"
 
 FAKE_KLT = '''
 import json, sys

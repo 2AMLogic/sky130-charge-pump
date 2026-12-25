@@ -25,7 +25,8 @@ on a layout, so it is not a schematic milestone. Where the draft table names
 no corner set for a row (ripple, start-up), settling it belongs to the spec
 record under #1, not to this file.
 
-Status as of 2026-12-21, `main` @ `cc7d112`. This file orders the work. It is
+Status as of 2026-12-21, `main` @ `cc7d112`; the layout-smoke and DRC text was
+updated on 2026-12-25 (#15). This file orders the work. It is
 not evidence and not the spec: the target rows live in the
 [README](README.md#target-specification-draft--engineering-to-ratify-see-issue-1)
 until `spec/` is ratified, the rules for changing them live in
@@ -48,7 +49,10 @@ Done and evidenced on `main`:
 - **Layout toolchain pin and device-recognition smoke.** `klt` extraction and
   LVS recognise the 5 V NFET, 5 V PFET and met3 MiM, and LVS rejects three
   planted corruptions ([layout/README.md](layout/README.md), record
-  [`20261220-094615-213e27f1`](layout/smoke/reports/20261220-094615-213e27f1/findings.md)).
+  [`20261225-081054-a798840b`](layout/smoke/reports/20261225-081054-a798840b/findings.md),
+  on klt 0.10.10). It supersedes
+  [`20261220-094615-213e27f1`](layout/smoke/reports/20261220-094615-213e27f1/findings.md),
+  which is kept as historical evidence.
 
 Not done:
 
@@ -57,20 +61,13 @@ Not done:
 - **No schematic** ([design/](design/README.md)), so no simulation record for
   the block: the 45-corner grid has been composed but never executed
   ([sim/README.md](sim/README.md), PR #5 "Gap").
-- **No layout, and no DRC sign-off path yet.** In the pinned smoke record the
-  curated deck's `clean` verdict does not cover the thick-oxide or MiM rules
-  (its findings count 154 rules modelled and 347 not), and the PDK's own
-  decks answered `coverage_unknown`. That record stands as taken, on klt
-  `213e27f1`. The gap was filed as
-  [klayout-tools#10032](https://github.com/2AMLogic/klayout-tools/issues/10032),
-  which closed on 2026-12-20 with
-  [klayout-tools#10040](https://github.com/2AMLogic/klayout-tools/pull/10040)
-  merged: by that PR's account the curated deck now answers `clean_partial`,
-  naming the untranscribed rule family, when applicable thick-oxide or MiM
-  checks are missing. That makes the verdict say the gap is there; it does
-  not check those rules. The pin in `layout/toolchain.json` predates the
-  fix, so no record here shows the new verdict, and no record here shows any
-  check covering these devices' own rules.
+- **No layout, and no DRC sign-off path yet.** In the current smoke record the
+  curated deck answers `clean_partial` with zero violations: it names the
+  `capm` MiM rules and the thick-oxide rules it has not transcribed
+  ([klayout-tools#10040](https://github.com/2AMLogic/klayout-tools/pull/10040)),
+  and the PDK's own decks answer `coverage_unknown`. The verdict says the gap
+  is there; it does not check those rules, and no record here shows any check
+  covering these devices' own rules.
 
 ## Now
 
@@ -100,14 +97,6 @@ Not done:
   forward-biases its PMOS well junctions until the output charges (PR #5,
   "What the records found"); the n-well bias strategy in #1's decision record
   has to be shown to close it in #3's SOA audit.
-- **Re-take the layout smoke on a klt build that carries the DRC fix.** The
-  committed record on `213e27f1` stays as historical evidence; a later record
-  supersedes it by saying why. The pin check refuses a moved build until the
-  smoke is re-run and the pin bumped ([layout/README.md](layout/README.md)),
-  and the smoke's `drc_curated` gate passes only on `status == "clean"`
-  (`layout/smoke/run_smoke.py`), so the re-run has to settle what that gate
-  accepts once the deck answers `clean_partial`. No issue tracks this yet;
-  it does not wait on #1.
 
 ## Later
 
@@ -158,9 +147,9 @@ From [CLAUDE.md](CLAUDE.md):
    canary stops.
 2. Which checks have to cover the 5 V thick-oxide and MiM devices before a
    layout of this block counts as DRC-signed-off? The curated `sky130` deck
-   does not transcribe their rule families; since
-   [klayout-tools#10040](https://github.com/2AMLogic/klayout-tools/pull/10040)
-   it reports that as `clean_partial` instead of `clean`. In the smoke
+   does not transcribe their rule families; the smoke record reports that as
+   `clean_partial` (the smoke gate accepting it is a toolchain check, not an
+   answer to this question). In the smoke
    record the PDK's `sky130A_mr.drc` with `feol=true` ran `capm` and `hvi`
    rules but answered `coverage_unknown`, and by that PR's notes the
    `hvdifftap` and `hvpoly` rules sit only in the FEOL block that

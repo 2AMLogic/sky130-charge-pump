@@ -1,0 +1,23 @@
+* extracted by klt extract --deck sky130
+
+* cell smoke_devices
+* pin CB
+* pin CT
+* pin NB
+* pin ND
+* pin NG
+* pin NS
+* pin PB
+* pin PD
+* pin PG
+* pin PS
+.SUBCKT smoke_devices CB CT NB ND NG NS PB PD PG PS
+* device instance $1 r0 *1 0.67,0.5 nfet
+X$1 ND NG NS NB sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 AS=0.42 AD=0.42 PS=2.84
++ PD=2.84
+* device instance $2 r0 *1 6.605,0.5 pfet
+X$2 PD PG PS PB sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=1 AS=0.42 AD=0.42 PS=2.84
++ PD=2.84
+* device instance $3 r0 *1 13.675,3 sky130_fd_pr__model__cap_mim
+X$3 CB CT sky130_fd_pr__cap_mim_m3_1 l=5 w=5
+.ENDS smoke_devices
