@@ -66,10 +66,10 @@ def test_the_bring_up_deck_reports_exactly_its_known_start_up_result(capsys):
         assert metrics["vgs"] <= soa.GATE_OXIDE_MAX_V and metrics["vgd"] <= soa.GATE_OXIDE_MAX_V
         assert metrics["vds"] <= soa.DRAIN_MAX_V
         if device.endswith(("xmn1", "xmn2")):
-            assert set(metrics) == {"vgs", "vgd", "vds", "vbs_forward", "vbd_forward"}
+            assert set(metrics) == {"vgs", "vgd", "vds", "vbs_forward", "vbd_forward", "vbs_reverse", "vbd_reverse"}
             assert metrics["vbs_forward"] <= 0.0 and metrics["vbd_forward"] <= 0.0
         else:
-            assert set(metrics) == {"vgs", "vgd", "vds", "vbs_forward", "vbd_forward", "well_forward"}
+            assert set(metrics) == {"vgs", "vgd", "vds", "vbs_forward", "vbd_forward", "well_forward", "vbs_reverse", "vbd_reverse"}
             assert metrics["vbs_forward"] <= soa.JUNCTION_FORWARD_MAX_V and metrics["well_forward"] <= 0.0
 
 
@@ -77,7 +77,7 @@ def test_the_bring_up_deck_reports_exactly_its_known_start_up_result(capsys):
 def test_every_planted_fault_is_flagged_on_real_waveforms(capsys):
     assert charge_pump.run_probe(fault=True) == 0
     out = capsys.readouterr().out
-    assert "PASS: the SOA checker flagged all 8 planted fault(s) beside the deck's known start-up result" in out
+    assert "PASS: the SOA checker flagged all 9 planted fault(s) beside the deck's known start-up result" in out
     violations = {(m[1], m[2]) for m in re.finditer(r"VIOLATION (\S+) \(\S+\) (\w+):", out)}
     assert violations == charge_pump.expected_violations(fault=True)
     reported = peaks(out)

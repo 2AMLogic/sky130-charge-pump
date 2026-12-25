@@ -1,0 +1,368 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/probes/spec-0001/screen.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 1,
+  "passed": 1,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "request",
+      "lines": [
+        "set ngbehavior=hsa",
+        "set ng_nomodcheck",
+        "option klu",
+        "set numdgt=12",
+        "set measureprec=12"
+      ],
+      "sha256": "sha256:d5343436ed22af408df48d867df58015932133e542fbc56bc9e41a2906e2b982"
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "f42b101507d4a1ca42a364fab67f24e70da2f086ddd92345cdf84361efd7ec99",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/probes/spec-0001/screen.spice",
+        "scope": "repo",
+        "sha256": "f42b101507d4a1ca42a364fab67f24e70da2f086ddd92345cdf84361efd7ec99"
+      }
+    ],
+    "max_workers": 1,
+    "netlist_identity": "sha256:91f16ecb152d8d33cfdf197578925a45a6d75fb91fa0cad9a7a821532582829b",
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 7,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"fs/2.970V/125C\",\"i_nbody_03_a\"]/observation",
+      "measurement:[0,\"fs/2.970V/125C\",\"i_nbody_05_a\"]/observation",
+      "measurement:[0,\"fs/2.970V/125C\",\"i_pwell_03_a\"]/observation",
+      "measurement:[0,\"fs/2.970V/125C\",\"i_pwell_05_a\"]/observation",
+      "measurement:[0,\"fs/2.970V/125C\",\"rho_n_g500_ohm_um\"]/observation",
+      "measurement:[0,\"fs/2.970V/125C\",\"rho_n_g5138_ohm_um\"]/observation",
+      "measurement:[0,\"fs/2.970V/125C\",\"rho_n_g530_ohm_um\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"fs/2.970V/125C\",\"i_nbody_03_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fs/2.970V/125C\",\"i_nbody_05_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fs/2.970V/125C\",\"i_pwell_03_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fs/2.970V/125C\",\"i_pwell_05_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fs/2.970V/125C\",\"rho_n_g500_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fs/2.970V/125C\",\"rho_n_g5138_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"fs/2.970V/125C\",\"rho_n_g530_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.12.dev16+g9ff9a5764e1a",
+    "klt_git_commit": "9ff9a5764e1a851bc813c0cbf17bd64e9a45ee85",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@9ff9a5764e1a851bc813c0cbf17bd64e9a45ee85",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "--pdk-root flag",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "install": {
+        "sha256": "655ebdc75356ff8fc848a3238e6216453dfa3bbcbd8caa34ae4f3298156abeb8",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:49:15Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": {
+      "name": "sky130.lib.spice",
+      "content_hash": "sha256:48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:f42b101507d4a1ca42a364fab67f24e70da2f086ddd92345cdf84361efd7ec99",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "rho_n_g500_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 8170.096738928,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 8170.096738928
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 8170.096738928
+      }
+    },
+    {
+      "name": "rho_n_g5138_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 7033.170023904,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 7033.170023904
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 7033.170023904
+      }
+    },
+    {
+      "name": "rho_n_g530_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 6101.032627265,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 6101.032627265
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 6101.032627265
+      }
+    },
+    {
+      "name": "i_nbody_03_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 3.378816237215e-11,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 3.378816237215e-11
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 3.378816237215e-11
+      }
+    },
+    {
+      "name": "i_pwell_03_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 3.660737851741e-09,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 3.660737851741e-09
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 3.660737851741e-09
+      }
+    },
+    {
+      "name": "i_nbody_05_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 7.499978410021e-09,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 7.499978410021e-09
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 7.499978410021e-09
+      }
+    },
+    {
+      "name": "i_pwell_05_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 2.709574759008e-08,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 2.709574759008e-08
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 2.709574759008e-08
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "fs/2.970V/125C",
+      "process": "fs",
+      "supply_v": {
+        "vvin": 2.97
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 5.264,
+      "peak_rss_bytes": 185171968,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "rho_n_g500_ohm_um",
+          "value": 8170.096738928,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_g5138_ohm_um",
+          "value": 7033.170023904,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_g530_ohm_um",
+          "value": 6101.032627265,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_nbody_03_a",
+          "value": 3.378816237215e-11,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_pwell_03_a",
+          "value": 3.660737851741e-09,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_nbody_05_a",
+          "value": 7.499978410021e-09,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_pwell_05_a",
+          "value": 2.709574759008e-08,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "code": "model_bin_range_preflight",
+      "message": "preflight: instance 'xn_g500' (sky130_fd_pr__nfet_g5v0d10v5) has w=100u, at/above the ~100 um per-instance width bin range some PDKs enforce (keyed on w as written; nf= does not widen it); ngspice may abort with \"could not find a valid modelname\". Use m= to parallel smaller-width instances (see issue #4976)",
+      "instance": "xn_g500",
+      "model": "sky130_fd_pr__nfet_g5v0d10v5",
+      "w_um": 100.0,
+      "nf": 1.0
+    }
+  ]
+}

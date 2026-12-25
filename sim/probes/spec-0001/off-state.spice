@@ -1,0 +1,14 @@
+* record 0001 probe: off-state
+vvin vin 0 3.3
+vhold vout 0 5.0
+xn1 n1 n2 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5 m=15
+xn2 n2 n1 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5 m=15
+xp1 n1 vout vout vout sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5 m=10
+xp2 n2 vout vout vout sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5 m=10
+c1 n1 0 500p
+c2 n2 0 500p
+xd1 n1 vin 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=50 l=0.5
+xd2 n2 vin 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=50 l=0.5
+xpre vout well vin well sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5 m=10
+xs1 well vout vin well sky130_fd_pr__pfet_g5v0d10v5 w=10 l=0.5
+xs2 well vin vout well sky130_fd_pr__pfet_g5v0d10v5 w=10 l=0.5

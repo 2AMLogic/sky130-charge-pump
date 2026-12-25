@@ -11,8 +11,8 @@ budget behind each row are in
 [`decision-records/0001-stage-topology-and-soa-plan.md`](decision-records/0001-stage-topology-and-soa-plan.md)
 (record 0001). Issue #1 stays open for ratification. Issue #3 requires that
 ratified specification before schematic verification. Appendix B of the
-record contains device, off-state, single-edge and restart-precharge probes. Full-converter
-behavior across the verification grid remains to be measured.
+record contains device, off-state, delivery, restart-precharge and pre-charge-well probes, with committed testbenches and reports under [`sim/probes/spec-0001/`](../sim/probes/spec-0001/). Full-converter
+behavior across the verification grid remains to be measured. **No circuit in this draft has been shown to meet SOA.2 (≤ 0 V): the fixed-well candidate and the pre-charge well probe fail it.**
 
 ## 1. Block function and interface
 
@@ -166,11 +166,11 @@ bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
   9.79 kΩ·µm (`ss`, 125 °C). The worst input-switch resistance over P45 at
   2.97 V is not measured: record 0001 (D6) estimates 7.6 k from the
   superseded 5.00 k (`fs`, 125 °C) times the 1.52 body-effect ratio at N0.
-  At 3.63 V input and 5.00 V output, the proposed +300 mV allowance
-  caps the gate at 5.30 V with a fixed output well tie. At that bias ρ_N
-  is 11.49 kΩ·µm (`tt`, 27 °C, 50 mV drain stimulus). It rises
-  to 139.1 kΩ·µm as the gate returns to 5.00 V. The high-line load margin
-  depends on the drive over the entire charging interval (record 0001, D6).
+  At 3.63 V input and 5.00 V output, ρ_N is 11.49 kΩ·µm with the gate
+  at 5.30 V (`tt`, 27 °C, 50 mV drain stimulus) and 139.1 kΩ·µm at 5.00 V.
+  With a fixed output well, SOA.2 does not permit the flying node, which is
+  the input gate, above 5.00 V, so the fixed-well candidate has only the
+  139.1 kΩ·µm end (record 0001, D6).
 - **Corner letters [S, N2].** At `VGS` = 0.80 V the NMOS drain current is
   lowest in `fs` and highest in `sf`, at every temperature: this library
   orders the NMOS corners against the names. `2AMLogic/sky130-ldo`'s
@@ -201,19 +201,22 @@ bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
 | ID | Rule | Bound | Basis |
 |---|---|---|---|
 | SOA.1 | every `*_g5v0d10v5` terminal, in every analysis | `VGS` and `VGD` magnitudes ≤ 5.5 V; `VDS` ≤ 10.5 V | CLAUDE.md; model validity is 11.0 V [W] |
-| SOA.2 | every body, well and diode junction, in every analysis | Report the peak signed anode-minus-cathode voltage for each junction. Use ≤ 0 V for topology selection during startup and regulation under [issue #1](https://github.com/2AMLogic/sky130-charge-pump/issues/1). Also grade all states against the proposed ≤ +300 mV allowance. | The finite allowance is a departure from issue #1 and requires explicit ratification. It matches the provisional harness default. See §7 item 5. |
+| SOA.2 | every body, well and diode junction, in every analysis | Signed peak anode-minus-cathode voltage ≤ 0 V. No forward allowance. | [issue #1](https://github.com/2AMLogic/sky130-charge-pump/issues/1). A circuit whose peak exceeds 0 V is reported as failing (§7 item 5). |
 | SOA.3 | any MOSFET in the block | `nfet_g5v0d10v5` or `pfet_g5v0d10v5` only | CLAUDE.md; the checker's `device_family` rule covers the controller too (§3.2) |
 | SOA.4 | every MiM plate pair | ≤ 5.5 V | proposed; nothing is published (§3.1) |
-| SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving 0.30 V of drain rise in the fixed-well candidate leaves 5.50 − 0.30 = 5.20 V under SOA.1. Audit the actual gate-to-terminal voltages on each device (record 0001, D8). |
+| SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving 0.30 V of drain rise leaves 5.50 − 0.30 = 5.20 V under SOA.1. Audit the actual gate-to-terminal voltages on each device (record 0001, D8). |
+| SOA.6 **(proposed)** | reverse bias of every MOSFET body junction, source- and drain-to-body | ≤ 5.5 V | the `VBS` model-validity range of §3.2. SOA.1 does not cover these pairs: an input NMOS drain at `VOUT` + `V_sd` = 5.20 + 0.29 = 5.490 V above the substrate leaves 10 mV. The n-well-to-substrate reverse voltage has no published bound here and is reported. |
 
 For an NMOS junction the p-substrate is the anode and the source or drain
 is the cathode. For a PMOS the p+ source and drain are anodes against the
 n-well, which is also the cathode of the well-to-substrate junction.
-Keep both SOA.2 verdicts with the signed peak and the associated current.
+Keep each SOA.2 signed peak with its associated current.
 
 The two CLAUDE.md bounds can be tightened in the harness's `Limits`, never
 relaxed. No tighter device-model limit than CLAUDE.md's was found; the
-tighter *design* limits are SOA.2 and SOA.5.
+tighter *design* limits are SOA.2 and SOA.5. The harness's 0.3 V default
+for `junction_forward_v` is not the SOA.2 criterion: compare the reported
+signed peaks with 0 V.
 
 ## 4. Target table
 
@@ -237,10 +240,10 @@ accept, move or strike (§7).
 | EFF.1 | Peak power conversion efficiency | ≥ 60 % at `VIN` = 3.3 V, `I_LOAD` = 5 mA **and** 10 mA, `tt`, 27 °C | ≥ 68 % | η = `V̄OUT`·`I_LOAD` / `P_IN` (§2); 100 nF decoupling; both loads must pass |
 | EFF.2 **(proposed)** | No-load input current | `ĪIN` ≤ 1 mA at N0, ≤ 2.5 mA at every point, `EN` high, `I_LOAD` = 0 | ≤ 0.5 mA | after 1 ms at no load |
 | ST.1 | Startup settling time | `t_start` ≤ 50 µs (`C_LOAD` = 100 pF ∥ 1 nF), with peak device `VGS`, `VGD` ≤ 5.5 V and `VDS` ≤ 10.5 V | — | from `EN` crossing 0.5·`VIN` to `VOUT` entering 4.80–5.20 V and staying; every point; SOA.1–SOA.5 hold through the transient |
-| ST.2 **(proposed)** | Startup inrush and overshoot | `I_IN,peak` ≤ 50 mA; `VOUT` ≤ 5.10 V at any time | — | `C_LOAD` = 100 pF ∥ 1 nF, at no load and at 10 mA; every point; restart into 5.0 V pre-biased output included |
+| ST.2 **(proposed)** | Startup inrush and overshoot | `I_IN,peak` ≤ 50 mA; `VOUT` ≤ max(5.10 V, the same run's settled steady-state peak) at any time, and ≤ 5.20 V (SOA.5) | — | `C_LOAD` = 100 pF ∥ 1 nF, at no load and at 10 mA; every point; restart into 5.0 V pre-biased output included |
 | SD.1 | Shutdown leakage | `I_Q,off` ≤ 1 µA at `EN` = 0, 27 °C, `VIN` = 3.3 V | — | `ĪIN` over the last 100 µs of a 1 ms window after `EN` falls. Proposed addition: ≤ 5 µA at 125 °C, every point |
 | SD.2 **(proposed)** | Output leakage and discharge | `I(VOUT)` ≤ 1 µA with `EN` = 0 and `VOUT` held at 5.0 V, `VIN` = 3.3 V or 0 V; with `VIN` = 3.3 V and no external capacitor `VOUT` < 0.5 V within 10 µs of `EN` falling | — | `I(VOUT)` averaged over the last 100 µs of a 1 ms window after `EN` falls, so a discharge pulse of a few µs is outside it; the divider is disconnected when off. With `VIN` = 0 V nothing can discharge the on-die capacitance, and only the leakage is graded |
-| SOA.1–5 | Terminal voltages | §3.4, every point and every state of §6 (record 0001, D8) | — | §3.4 |
+| SOA.1–6 | Terminal voltages | §3.4, every point and every state of §6 (record 0001, D8) | — | §3.4 |
 | AREA.1 | Post-layout macro area `Area` | ≤ 0.65 mm² | ≤ 0.45 mm² | bounding-box area of the DRC-clean, LVS-matched block, wells, guard rings and power metal included, pads and sealring excluded |
 
 A provisional bound is a reasoned starting value with no external source; §7
@@ -291,17 +294,26 @@ would take 2.9247 V, a 4.7 mV shortfall in this model. Issue #3 measures
 net charge over both phases to establish the actual low-line margin.
 High-line charging and the 15 mA stretch have separate limitations (§7).
 
-**Output drain-to-well rise (SOA.2).** The fixed-well candidate pre-lifts
-the plate in bounded increments, holds it while the gate settles and
-limits the remaining ramp current. The proposed bounds are 50 mV before
-turn-on, 0.270 V of on-state rise and 20 mV for coupling, sensing and well motion,
-giving max(0.050, 0.270) + 0.020 = **0.290 V** across the edge. Record
-0001 D2–D3 defines the timing, startup current derating and conditions to
-verify. Its B.4 probe reached a signed peak of +466.6 mV with the delayed
-gate and +141.2 mV with the staged edge at nominal bias. Both exceed the
-0 V criterion. The staged edge passes the proposed +300 mV allowance and
-the delayed edge exceeds it. The actual level shifter, limiter and well net
-require transient verification in every state.
+**Measured fragment at N0.** A periodic two-phase run of the staged edge,
+with ideal gate sources and `VOUT` held at 5.00 V, delivers 421.1 pC per
+clock period, **10.11 mA against the 10.38 mA required** (record 0001, B.7).
+The candidate as sized fails OUT.1/OUT.2 at N0 in that probe. At low line,
+ρ_N at a 5.00 V gate is 8.17 kΩ·µm at S2, 7.5 % above the estimate used
+above; low-line delivery is not shown to pass.
+
+**Output drain-to-well rise (SOA.2 and SOA.1).** A conducting output PMOS
+with its well at `VOUT` has its drain above the well whenever it delivers,
+so the fixed-well candidate of record 0001 D2–D3 **fails SOA.2**. Its B.4
+edge peaks at +466.6 mV with a delayed gate and +141.2 mV staged; the
+two-phase repeat of the staged edge peaks at +143.4 mV (B.7). D3's 0.290 V
+whole-edge envelope is kept only as the SOA.1/SOA.5 headroom budget.
+Dynamic well tracking (D3) is the untested candidate for SOA.2.
+
+**ST.2 against the allocation.** `V_SET,max` + half ripple = 5.1675 V is
+above 5.10 V, so a flat 5.10 V would fail an adverse-allocation block that
+has settled. ST.2 therefore permits no excursion above 5.10 V beyond the
+run's own settled peak. For a high-setpoint unit this admits more than the
+earlier flat 5.10 V, never more than SOA.5's 5.20 V.
 
 ## 6. States and negative controls
 
@@ -331,14 +343,13 @@ control, not a passing block.
 ## 7. Open items for the EE and market reviews
 
 1. **Efficiency at 5 mA.** At N0 the 2:1 charge cost leaves 8.67 mW of
-   overhead for a 60 % result. The worked sizing uses 9.35 mW at 5 mA and
-   10.08 mW at 10 mA (2 % bottom-plate, 1 % flying-node parasitics).
-   The estimated efficiencies are **59.0 % and 65.7 %**, a 0.68 mW miss
-   at 5 mA. A plate-over-field layout at 0.6 % bottom-plate, a half-swing
-   output gate and 0.1 mA controller bias together give 63.2 % and 68.5 %
-   before any additional low-rail bias. The harness's provisional 5 %
-   bottom-plate ratio gives 53.1 % at 5 mA. Review D6's levers and D7's
-   parasitic allocations against the target.
+   overhead for a 60 % result. With α_bp = 2 %, α_fn = 1 % the worked sizing
+   estimates **59.0 % and 65.7 %**, a miss at 5 mA. The sizing therefore
+   requires plates over bare field with all circuitry beside them
+   (α_bp ≤ 1.5 %, record 0001 D7), which charges that circuitry to AREA.1:
+   0.60–0.65 mm² of 0.65 mm² before guard rings, spacing and power routing.
+   AREA.1 is at risk and unverified. The harness's former 5 % bottom-plate
+   ratio gives 53.1 % at 5 mA.
 2. **Reference tolerance (IN.3).** ± 1 % is assumed; ± 2 % exceeds the
    accuracy band by 17.5 mV (§5). Which source supplies `VREF`?
 3. **Clock frequency range.** At 890 pF total and the 2.920 V rail limit,
@@ -358,22 +369,15 @@ control, not a passing block.
    modeled input cost to 2.20 mW; this lever alone gives 59.4 % at 5 mA.
    Verify the D2 handover, available charge time and D3 current limit for
    either drive choice.
-5. **Junction polarity and proposed allowance (SOA.2).** Issue #1 requires
-   no forward bias during startup and regulation. That requirement governs
-   topology selection pending ratification. The fixed-well candidate relies
-   on an explicit departure that would allow up to +300 mV in all states.
-   Its nominal staged edge peaks at +141.2 mV, and its 10 mA capacitor
-   restart precharge peaks at +0.07 mV (record 0001, B.4–B.5). Both pass
-   the proposed allowance and fail the zero-bias criterion. For the separate
-   pre-charge PMOS, B.6 gives +305.8 mV from output to well on a prescribed
-   rail ramp, exceeding the allowance by 5.8 mV. Initializing the well at
-   the higher rail gives +275.3 mV on the same ramp. D8 uses the actual
-   well history and selector timing to grade the junction peaks. The EE review
-   must assess the signed peaks and junction currents before recommending
-   the allowance for ratification. Under the strict criterion, evaluate
-   D3's tracking wells against 0 V throughout startup and regulation,
-   including their own junctions, and audit the NMOS body junctions
-   independently.
+5. **Junction polarity (SOA.2).** The criterion is ≤ 0 V; the earlier
+   +300 mV allowance is withdrawn. Measured against 0 V: the staged delivery
+   edge fails (+141.2 mV; +143.4 mV over two phases), the 10 mA restart
+   precharge fails narrowly (+0.15 mV in the committed re-run, B.5/B.7), and
+   the pre-charge well probe fails (B.6/B.7: +305.8 mV from the operating
+   point, +275.3 mV with an imposed initial well voltage; no selector that
+   holds the well without that imposed state has been shown). Evaluate D3's
+   tracking wells against 0 V, including their own junctions, and audit the
+   NMOS body junctions independently. Feasibility is open.
 6. **Proposed rows and conditions:** IN.2, IN.3, REG.1–3, EFF.2, ST.2, SD.2,
    the 125 °C reading of SD.1, SOA.4, SOA.5, the R/C-skewed points, the
    mismatch Monte Carlo, and the additional OUT.1 steady-state grade with
@@ -391,7 +395,8 @@ control, not a passing block.
 10. **High-line load and restart.** At 3.63 V the required transfer drop
     for 10 mA external is 0.560 V with the input gate held at 5.30 V and
     1.599 V with it held at 5.00 V (record 0001, D6). Only the former
-    meets the cap and requires the proposed allowance with fixed wells.
+    meets the cap, and SOA.2 does not permit it with fixed wells: **the
+    fixed-well candidate fails OUT.2 at high line**.
     Actual charge time at attainable gate bias is unresolved.
     Issue #3 must measure net delivery, terminal stresses and restart over
     the pre-bias range in D5, including the plate-low handoff and first

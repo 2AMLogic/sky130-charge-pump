@@ -1,0 +1,24 @@
+* record 0001 probe: two-phase-lowline
+vvin vin 0 3.3
+vout vout 0 5.1375
+va1 a1 0 pulse(0 2.4820 1.0000n 1n 1n 18.8333n 41.6667n)
+vb1 drv1 a1 pulse(0 0.4380 3.5000n 1n 1n 16.3333n 41.6667n)
+rd1 drv1 b1 10
+vg1 g1 0 pulse(5.1375 0 2.5000n 0.5n 0.5n 16.8333n 41.6667n)
+c1 n1 b1 500p
+cbp1 b1 0 10p
+cfn1 n1 0 5p
+xp1 n1 g1 vout vout sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5 m=10
+xn1 n1 n2 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5 m=15
+va2 a2 0 pulse(0 2.4820 21.8333n 1n 1n 18.8333n 41.6667n)
+vb2 drv2 a2 pulse(0 0.4380 24.3333n 1n 1n 16.3333n 41.6667n)
+rd2 drv2 b2 10
+vg2 g2 0 pulse(5.1375 0 23.3333n 0.5n 0.5n 16.8333n 41.6667n)
+c2 n2 b2 500p
+cbp2 b2 0 10p
+cfn2 n2 0 5p
+xp2 n2 g2 vout vout sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5 m=10
+xn2 n2 n1 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5 m=15
+.ic v(n1)=3.2 v(n2)=3.2 v(b1)=0 v(b2)=0
+bm1 m1 0 v=v(n1)-v(vout)
+bm2 m2 0 v=v(n2)-v(vout)

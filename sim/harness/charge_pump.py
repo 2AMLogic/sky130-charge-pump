@@ -98,12 +98,13 @@ BRINGUP_EXPECTED: frozenset[tuple[str, str]] = frozenset({
 #: ``(device, metric)`` the planted probes add to the expected set in
 #: ``smoke-fault``: a 6.0 V gate on a 5 V NFET (gate oxide, both vgs and
 #: vgd), an 11 V drain (vds, and vgd), a source 0.45 V below the p-substrate
-#: body (NMOS body junction), and a PFET whose n-well sits 0.45 V below both
+#: body (NMOS body junction) -- the 11 V drain also reverse-biases its drain
+#: junction past 5.5 V -- and a PFET whose n-well sits 0.45 V below both
 #: its source and drain and below the substrate (PMOS body and well
 #: junctions).
 PLANTED_EXPECTED: frozenset[tuple[str, str]] = frozenset({
     ("xpg", "vgs"), ("xpg", "vgd"),
-    ("xpd", "vds"), ("xpd", "vgd"),
+    ("xpd", "vds"), ("xpd", "vgd"), ("xpd", "vbd_reverse"),
     ("xpn", "vbs_forward"),
     ("xpp", "vbs_forward"), ("xpp", "vbd_forward"), ("xpp", "well_forward"),
 })

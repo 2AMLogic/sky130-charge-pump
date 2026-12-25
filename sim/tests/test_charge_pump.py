@@ -50,14 +50,14 @@ class TestExpectations:
     def test_the_planted_faults_add_exactly_their_own_violations(self):
         planted = charge_pump.PLANTED_EXPECTED
         assert planted == {
-            ("xpg", "vgs"), ("xpg", "vgd"), ("xpd", "vds"), ("xpd", "vgd"), ("xpn", "vbs_forward"),
+            ("xpg", "vgs"), ("xpg", "vgd"), ("xpd", "vds"), ("xpd", "vgd"), ("xpd", "vbd_reverse"), ("xpn", "vbs_forward"),
             ("xpp", "vbs_forward"), ("xpp", "vbd_forward"), ("xpp", "well_forward")}
         assert charge_pump.expected_violations(fault=True) == charge_pump.BRINGUP_EXPECTED | planted
         assert planted.isdisjoint(charge_pump.BRINGUP_EXPECTED)
 
     def test_every_planted_fault_is_a_kind_the_checker_rates(self):
         metrics = {metric for _, metric in charge_pump.PLANTED_EXPECTED}
-        assert metrics == {"vgs", "vgd", "vds", "vbs_forward", "vbd_forward", "well_forward"}
+        assert metrics == {"vgs", "vgd", "vds", "vbs_forward", "vbd_forward", "vbd_reverse", "well_forward"}
         assert charge_pump.SMOKE_SLUG == "smoke" and charge_pump.SMOKE_FAULT_SLUG == "smoke-fault"
 
 
