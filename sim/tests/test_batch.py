@@ -187,6 +187,64 @@ def violate(fleet, experiment, value=6.0):
     fleet.edit = edit
 
 
+#: One clean grid with a planting added -> what every run must say about it:
+#: the verdict, the exit code and the completed-count line.
+OUTCOMES = {
+    "clean": ((), "characterized", 0, "45/45"),
+    "missing": (("missing",), "error", 1, "44/44"),
+    "duplicate": (("duplicate",), "error", 1, "45/45"),
+    "unsuccessful point": (("unsuccessful point",), "error", 1, "44/45"),
+    "spec limit": (("spec limit",), "fail", 1, "45/45"),
+    "SOA": (("SOA",), "fail", 1, "45/45"),
+    "error outranks fail": (("unsuccessful point", "spec limit"), "error", 1, "44/45"),
+}
+
+
+def plant(results, kind, experiment):
+    """``results`` -- one clean result per requested point -- with ``kind``
+    planted at one point, in the currency both backends hand the verdict:
+    a list of ``PointResult``."""
+    results = list(results)
+    if kind == "missing":
+        results.pop(7)
+    elif kind == "duplicate":
+        results[7] = results[8]
+    elif kind == "unsuccessful point":
+        results[7] = PointResult(results[7].point, "failed", message="ngspice exit 1")
+    elif kind == "SOA":
+        _, pairs = cli._load_block_testbench(experiment)
+        pair = pairs.pairs.index(soa.pair_key("xdut.nb", "vin"))
+        at = [r.point.corner_id for r in results].index("ss_125c_3.63v")
+        results[at] = PointResult(results[at].point, "ok", {
+            **results[at].measurements, f"soa_p{pair}_min": 6.0, f"soa_p{pair}_max": 6.0})
+    return results
+
+
+def limit(experiment, maximum, kind="characterization"):
+    """Give the smoke manifest a ``vout_max`` limit (both stubbed grids
+    measure 5.0) and make its record ``kind``."""
+    bench = experiment / "testbench" / "tb.json"
+    manifest = json.loads(bench.read_text())
+    manifest["checks"] = {"vout_max": {"max": maximum}}
+    manifest["evidence"]["record_kind"] = kind
+    bench.write_text(json.dumps(manifest))
+
+
+@pytest.fixture
+def local(fleet, experiment, monkeypatch):
+    """The local backend with its simulator replaced: ``run_grid`` returns
+    exactly the values ``fleet`` reports for the batch backend."""
+    def grid(tb, pdk, points, workdir, **kwargs):
+        return [PointResult(point=p, status="ok", measurements={
+            n: fleet.values.get(f"m_{n}", 0.0) for n in tb.measure}) for p in points]
+
+    pdk = Pdk(name="sky130", path=experiment, variant="sky130A", source="test",
+              model_lib_rel=MODEL_LIB)
+    monkeypatch.setattr(cli, "_resolve_pdk", lambda: pdk)
+    monkeypatch.setattr(cli, "_toolchain_preflight", lambda *a, **k: ("ngspice-47", {}))
+    return grid
+
+
 class TestRun:
     def test_a_complete_report_records_the_workers_toolchain(self, fleet, experiment, records):
         assert run(experiment) == 0
@@ -344,6 +402,64 @@ class TestRun:
         assert cli.main(["run", str(experiment), "--step", "collect"]) == 2
         assert run(experiment, "--step", "collect") == 2
         assert run(experiment, "--sabotage") == 2
+
+
+class TestOneVerdict:
+    """One verdict per run, wherever its results came from and whether or not
+    a record is written: ``report.analyze_results`` decides ``status`` and the
+    local and batch paths, recorded and ``--no-write``, all read that."""
+
+    @pytest.mark.parametrize("backend", ["local", "batch"])
+    @pytest.mark.parametrize("recorded", [False, True], ids=["disposable", "recorded"])
+    @pytest.mark.parametrize("outcome", OUTCOMES)
+    def test_both_backends_and_both_write_modes_give_an_outcome_one_verdict(
+            self, fleet, experiment, records, local, monkeypatch, capsys,
+            outcome, recorded, backend):
+        kinds, status, exit_code, completed = OUTCOMES[outcome]
+
+        def planted(results):
+            for kind in kinds:
+                results = plant(results, kind, experiment)
+            return results
+
+        if "spec limit" in kinds:
+            limit(experiment, 4.0)
+        if backend == "batch":
+            reported = batch.results_from_report
+            monkeypatch.setattr(batch, "results_from_report",
+                                lambda *args, **kwargs: planted(reported(*args, **kwargs)))
+        else:
+            monkeypatch.setattr(cli, "run_grid",
+                                lambda *args, **kwargs: planted(local(*args, **kwargs)))
+        options = ["--backend", "batch"] if backend == "batch" else []
+        assert cli.main(["run", str(experiment), *options,
+                         *([] if recorded else ["--no-write"])]) == exit_code
+        out, err = capsys.readouterr()
+        assert f"{completed} simulations completed" in out
+        if {"missing", "duplicate"} & set(kinds):
+            assert "results do not reconcile with the requested grid" in err
+        if "spec limit" in kinds:
+            assert "FAIL: vout_max max=4 (got 5)" in err
+        if "SOA" in kinds:
+            assert "FAIL: xdut.xmn1.vgs SOA at ss_125c_3.63v" in err
+        if recorded:
+            assert [record["status"] for record in records] == [status]
+        else:
+            assert not records and not evidence(experiment)
+
+    @pytest.mark.parametrize("backend", ["local", "batch"])
+    @pytest.mark.parametrize("kind,status", [
+        ("characterization", "characterized"), ("corner-matrix", "pass")])
+    def test_a_recorded_success_is_pass_unless_it_is_a_characterization(
+            self, fleet, experiment, records, local, monkeypatch, backend, kind, status):
+        limit(experiment, 5.5, kind)
+        if backend == "local":
+            monkeypatch.setattr(cli, "run_grid", local)
+        options = ["--backend", "batch"] if backend == "batch" else []
+        assert cli.main(["run", str(experiment), *options, "--no-write"]) == 0
+        assert not evidence(experiment)
+        assert cli.main(["run", str(experiment), *options]) == 0
+        assert [record["status"] for record in records] == [status]
 
 
 def test_a_submission_without_a_receipt_is_a_refusal(tmp_path, monkeypatch):

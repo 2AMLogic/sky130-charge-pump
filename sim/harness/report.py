@@ -593,14 +593,22 @@ def analyze_results(
     allow_unswept_axes: bool = False,
     *, extra_failures=(),
 ) -> dict:
-    """The one result analysis behind both a run's terminal diagnostics and
-    its saved record: summary, per-axis sensitivity, limit-check failures
-    and grid reconciliation, plus the ok-point count.
+    """The one result analysis behind a run's terminal diagnostics, its exit
+    code and its saved record: summary, per-axis sensitivity, limit-check
+    failures and grid reconciliation, plus the ok-point count and the
+    ``status`` decided from them.
 
-    ``build_record`` runs exactly this; a caller printing diagnostics calls
-    it directly (disposable run) or reads the failures and reconciliation
-    out of the record it produced (recorded run) instead of repeating the
-    four calls beside it.
+    ``status`` is the grid's verdict, decided here once so no consumer can
+    decide it differently: ``error`` when the results do not reconcile with
+    the requested grid or any result is not ok, else ``fail`` when
+    ``failures`` is nonempty, else ``pass``. ``build_record`` runs exactly
+    this and carries the status into the record, promoting a successful
+    characterization to ``characterized``; the two disposable-run branches
+    of ``run --no-write`` (local and batch) exit on it directly.
+
+    A caller printing diagnostics calls this directly (disposable run) or
+    reads the failures and reconciliation out of the record it produced
+    (recorded run) instead of repeating the four calls beside it.
     """
     measure_names = list(tb.measure)
     summary = summarize(results, measure_names)
@@ -612,12 +620,20 @@ def analyze_results(
     # Reconcile before any verdict: limit checks skip absent points, so a
     # short/duplicated/foreign result list would otherwise pass vacuously.
     reconciliation = reconcile_results(points, results)
+    n_ok = sum(1 for r in results if r.status == "ok")
+    if not reconciliation["complete"] or n_ok != len(results):
+        status = "error"
+    elif failures:
+        status = "fail"
+    else:
+        status = "pass"
     return {
         "summary": summary,
         "sensitivity": sensitivity,
         "failures": failures,
         "reconciliation": reconciliation,
-        "n_ok": sum(1 for r in results if r.status == "ok"),
+        "n_ok": n_ok,
+        "status": status,
     }
 
 
@@ -644,6 +660,9 @@ def build_record(
 ) -> dict:
     """Assemble the record dict.
 
+    ``status`` is the grid verdict :func:`analyze_results` decided, a
+    successful characterization's promoted to ``characterized``.
+
     ``evidence_dir`` is the record's reserved bundle (see
     :func:`reserve_record_id`); when given, the record names it and every
     point's ``deck`` / ``log`` is an experiment-relative path into it.
@@ -654,15 +673,10 @@ def build_record(
     n_ok = analysis["n_ok"]
     extensions = extensions if extensions is not None else tb.evidence
 
-    if not analysis["reconciliation"]["complete"] or n_ok != len(results):
-        status = "error"
-    elif failures:
-        status = "fail"
-    elif extensions.is_characterization:
+    status = analysis["status"]
+    if status == "pass" and extensions.is_characterization:
         # Measured values with provenance, not a verified specification.
         status = "characterized"
-    else:
-        status = "pass"
 
     corners = []
     seen = set()

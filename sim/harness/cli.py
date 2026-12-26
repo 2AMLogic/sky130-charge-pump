@@ -394,9 +394,7 @@ def _batch_collect(args: argparse.Namespace, bundle: Path) -> int:
             if result.status != "ok":
                 print(f"ERROR: {result.point.corner_id}: {result.message}", file=sys.stderr)
         print(f"--no-write: nothing recorded; report: {bundle / batch.REPORT_NAME}")
-        ok = (analysis["reconciliation"]["complete"] and not analysis["failures"]
-              and analysis["n_ok"] == len(results))
-        return 0 if ok else 1
+        return 0 if analysis["status"] == "pass" else 1
 
     if not _supersedes_ok(tb, plan["supersedes"]):
         return 2
@@ -595,16 +593,14 @@ def _simulate_and_record(
     soa_failures = charge_pump.soa_failures(pairs, results)
     if record_id is None:
         # Disposable run: the same shared analysis the record builder runs
-        # (report.analyze_results) drives the diagnostics directly.
+        # (report.analyze_results) drives the diagnostics and the exit status.
         analysis = analyze_results(tb, points, results, extra_failures=soa_failures)
         _print_diagnostics(
             analysis["n_ok"], len(results), analysis["failures"], analysis["reconciliation"]
         )
         print("--no-write (or --sabotage): nothing recorded")
         print(f"decks and logs: {workdir}")
-        ok = (analysis["reconciliation"]["complete"] and not analysis["failures"]
-              and analysis["n_ok"] == len(results))
-        return 0 if ok else 1
+        return 0 if analysis["status"] == "pass" else 1
 
     wall_seconds = (_dt.datetime.now(_dt.timezone.utc) - started).total_seconds()
     record = build_record(
