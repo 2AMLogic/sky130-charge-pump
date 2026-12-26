@@ -386,15 +386,12 @@ def _batch_collect(args: argparse.Namespace, bundle: Path) -> int:
 
     if no_write:
         results = batch.results_from_report(tb, points, report)
-        analysis = analyze_results(tb, points, results,
-                                   extra_failures=charge_pump.soa_failures(pairs, results))
-        _print_diagnostics(analysis["n_ok"], len(results), analysis["failures"],
-                           analysis["reconciliation"])
+        rc = _report_disposable(tb, pairs, points, results)
         for result in results:
             if result.status != "ok":
                 print(f"ERROR: {result.point.corner_id}: {result.message}", file=sys.stderr)
         print(f"--no-write: nothing recorded; report: {bundle / batch.REPORT_NAME}")
-        return 0 if analysis["status"] == "pass" else 1
+        return rc
 
     if not _supersedes_ok(tb, plan["supersedes"]):
         return 2
@@ -412,20 +409,15 @@ def _batch_collect(args: argparse.Namespace, bundle: Path) -> int:
             shutil.copyfile(bundle / name, evidence / name)
         results = batch.results_from_report(tb, points, report, log_dir=evidence)
         jobs = receipt.get("job_id") or ", ".join(s["job_id"] for s in receipt.get("shards") or [])
-        record = build_record(
-            tb, _WorkerPdk((report.get("provenance") or {}).get("pdk") or {},
-                           request_models(SIM_DIR)[0], pdk_version),
-            points, results, ngspice, SIM_DIR.parent, record_id, started.isoformat(),
-            (now - started).total_seconds(), claim=plan["claim"] or tb.claim,
-            supersedes=plan["supersedes"], subset_reason=plan["subset_reason"], git=git,
-            toolchain=tc_summary, evidence_dir=evidence,
-            extra_failures=charge_pump.soa_failures(pairs, results),
+        path, rc = _report_recorded(
+            tb, pairs, points, results,
+            _WorkerPdk((report.get("provenance") or {}).get("pdk") or {},
+                       request_models(SIM_DIR)[0], pdk_version),
+            ngspice, record_id, started.isoformat(), (now - started).total_seconds(),
+            claim=plan["claim"], supersedes=plan["supersedes"],
+            subset_reason=plan["subset_reason"], git=git, toolchain=tc_summary,
+            evidence_dir=evidence, batch_job=jobs,
         )
-        record["environment"]["batch_job"] = jobs
-        _print_diagnostics(record["grid"]["points_ok"], len(results),
-                           record["checks"]["failures"], record["reconciliation"])
-        write_netlist_snapshot(tb, tb.experiment_dir, record_id)
-        path = write_record(record, tb.experiment_dir)
     except BaseException as exc:
         mark_incomplete(evidence, f"collect aborted: {type(exc).__name__}: {exc}")
         raise
@@ -433,7 +425,7 @@ def _batch_collect(args: argparse.Namespace, bundle: Path) -> int:
     batch.write_json(bundle / batch.PLAN_NAME, {**plan, "record_id": record_id})
     print(f"wrote {path}")
     print(f"raw logs and decks: {evidence}")
-    return 0 if record["status"] in PASSING_STATUSES else 1
+    return rc
 
 
 class _WorkerPdk:
@@ -568,68 +560,92 @@ def cmd_run(args: argparse.Namespace) -> int:
             args, tb, pairs, pdk, points, workdir, bundle, started, git, ngspice, tc_summary,
             record_id=record_id,
         )
+    except RecordExists as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        mark_incomplete(bundle, "record could not be written (see stderr of that run)")
+        return 1
     except BaseException as exc:
         # Interrupted or crashed: keep the diagnostics, say plainly that this
         # bundle has no finished record, and let the exception propagate.
         mark_incomplete(bundle, f"run aborted: {type(exc).__name__}: {exc}")
         raise
-    if rc is None:
-        mark_incomplete(bundle, "record could not be written (see stderr of that run)")
-        return 1
     finalize_bundle(bundle)
     return rc
 
 
 def _simulate_and_record(
     args, tb, pairs, pdk, points, workdir, log_dir, started, git, ngspice, tc_summary, record_id
-) -> int | None:
-    """Run the grid and, for a recorded run (``record_id`` set), write its
-    snapshot and record. Returns the exit code, or ``None`` if a reserved
-    record could not be written."""
+) -> int:
+    """Run the grid and report it: a disposable run (``record_id`` None)
+    prints its analysis and saves nothing; a recorded run has its snapshot and
+    record written. Returns the exit code, the run's verdict either way."""
     results = run_grid(
         tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads
     )
 
-    soa_failures = charge_pump.soa_failures(pairs, results)
     if record_id is None:
-        # Disposable run: the same shared analysis the record builder runs
-        # (report.analyze_results) drives the diagnostics and the exit status.
-        analysis = analyze_results(tb, points, results, extra_failures=soa_failures)
-        _print_diagnostics(
-            analysis["n_ok"], len(results), analysis["failures"], analysis["reconciliation"]
-        )
+        rc = _report_disposable(tb, pairs, points, results)
         print("--no-write (or --sabotage): nothing recorded")
         print(f"decks and logs: {workdir}")
-        return 0 if analysis["status"] == "pass" else 1
+        return rc
 
     wall_seconds = (_dt.datetime.now(_dt.timezone.utc) - started).total_seconds()
-    record = build_record(
-        tb, pdk, points, results, ngspice, SIM_DIR.parent, record_id,
-        started.isoformat(), wall_seconds, claim=args.claim or tb.claim,
-        supersedes=args.supersedes or "", subset_reason=getattr(args, "subset_reason", ""),
-        git=git, toolchain=tc_summary, evidence_dir=log_dir, extra_failures=soa_failures,
+    path, rc = _report_recorded(
+        tb, pairs, points, results, pdk, ngspice, record_id, started.isoformat(), wall_seconds,
+        claim=args.claim, supersedes=args.supersedes,
+        subset_reason=getattr(args, "subset_reason", ""), git=git,
+        toolchain=tc_summary, evidence_dir=log_dir,
     )
-    # The record already carries the run's one analysis (build_record ran
-    # it); print its failures and reconciliation so the terminal output,
-    # exit status and saved evidence cannot disagree.
-    _print_diagnostics(
-        record["grid"]["points_ok"], len(results),
-        record["checks"]["failures"], record["reconciliation"],
-    )
-    try:
-        write_netlist_snapshot(tb, tb.experiment_dir, record_id)
-        path = write_record(record, tb.experiment_dir)
-    except RecordExists as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return None
     print(f"wrote {path}")
     print(f"raw logs and decks: {log_dir}")
-    # The exit status is the record's verdict, so the two cannot disagree.
-    return 0 if record["status"] in PASSING_STATUSES else 1
+    return rc
+
+
+def _report_disposable(tb, pairs, points, results) -> int:
+    """Report a disposable run (``--no-write`` / ``--sabotage``): the one
+    analysis ``build_record`` would run for a record
+    (report.analyze_results, SOA failures included), printed, and turned into
+    the exit status. Nothing is written; the caller says where its
+    diagnostics are kept."""
+    analysis = analyze_results(tb, points, results,
+                               extra_failures=charge_pump.soa_failures(pairs, results))
+    _print_diagnostics(analysis["n_ok"], len(results), analysis["failures"],
+                       analysis["reconciliation"])
+    return 0 if analysis["status"] == "pass" else 1
 
 
 #: Record verdicts a recorded `run` exits 0 for (``error`` / ``fail`` exit 1).
 PASSING_STATUSES = frozenset({"pass", "characterized"})
+
+
+def _report_recorded(
+    tb, pairs, points, results, pdk, ngspice, record_id, started_utc, wall_seconds, *,
+    claim="", supersedes="", subset_reason="", git=None, toolchain=None, evidence_dir=None,
+    batch_job=None,
+) -> tuple[Path, int]:
+    """Report a recorded run and save its evidence. ``build_record`` runs the
+    one analysis and promotes a successful characterization; the record is
+    the run's verdict, so the terminal output, the exit status and the saved
+    evidence cannot disagree. In order: the record, the optional ``batch_job``
+    attached to its environment, the diagnostics printed from the record,
+    the netlist snapshot, then the record itself.
+
+    Returns ``(record path, exit code)``. ``pdk`` onward is the caller's own
+    provenance and timing. A write that fails or is interrupted propagates:
+    the caller owns the bundle and says why it stays ``INCOMPLETE``."""
+    record = build_record(
+        tb, pdk, points, results, ngspice, SIM_DIR.parent, record_id,
+        started_utc, wall_seconds, claim=claim, supersedes=supersedes,
+        subset_reason=subset_reason, git=git, toolchain=toolchain,
+        evidence_dir=evidence_dir, extra_failures=charge_pump.soa_failures(pairs, results),
+    )
+    if batch_job is not None:
+        record["environment"]["batch_job"] = batch_job
+    _print_diagnostics(record["grid"]["points_ok"], len(results),
+                       record["checks"]["failures"], record["reconciliation"])
+    write_netlist_snapshot(tb, tb.experiment_dir, record_id)
+    path = write_record(record, tb.experiment_dir)
+    return path, 0 if record["status"] in PASSING_STATUSES else 1
 
 
 def _print_diagnostics(n_ok: int, n_results: int, failures, reconciliation: dict) -> None:
