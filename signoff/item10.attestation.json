@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 10,
+  "summary": "T1 item 10 (Repo hygiene): 6/6 attestation checks passed (klt signoff --attest)",
+  "source": "signoff/item10.inventory.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 6,
+    "passed_count": 6,
+    "checks": [
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": ".github/workflows/ci.yml",
+        "attest": "yaml",
+        "hash_algorithm": "sha256-canonical-yaml-v1",
+        "passed": true,
+        "content_hash": "sha256:40e7f6c669c7125e0404cc2b2ef42717b6e50f6f1430a2a2c7d9a051a2f2b936",
+        "raw_content_hash": "sha256:13d94b4055ab078b71bef3f4fd2285f4fc562e0b28f7382e15d226c2806c1534"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "LICENSE",
+        "passed": true,
+        "content_hash": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "README.md",
+        "passed": true,
+        "attest": "presence"
+      },
+      {
+        "check": "present",
+        "role": "hygiene",
+        "path": "signoff/repo_hygiene.py",
+        "passed": true,
+        "content_hash": "sha256:14eb52e510e3c11580298c99debb1c30435cbb6ad907a2c98cf9a4e696042ee4"
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "lint",
+        "argv": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "tests",
+        "argv": [
+          "npm",
+          "run",
+          "check:ci"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      }
+    ],
+    "description": "Repo hygiene: README (presence only), licence, the CI workflow and the lint checker; npm run lint and the hermetic test suite must pass."
+  },
+  "provenance": {
+    "klt_version": "0.10.10",
+    "klt_git_commit": "a798840becfaaf58afc60767ee10e6721539611d",
+    "klt_reinstall_spec": "klayout-tools==0.10.10",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "signoff/item10.inventory.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:2249dc71727ee0d7cab49d21980f1e7c323b454d7f4f3b7a02a31a6a925bb41e"
+    }
+  }
+}

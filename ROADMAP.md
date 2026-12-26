@@ -54,6 +54,10 @@ Done and evidenced on `main`:
   [`20261220-094615-213e27f1`](layout/smoke/reports/20261220-094615-213e27f1/findings.md),
   which is kept as historical evidence.
 
+- **T1 signoff record (#17).** The graded checklist,
+  [`signoff/t1-report.json`](signoff/t1-report.json), shows 1 of 11 items met:
+  item 10, repo hygiene. CI re-checks it ([signoff/README.md](signoff/README.md)).
+
 Not done:
 
 - **No ratified spec.** The README table is a draft; [spec/](spec/README.md)
