@@ -10,8 +10,19 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #29**: refactor(sim): share SOA reporting and record writing between the runners
+- **PR #27**: refactor(sim): decide a grid's verdict once, in analyze_results
+- **Issue #28** (closed): Share SOA reporting and record writing between the local and batch runners
+- **Issue #26** (closed): Use one simulation verdict for local, batch, and recorded runs
+
 ### 2026-12-25
 
+- **PR #24**: refactor(soa): remove the test-only extrema_from_traces path
+- **PR #23**: feat(sim): send the 45-corner grid through a klt sim batch request
+- **Issue #18** (closed): Remove the test-only trace-input path (extrema_from_traces) from the SOA checker
+- **Issue #14** (closed): Send the 45-corner grid through a klt sim batch request from the harness
 - **PR #21**: Extract MiM plate parasitics and replace the 5 % bottom-plate placeholder
 - **PR #20**: Re-take the layout smoke on klt 0.10.10 and gate on clean_partial
 - **Issue #16** (closed): Extract the MiM flying capacitor's plate parasitics and replace the 5 % bottom-plate placeholder
