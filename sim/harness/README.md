@@ -24,7 +24,7 @@ re-derive it.
 | `testbench.py` | The `tb.json` manifest schema: netlist-fragment discipline (forbidden directives and reserved PVT parameter names the harness owns), `checks` validation, `netlist_provenance` semantics. Fully generic already. |
 | `runner.py` | `compose_deck()` — assembles one complete ngspice deck from a testbench fragment, the resolved PDK's models, and one PVT point's corner sections. `run_point()` / `run_grid()` execute it and parse measurements. |
 | `evidence.py` | `BaseExtensions` — an open, unstructured evidence-record extension slot (`extra` dict + `notes`), so a fresh block has a working evidence path before it has ratified its own schema. |
-| `report.py` | Record-id minting (`<YYYYMMDD>-<HHMMSS>-<short-sha>`) and exclusive reservation of the record's `corners/<record-id>/` evidence bundle (raw per-point logs and composed decks, `INCOMPLETE` until the record is written), grid summaries, per-axis sensitivity, spec-check evaluation, and an append-only Markdown writer. |
+| `report.py` | Record-id minting (`<YYYYMMDD>-<HHMMSS>-<short-sha>`) and exclusive reservation of the record's `corners/<record-id>/` evidence bundle (raw per-point logs and composed decks, `INCOMPLETE` until the record is written), grid summaries, per-axis sensitivity, spec-check evaluation, the one grid verdict every run reads (`analyze_results`), and an append-only Markdown writer. |
 | `strict_json.py` | The `object_pairs_hook` both file loaders (`tb.json`, `toolchain.json`) decode through, refusing an object that declares the same key twice — the stdlib decoder would otherwise silently keep only the last value. Fully generic already — no block-specific content. |
 | `cli.py` | `list` / `run` / `selftest` subcommands wiring the above together. sky130-charge-pump adds `soa` and `probe` (below), and routes every `run` / `selftest` through the block's `soa_testbench`. |
 | `batch.py` | The PVT grid as one `klt sim` batch request: request and circuit-body generator, submit / collect, and the report-to-`PointResult` collector (`run --backend batch`, sim/README.md, "The batch backend"). No block-specific content. |
@@ -88,12 +88,18 @@ with counts and samples under `record["reconciliation"]`; raw results,
 error records and completed-point statistics are still recorded. Result
 order does not matter.
 
-`run` applies the same reconciliation to its exit code. A recorded run
-exits 0 only when its record's status is `pass` or `characterized`, so the
-exit code and the record verdict always agree. A `--no-write` run, which
-saves no record, also requires complete reconciliation, all points ok and
-every limit met. A mismatch prints its problems and sample identities to
-stderr and exits 1. A recorded run still writes its error record first.
+`report.analyze_results()` decides the grid's status once -- `error` when
+the results do not reconcile with the requested grid or any result is not
+ok, else `fail` when any limit (spec or SOA) is violated, else `pass` --
+and every consumer reads it: `build_record()` puts it in the record,
+promoting a successful characterization to `characterized`, and `run`
+applies it to its exit code on both backends. A recorded run exits 0 only
+when its record's status is `pass` or `characterized`, so the exit code and
+the record verdict always agree. A `--no-write` run, which saves no record,
+exits on that same status, so it also requires complete reconciliation, all
+points ok and every limit met. A mismatch prints its problems and sample
+identities to stderr and exits 1. A recorded run still writes its error
+record first.
 
 ## Configuration this core reads (block-authored, not shipped here)
 
