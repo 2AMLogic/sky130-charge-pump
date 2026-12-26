@@ -13,6 +13,7 @@ import pytest
 from harness import batch, charge_pump, cli, soa
 from harness.corners import CORNERS
 from harness.pdk import Pdk, request_models
+from harness.report import RecordExists
 from harness.runner import PointResult, compose_deck
 
 SIM = Path(__file__).resolve().parent.parent
@@ -460,6 +461,83 @@ class TestOneVerdict:
         assert not evidence(experiment)
         assert cli.main(["run", str(experiment), *options]) == 0
         assert [record["status"] for record in records] == [status]
+
+
+def plant_on(monkeypatch, local, experiment, backend, *kinds):
+    """Make ``backend`` report one clean result per requested point with
+    ``kinds`` planted (``plant``)."""
+    def planted(results):
+        for kind in kinds:
+            results = plant(results, kind, experiment)
+        return results
+
+    if backend == "batch":
+        reported = batch.results_from_report
+        monkeypatch.setattr(batch, "results_from_report",
+                            lambda *args, **kwargs: planted(reported(*args, **kwargs)))
+    else:
+        monkeypatch.setattr(cli, "run_grid",
+                            lambda *args, **kwargs: planted(local(*args, **kwargs)))
+
+
+def run_on(backend, experiment, *options):
+    return cli.main(["run", str(experiment),
+                     *(["--backend", "batch"] if backend == "batch" else []), *options])
+
+
+class TestReporting:
+    """Both runners report through the same pair, ``cli._report_disposable``
+    and ``cli._report_recorded``, and each keeps its own words and its own
+    bundle: a disposable run saves nothing, and a record write that collides
+    or is interrupted leaves no record behind and keeps the bundle's
+    ``INCOMPLETE`` marker."""
+
+    @pytest.mark.parametrize("backend", ["local", "batch"])
+    def test_an_unsuccessful_disposable_point_says_so_and_saves_nothing(
+            self, fleet, experiment, records, local, monkeypatch, capsys, backend):
+        plant_on(monkeypatch, local, experiment, backend, "unsuccessful point")
+        assert run_on(backend, experiment, "--no-write") == 1
+        out, err = capsys.readouterr()
+        assert "44/45 simulations completed" in out
+        assert not records and not evidence(experiment)
+        if backend == "batch":
+            bundle, = (experiment / "_build").iterdir()
+            assert f"ERROR: {GRID[7].corner_id}: ngspice exit 1" in err
+            assert f"--no-write: nothing recorded; report: {bundle / batch.REPORT_NAME}" in out
+            assert "decks and logs" not in out
+        else:
+            assert "--no-write (or --sabotage): nothing recorded" in out
+            assert f"decks and logs: {experiment / '_build'}" in out
+            assert "ERROR:" not in err
+
+    @pytest.mark.parametrize("backend,raised,marker", [
+        ("local", RecordExists, "record could not be written (see stderr of that run)"),
+        ("local", KeyboardInterrupt, "run aborted: KeyboardInterrupt: write failed"),
+        ("batch", RecordExists, "collect aborted: RecordExists: write failed"),
+        ("batch", KeyboardInterrupt, "collect aborted: KeyboardInterrupt: write failed"),
+    ], ids=["local collision", "local interrupted", "batch collision", "batch interrupted"])
+    def test_a_record_write_that_fails_saves_no_record_and_keeps_the_marker(
+            self, fleet, experiment, local, monkeypatch, capsys, backend, raised, marker):
+        """The snapshot, written first, is the only thing saved; the local
+        runner alone turns a collision into an exit code, the rest propagate
+        after marking the bundle."""
+        def fail(record, directory):
+            raise raised("write failed")
+
+        monkeypatch.setattr(cli, "write_record", fail)
+        if backend == "local":
+            monkeypatch.setattr(cli, "run_grid", local)
+        if (backend, raised) == ("local", RecordExists):
+            assert run_on(backend, experiment) == 1
+            assert "error: write failed" in capsys.readouterr().err
+        else:
+            with pytest.raises(raised, match="write failed"):
+                run_on(backend, experiment)
+        assert not list((experiment / "records").glob("*.md"))
+        bundle, = (experiment / "corners").iterdir()
+        snapshot, = (experiment / "netlist-snapshots").glob("*.spice")
+        assert snapshot.stem == bundle.name
+        assert marker in (bundle / "INCOMPLETE").read_text()
 
 
 def test_a_submission_without_a_receipt_is_a_refusal(tmp_path, monkeypatch):
