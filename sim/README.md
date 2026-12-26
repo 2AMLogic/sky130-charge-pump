@@ -143,6 +143,7 @@ prints back and the checker scores:
 | `vds` | 5 V FET | `<= 10.5 V` (CLAUDE.md) |
 | `vbs_forward`, `vbd_forward` | every FET's body junctions | `<= 0.3 V` (harness default, pending the spec record) |
 | `well_forward` | a PFET's n-well against the substrate | `<= 0.3 V` |
+| `vbs_reverse`, `vbd_reverse` | every FET's body junctions, reverse biased | `<= 5.5 V` (model validity; may only be tightened) |
 | `vr`, `vf_forward` | a well-bias diode, rated by its own name | `_05v5` -> 5.5 V, `_11v0` -> 11.0 V; `0.3 V` |
 | `device_family` | any MOSFET that is not `nfet_g5v0d10v5` / `pfet_g5v0d10v5` | never allowed in the pumped path |
 | `plate` | a MiM capacitor | reported only; no ratified value |

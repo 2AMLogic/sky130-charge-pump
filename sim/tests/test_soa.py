@@ -236,7 +236,8 @@ class TestScoreNmos:
         report = soa.score(deck.inventory, spans(deck, g__d=(-3.3, 0.0), g__s=(0.0, 3.3), d__s=(-3.3, 2.7),
                                                   **{"0__d": (-2.7, 0.16), "0__s": (-3.3, 0.0)}))
         assert report.ok and report.violations == ()
-        assert metrics(report, "xn") == {"vgs": 3.3, "vgd": 3.3, "vds": 3.3, "vbs_forward": 0.0, "vbd_forward": 0.16}
+        assert metrics(report, "xn") == {"vgs": 3.3, "vgd": 3.3, "vds": 3.3, "vbs_forward": 0.0, "vbd_forward": 0.16,
+                                         "vbs_reverse": 3.3, "vbd_reverse": 2.7}
 
     @pytest.mark.parametrize("over, metric", [
         ({"g__s": (0.0, 6.0)}, "vgs"), ({"g__s": (-6.0, 0.0)}, "vgs"),
@@ -265,6 +266,17 @@ class TestScoreNmos:
         reverse = soa.score(deck.inventory, spans(deck, **{"0__d": (-5.0, -5.0)}))
         assert reverse.ok and metrics(reverse, "xn")["vbd_forward"] == -5.0
 
+    @pytest.mark.parametrize("over,metric", [({"0__d": (-5.6, 0.0)}, "vbd_reverse"),
+                                             ({"0__s": (-5.6, 0.0)}, "vbs_reverse")])
+    def test_body_junction_reverse_bias_past_model_validity_is_flagged(self, deck, over, metric):
+        report = soa.score(deck.inventory, spans(deck, **over))
+        assert flagged(report) == {("xn", metric)} and metrics(report, "xn")[metric] == 5.6
+
+    def test_body_junction_reverse_bound_is_inclusive_and_cannot_be_relaxed(self, deck):
+        assert soa.score(deck.inventory, spans(deck, **{"0__d": (-5.5, 0.0)})).ok
+        with pytest.raises(soa.SoaError):
+            soa.Limits(junction_reverse_v=5.6)
+
     def test_a_source_above_the_body_is_not_a_forward_bias_for_an_nmos(self, deck):
         report = soa.score(deck.inventory, spans(deck, **{"0__s": (-3.3, -3.3)}))
         assert report.ok and metrics(report, "xn")["vbs_forward"] == -3.3
@@ -280,7 +292,8 @@ class TestScorePmos:
                                                   **{"0__b": (-5.8, -5.2)}))
         assert report.ok
         assert metrics(report, "xp") == {"vgs": 3.3, "vgd": 0.0, "vds": 1.3, "vbs_forward": 0.0,
-                                         "vbd_forward": 0.0, "well_forward": -5.2}
+                                         "vbd_forward": 0.0, "well_forward": -5.2,
+                                         "vbs_reverse": 0.0, "vbd_reverse": 0.0}
 
     @pytest.mark.parametrize("over, metric, value", [
         ({"s__b": (0.0, 0.45)}, "vbs_forward", 0.45),

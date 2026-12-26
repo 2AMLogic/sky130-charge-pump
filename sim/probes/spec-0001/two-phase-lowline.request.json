@@ -1,0 +1,61 @@
+{
+ "netlist": "two-phase-lowline.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "ss",
+   "fs"
+  ],
+  "temperature_c": [
+   125
+  ],
+  "supply_v": {
+   "vvin": [
+    2.97
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "2p 833.3333n 0 2p uic"
+ },
+ "measurements": [
+  {
+   "name": "q_period_c",
+   "spice": ".meas tran q_period_c integ i(vout) from=791.6667n to=833.3333n",
+   "unit": "SI"
+  },
+  {
+   "name": "q_prev_period_c",
+   "spice": ".meas tran q_prev_period_c integ i(vout) from=750.0000n to=791.6667n",
+   "unit": "SI"
+  },
+  {
+   "name": "pk_n1_minus_well_v",
+   "spice": ".meas tran pk_n1_minus_well_v max v(m1) from=791.6667n to=833.3333n",
+   "unit": "SI"
+  },
+  {
+   "name": "pk_n2_minus_well_v",
+   "spice": ".meas tran pk_n2_minus_well_v max v(m2) from=791.6667n to=833.3333n",
+   "unit": "SI"
+  },
+  {
+   "name": "min_n1_v",
+   "spice": ".meas tran min_n1_v min v(n1) from=0 to=833.3333n",
+   "unit": "SI"
+  }
+ ],
+ "options": {
+  "ngspice_init": [
+   "set ngbehavior=hsa",
+   "set ng_nomodcheck",
+   "option klu",
+   "set numdgt=12",
+   "set measureprec=12"
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+* record 0001 probe: precharge-well-op
+vvin vin 0 3.3
+vramp ramp 0 pwl(0 0 20u 1)
+bout vout 0 v=(v(vin)-0.1)+v(ramp)*(5.0-(v(vin)-0.1))
+xpre vout well vin well sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5 m=10
+xs1 well vout vin well sky130_fd_pr__pfet_g5v0d10v5 w=10 l=0.5
+xs2 well vin vout well sky130_fd_pr__pfet_g5v0d10v5 w=10 l=0.5
+bm m 0 v=v(vout)-v(well)
