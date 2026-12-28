@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #22**: Add T1 signoff manifest and attest item 10 (owner merge required)
+- **Issue #17** (closed): Add a T1 signoff manifest and attest item 10 (repo hygiene)
+
 ### 2026-12-26
 
 - **PR #29**: refactor(sim): share SOA reporting and record writing between the runners
