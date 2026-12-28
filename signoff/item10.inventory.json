@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "kind": "t1-attestation-inventory",
+  "t1_item": 10,
+  "description": "Repo hygiene: README (presence only), licence, the CI workflow and the lint checker; npm run lint and the hermetic test suite must pass.",
+  "hygiene": [
+    {"path": "README.md", "attest": "presence"},
+    "LICENSE",
+    {"path": ".github/workflows/ci.yml", "attest": "yaml"},
+    "signoff/repo_hygiene.py"
+  ],
+  "checks": [
+    {"name": "lint", "argv": ["npm", "run", "lint"]},
+    {"name": "tests", "argv": ["npm", "run", "check:ci"]}
+  ]
+}

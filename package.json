@@ -3,9 +3,9 @@
   "description": "Loom-managed workspace with AI development orchestration",
   "private": true,
   "scripts": {
-    "check:ci": "python3 -m pytest layout/tests sim/tests -q -rs",
-    "check:all": "python3 -m pytest layout/tests sim/tests -q -rs",
-    "test": "python3 -m pytest layout/tests sim/tests -q",
-    "lint": "echo \"lint not configured: wire this script to your repo's real command (edit package.json)\" && exit 1"
+    "check:ci": "python3 -m pytest layout/tests sim/tests signoff/tests -q -rs",
+    "check:all": "python3 -m pytest layout/tests sim/tests signoff/tests -q -rs",
+    "test": "python3 -m pytest layout/tests sim/tests signoff/tests -q",
+    "lint": "python3 signoff/repo_hygiene.py"
   }
 }

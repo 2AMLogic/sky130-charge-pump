@@ -10,6 +10,10 @@ name: CI
 # them is a deliberate act on a host that has the pinned tools (sim/README.md,
 # layout/README.md), never something CI mints.
 #
+# The signoff job installs one thing more, the exact klayout-tools release the
+# T1 item 10 record was minted with (signoff/README.md), and re-checks that
+# record and the graded report against the tree.
+#
 # package.json's `check:ci` is the authoritative command, so the workflow and
 # a local run cannot drift apart.
 
@@ -38,3 +42,33 @@ jobs:
         run: python3 -m pip install "pytest==9.2.0"
       - name: Layout pin and smoke record, 45-corner deck generator, SOA checker
         run: npm run check:ci
+
+  signoff:
+    name: T1 signoff record (klt drift check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python3 -m pip install "pytest==9.2.0"
+      # Its own venv, off PATH, so the test suite the attestation runs sees the
+      # same tool-free environment as the job above.
+      - name: Install klt
+        run: |
+          python3 -m venv "$RUNNER_TEMP/klt"
+          "$RUNNER_TEMP/klt/bin/pip" install "klayout-tools==0.10.10"
+      - name: Lint
+        run: npm run lint
+      - name: Re-attest item 10
+        run: >-
+          "$RUNNER_TEMP/klt/bin/klt" signoff --attest 10
+          --inventory signoff/item10.inventory.json
+          --check signoff/item10.attestation.json
+      - name: Re-grade the manifest
+        run: >-
+          "$RUNNER_TEMP/klt/bin/klt" signoff
+          --manifest signoff/block-manifest.json
+          --check signoff/t1-report.json

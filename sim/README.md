@@ -34,7 +34,7 @@ python3 -m harness.cli probe --corner ss --temp 125 --vin 2.97
 From the repository root, with nothing but `python3` and pytest:
 
 ```
-python3 -m pytest layout/tests sim/tests -q -rs
+python3 -m pytest layout/tests sim/tests signoff/tests -q -rs
 ```
 
 That is exactly what `.github/workflows/ci.yml` runs (through
