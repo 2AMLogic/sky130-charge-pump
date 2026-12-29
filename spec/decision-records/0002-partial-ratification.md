@@ -1,0 +1,175 @@
+# 0002 — Partial ratification of the target specification
+
+- **Status**: RATIFIED (partial; scope below). It binds only once the pull
+  request that adds it has merged under `CLAUDE.md`'s ratification procedure.
+- **Date**: 2026-12-29
+- **Author**: Builder agent, issue #1
+- **Decides**: which rows, conditions and decisions of
+  [`../target-spec.md`](../target-spec.md) and record
+  [0001](0001-stage-topology-and-soa-plan.md) are ratified, and which stay
+  proposed
+- **Change class**: spec rows and bounds (EE review and market review)
+
+## Context
+
+PR #7 merged the specification and record 0001 as `proposed`, as an evidence
+record. The operator's ruling there was that nothing was ratified, no limit
+was relaxed, each failed row stays `unmet`, and a later ratification needs
+both reviews at its own head
+([PR #7 comment](https://github.com/2AMLogic/sky130-charge-pump/pull/7#issuecomment-8198306124)).
+This is that later ratification, and it is partial: the limits can be fixed
+now; the circuit that meets them cannot yet be shown.
+
+Ratifying a row fixes what is measured and the bound it is measured against.
+It does not say the block meets it. No schematic exists, and every row below
+is `unmet`.
+
+## Ratified
+
+### Rows
+
+| Row | Bound | Points that count | Load and capacitance |
+|---|---|---|---|
+| IN.1 | `VIN` 2.97–3.63 V, −40 to 125 °C | the P45 axes | — |
+| IN.3 | `VREF` 1.200 V ± 1 % at the loaded pin, source ≤ 1 kΩ | OUT.1 runs at the 1.188 V and 1.212 V pin endpoints as well as nominal | — |
+| OUT.1 | steady-window mean `VOUT` 4.80–5.20 V | all of P45 | 0, 5 and 10 mA; 100 pF on-die ∥ 100 nF external |
+| OUT.2 | OUT.1 still holds at 10 mA | all of P45 | 10 mA; as OUT.1 |
+| OUT.3 | ripple ≤ 60 mVpp (maximum − minimum, steady window) | all of P45 | 10 mA; 100 pF ∥ 100 nF |
+| EFF.1 | η ≥ 60 % at **each** of 5 and 10 mA | `tt`, 27 °C, `VIN` = 3.30 V | 100 pF ∥ 100 nF |
+| ST.1 | `t_start` ≤ 50 µs, SOA held | all of P45 | **no load**; from 0 V and from each output pre-bias of §2; 100 pF ∥ 1 nF |
+| SD.1 | `I_Q,off` ≤ 1 µA | 27 °C, `VIN` = 3.30 V, all five process sections | `EN` = 0, no load, 100 pF ∥ 100 nF |
+| AREA.1 | ≤ 0.65 mm² | the finished DRC-clean, LVS-matched layout | flying capacitors on-die, inside the area |
+| SOA.1 | `|VGS|`, `|VGD|` ≤ 5.5 V, `|VDS|` ≤ 10.5 V | every device, P45, every state of specification §6 | — |
+| SOA.2 | signed anode − cathode ≤ 0 V on every body, well and diode junction | as SOA.1 | — |
+| SOA.3 | `g5v0d10v5` devices only | every MOSFET | — |
+| SOA.5 | instantaneous `VOUT` ≤ 5.20 V | every transient, P45 | — |
+
+`P45`, the evaluation definitions, the model pin and the input, enable and
+reference sources are those of specification §2, except the points listed
+as still proposed below (R/C skews, mismatch Monte Carlo, the 1 nF OUT.1
+grade).
+
+Three readings are stated here because the README table left them open. Each
+is the stricter one:
+
+- EFF.1's "peak efficiency, 5–10 mA" means both loads pass. A best-of-range
+  reading would let 10 mA alone pass.
+- SD.1 names a temperature and a supply but no process section; all five count.
+- OUT.1 bounds the time mean, so SOA.5 is ratified with it: the mean alone
+  would leave the instantaneous output unbounded.
+
+IN.3, SOA.5 and SOA.1–3 are bounds beyond the README's seven rows (SOA.1 is
+restated inside the README's start-up row). The stretch values in
+specification §4 are recorded as goals: they gate no pass or fail.
+
+### Decisions of record 0001
+
+- **D1**, the 2:1 conversion ratio.
+- **D7, accounting rule only**: every simulation carries both flying-capacitor
+  parasitics, and extraction replaces the assumed ratios after layout. The
+  numeric budgets (α_bp ≤ 0.015, α_fn ≤ 0.01) are sizing inputs and stay
+  proposed.
+- **D8**, the states and metrics of the terminal-stress audit, for the
+  ratified SOA rows.
+- **D9**, the grid and loads, without the R/C skews and mismatch Monte Carlo.
+
+## Still proposed
+
+| Item | Why not now | Effect on issue #3 |
+|---|---|---|
+| IN.2 enable levels | no README row; not needed to grade one | record measured values |
+| REG.1–REG.3 | loop not designed | record measured values; OUT.1 still grades |
+| EFF.2 no-load current | controller not designed | record it |
+| ST.2 inrush, overshoot, pre-biased restart | restart path open (D5) | record it; SOA rows still grade during restart |
+| SD.1 at 125 °C | hot leakage not measured | record it |
+| SD.2 hold-up leakage and discharge | circuit not designed | record it; SOA rows still grade in shutdown |
+| SOA.4 MiM plates ≤ 5.5 V | no published basis | report plate voltage |
+| SOA.6 body reverse bias ≤ 5.5 V | well rail open | report it |
+| OUT.1 with 1 nF external; R/C skews; mismatch Monte Carlo | additional points | run them; report separately from the grade |
+| **D2** switch drive | not shown to deliver | free to change, by a new record |
+| **D3** well bias | **no circuit meets SOA.2** (below) | blocks an SOA.2 pass |
+| **D4** regulation, **D5** start-up and shutdown | unverified | starting point only |
+| **D6** sizing and Appendix C | margins negative or thin (below) | starting point only |
+
+## Disposition of the specification §7 review items
+
+| § 7 | Item | Disposition | Effect on issue #3 |
+|---|---|---|---|
+| 1 | 5 mA efficiency | EFF.1 ratified unchanged at both loads; the layout lever stays unproven | must measure; a miss is `unmet` |
+| 2 | reference source | the pin condition (IN.3) is ratified; choosing a source is deferred | grade with an ideal source behind ≤ 1 kΩ |
+| 3 | clock range | deferred (D6) | measure the loaded crossing before fixing an oscillator |
+| 4 | output-switch drive | deferred (D2) | free to choose |
+| 5 | junction polarity | SOA.2 ratified at ≤ 0 V; D3 deferred (#34) | cannot pass SOA.2 until a well circuit exists |
+| 6 | proposed rows | IN.3 and SOA.5 ratified; the others stay proposed | as the table above |
+| 7 | start-up under load | ST.1 ratified at no load; a loaded bound is deferred with ST.2 | record loaded start-up time |
+| 8 | off-die flying capacitors | not supported: AREA.1 counts on-die capacitors | on-die only |
+| 9 | 15 mA stretch | a goal only | does not gate |
+| 10 | high line and restart | open; OUT.1, OUT.2 and the SOA rows keep the full 3.63 V and every state | must show delivery and restart |
+
+## Validation of the worked sizing
+
+`python3 sim/probes/spec-0001/sizing.py` reproduces the first packet and the
+low-line screen.
+[`python3 sim/probes/spec-0002/validate_sizing.py`](../../sim/probes/spec-0002/validate_sizing.py)
+re-derives the rest from D6's equations and A.1: x = 0.1068, y = 0.1283,
+`R_out` = 52.78 Ω, `I_del` = 10.380 mA, 9.346 / 10.082 mW of fixed power,
+59.04 / 65.72 % efficiency and 0.50 + 0.05 mm² of MiM. No arithmetic or unit
+error was found. This validates the arithmetic, not the model's assumptions.
+
+Traceability of the sizing inputs:
+
+| Quantity | Value | Where it comes from |
+|---|---|---|
+| flying capacitance, clock | 2 × 500 pF, 24 MHz | **chosen**; checked against D6 equations 3 and 6 |
+| MiM density | 2 fF/µm² | PDK model (specification §3.2) |
+| switch W / L | NMOS 1500 / 0.5 µm, PMOS 1000 / 0.5 µm | **chosen** W; L as characterized (B.8, `sim/device-char/`) |
+| PMOS on-resistance, N0 | 5.05 kΩ·µm | B.8; re-measured 5.053 in `sim/device-char/results/ron.csv` |
+| NMOS on-resistance, N0 | 9.59 kΩ·µm at `VGS` 1.7 V | B.8 |
+| driver resistance | 10 Ω per leg | **assumed**; no driver W / L exists |
+| gate capacitance | 1.69 / 1.54 fF/µm | B.8 at 1.7 V |
+| handover, auxiliary and controller loads | 4 ns, 10 µA, 0.62 mW, 0.2 mA | **assumed** |
+| plate parasitics | α_bp 2 %, α_fn 1 % | **assumed**; extraction below |
+
+## Evidence since record 0001
+
+- **Plate parasitics.** The extraction record
+  [`20261225-101332-a798840b`](../../layout/mim_parasitics/reports/20261225-101332-a798840b/findings.md)
+  gives 0.931 % bottom-plate for a bare 30 µm plate, nominal interconnect
+  corner, not silicon. At that ratio, and α_fn held at 1 %, the same
+  analytical model gives 61.5 / 67.4 % and still misses the low-line rail
+  limit (required 2.956 V against 2.920 V). At α_bp = 1.5 % the 5 mA figure
+  is 60.16 %, a margin of 0.16 point. Routed plates are not extracted.
+- **Switch charge.** `sim/device-char/` measures 7.13 fC/µm of PMOS gate
+  charge to 5 V at `tt` 27 °C (`VBS` = 0), below the 7.7 fC/µm that D6's
+  constant capacitance implies. The sizing does not credit this.
+- **Well bias.** In `sim/well-bias/results/`, none of the selectors tried
+  meets 0 V: every candidate fails at 45 of 45 corners in the start-up,
+  restart and collapse scenarios that ran it. The bench uses prescribed
+  ideal waveforms, its steady scenario has no record, and it is not
+  exhaustive. It supersedes no decision; it shows D3 is open.
+
+## Risks carried into the ratified rows
+
+These supersede nothing in record 0001; its evidence stands as written.
+
+| Risk | Figure | Kind of evidence |
+|---|---|---|
+| EFF.1 at 5 mA | 59.0 % against 60 % | analytical model |
+| Low-line delivery | 21.764 MHz clock needed, 19.2 MHz stacked | analytical model |
+| High-line delivery | fixed-bias model needs 1.586 V of transfer drive, cap 0.75 V | analytical model |
+| Nominal delivery | 10.11 mA of 10.38 mA; 10.015 mA with a separate well feed (B.7, B.9) | circuit-fragment probes |
+| SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.6, B.7) | circuit-fragment probes |
+| Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
+| AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
+| 15 mA stretch | needs 0.812 / 1.043 V of transfer drive, cap 0.75 V | analytical model |
+
+SOA.2 is ratified at 0 V in the knowledge that no tried circuit meets it.
+That is not a waiver: a circuit with a positive peak fails. Changing the bound
+needs a new record and both reviews.
+
+## Consequences
+
+- Issue #3 can grade IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1, AREA.1 and
+  SOA.1–3 and SOA.5. It treats D2–D6 as a starting design, not a requirement.
+- Issue #1 stays open for the items under "Still proposed".
+- Nothing under `sim/` or `layout/` is superseded.

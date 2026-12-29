@@ -52,7 +52,14 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using sky130, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification
+
+**Partially ratified** (record
+[0002](spec/decision-records/0002-partial-ratification.md)): the target column
+below is binding once that record has merged, in the conditions of
+[`spec/target-spec.md`](spec/target-spec.md). Stretch values are goals and gate
+nothing. Additional bounds there marked `proposed` are not binding. No row is
+met: nothing has been designed or measured.
 
 | Parameter | Target | Stretch |
 |---|---|---|
@@ -64,7 +71,12 @@ using sky130, not just this repo.
 | Startup settling time (`EN` rising to `VOUT` within `±4%`, `C_OUT = 100 pF` on-die / `1 nF` test load) & inrush current | `t_start <= 50 µs` (`C_LOAD = 1 nF`), peak device `|V_GS|, |V_GD| <= 5.5 V` and `|V_DS| <= 10.5 V` | — |
 | Shutdown leakage (`EN = 0`, `27 °C`) & post-layout macro area | `I_Q,off <= 1 µA`; `Area <= 0.65 mm²` | `Area <= 0.45 mm²` |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
+Where the table is terse, the ratified reading is: output voltage is the time
+mean at 0, 5 and 10 mA with 100 nF external, under a 5.20 V instantaneous
+ceiling; efficiency passes at both 5 and 10 mA; start-up is graded at no load;
+shutdown current at 27 °C and 3.3 V across the five process sections.
+
+Issue #1 stays open for the proposed items. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned
 instructions and record their reviews against the PR's current head; the
 operator then ratifies, and the `2am/ratification` status turns green. The

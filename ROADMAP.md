@@ -16,7 +16,7 @@ gap it hits in klayout-tools is filed against the tool
 The 45 PVT corners are the grid the schematic is characterised on, not a
 blanket pass condition for every row. #3 sweeps the whole grid and runs the
 SOA audit on every device at every corner. Each row is then graded where the
-[README table](README.md#target-specification-draft--engineering-to-ratify-see-issue-1)
+[README table](README.md#target-specification)
 puts it: output regulation and load capability across all 45 corners, but
 peak efficiency at `VIN` = 3.3 V, `tt`, 27 °C and 5–10 mA, and shutdown
 leakage at 27 °C. A grid point outside a row's stated conditions is recorded
@@ -28,7 +28,7 @@ record under #1, not to this file.
 Status as of 2026-12-21, `main` @ `cc7d112`; the layout-smoke and DRC text was
 updated on 2026-12-25 (#15). This file orders the work. It is
 not evidence and not the spec: the target rows live in the
-[README](README.md#target-specification-draft--engineering-to-ratify-see-issue-1)
+[README](README.md#target-specification)
 until `spec/` is ratified, the rules for changing them live in
 [CLAUDE.md](CLAUDE.md), and the records live under `sim/` and
 `layout/smoke/reports/`. `WORK_PLAN.md` is a generated snapshot of the
@@ -60,8 +60,10 @@ Done and evidenced on `main`:
 
 Not done:
 
-- **No ratified spec.** The README table is a draft; [spec/](spec/README.md)
-  is a placeholder on `main`.
+- **Spec only partly ratified** (2026-12-29,
+  [record 0002](spec/decision-records/0002-partial-ratification.md)): the
+  seven README rows and the core SOA rules; sizing, well bias and the added
+  bounds stay proposed under #1.
 - **No schematic** ([design/](design/README.md)), so no simulation record for
   the block: the 45-corner grid has been composed but never executed
   ([sim/README.md](sim/README.md), PR #5 "Gap").
