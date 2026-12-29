@@ -1,0 +1,132 @@
+{
+ "units": {
+  "ron": "ohm*um",
+  "charge": "fC/um (magnitude)",
+  "total_width_um": 100.0,
+  "length_um": 0.5
+ },
+ "finger_width_um": {
+  "reference": 25.0,
+  "check": 5.0
+ },
+ "charge_numerics": {
+  "corner": [
+   "ss",
+   125.0,
+   2.97
+  ],
+  "time_step_over_10": {
+   "largest_change_pct": 0.0212802,
+   "measurement": "ig_qd_p_b0m_1000m"
+  },
+  "ramp_time_times_10": {
+   "largest_change_pct": 1.41573,
+   "measurement": "id_qd_n_b0m_5500m"
+  }
+ },
+ "width_scaling_ron_ratio_check_over_reference": {
+  "nfet": {
+   "all_vgs": {
+    "min_ratio": 0.94027,
+    "max_ratio": 1.1689,
+    "largest_deviation_at": {
+     "vgs_v": 1.5,
+     "vsb": "vin",
+     "corner": [
+      "fs",
+      -40.0,
+      3.63
+     ]
+    }
+   },
+   "vgs_ge_2p97": {
+    "min_ratio": 0.957203,
+    "max_ratio": 1.00227,
+    "largest_deviation_at": {
+     "vgs_v": 5.5,
+     "vsb": "vin",
+     "corner": [
+      "ff",
+      125.0,
+      3.63
+     ]
+    }
+   },
+   "vgs_ge_4p5": {
+    "min_ratio": 0.957203,
+    "max_ratio": 0.995083,
+    "largest_deviation_at": {
+     "vgs_v": 5.5,
+     "vsb": "vin",
+     "corner": [
+      "ff",
+      125.0,
+      3.63
+     ]
+    }
+   }
+  },
+  "pfet": {
+   "all_vgs": {
+    "min_ratio": 0.339155,
+    "max_ratio": 1.05201,
+    "largest_deviation_at": {
+     "vgs_v": 1.5,
+     "vsb": "vin",
+     "corner": [
+      "tt",
+      -40.0,
+      3.63
+     ]
+    }
+   },
+   "vgs_ge_2p97": {
+    "min_ratio": 1.0181,
+    "max_ratio": 1.05201,
+    "largest_deviation_at": {
+     "vgs_v": 3.63,
+     "vsb": "vin",
+     "corner": [
+      "ss",
+      -40.0,
+      3.63
+     ]
+    }
+   },
+   "vgs_ge_4p5": {
+    "min_ratio": 1.0181,
+    "max_ratio": 1.05107,
+    "largest_deviation_at": {
+     "vgs_v": 4.5,
+     "vsb": "vin",
+     "corner": [
+      "ss",
+      -40.0,
+      3.63
+     ]
+    }
+   }
+  }
+ },
+ "provenance": {
+  "ron": {
+   "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+   "ngspice": "ngspice-47 : Circuit level simulation program",
+   "jobs": [
+    "klt-sim-0abd23c4923c",
+    "klt-sim-22c0c0d6a2be"
+   ],
+   "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84"
+  },
+  "charge": {
+   "pdk": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+   "ngspice": "ngspice-47 : Circuit level simulation program",
+   "jobs": [
+    "klt-sim-bb5bcf348708",
+    "klt-sim-f490f5b33506",
+    "klt-sim-cb5709b8160d"
+   ],
+   "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84"
+  }
+ }
+}

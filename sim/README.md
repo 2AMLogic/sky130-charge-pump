@@ -7,12 +7,14 @@ capacitors and poly resistors, and the transient SOA checker.
 
 Nothing here is a result for the block: no schematic exists yet (the design
 is the topology issue's), so no sim record has been written and no number
-below is evidence. What exists is the machinery to produce records, and the
+below is evidence. (`device-char/` is measured device data, with its own
+reports; it grades no spec row.) What exists is the machinery to produce records, and the
 proof that it reads what it claims to.
 
 | Path | What it is |
 |---|---|
 | `harness/` | Generic sim-harness core (PDK resolution, five-corner sweep, deck composition, append-only evidence records) plus `soa.py` and `charge_pump.py`, this block's layer. |
+| `device-char/` | On-resistance, gate charge and drain charge per micron of the 5 V switches at all 45 corners: decks, `klt sim` reports and the reduced tables. Device data, not a result for the block. |
 | `smoke/`, `smoke-fault/` | The bring-up deck -- a cross-coupled doubler on this block's three device families, **not the pump design** -- and its twin with four DC-stressed probe devices planted beside it (the SOA checker's negative control). |
 | `tests/` | Hermetic pytest over a stand-in sky130 install: the 45-corner deck generator, the SOA checker on planted faults, the corner wiring. The live probes skip, with their reason, without the PDK or ngspice. |
 | `pdk.json` | Which sky130 install and model library the harness resolves (`libs.tech/combined/sky130.lib.spice`). |
