@@ -1,0 +1,51 @@
+{
+ "netlist": "b8-gatecap.spice",
+ "engine": "ngspice",
+ "backend": "local",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "temperature_c": [
+   27.0
+  ],
+  "temperature_param": "temp_c",
+  "params": {
+   "vdd_val": [
+    3.3
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "ac",
+  "args": "lin 1 1e6 1e6"
+ },
+ "measurements": [
+  {
+   "name": "cg_n_f_per_um",
+   "unit": "SI",
+   "expr": "abs(imag(i(vgn)[0]))/(6.28318530718e6*100)"
+  },
+  {
+   "name": "cg_p_f_per_um",
+   "unit": "SI",
+   "expr": "abs(imag(i(vgp)[0]))/(6.28318530718e6*100)"
+  }
+ ],
+ "options": {
+  "ngspice_init": [
+   "set ngbehavior=hsa",
+   "set num_threads=1",
+   "option klu",
+   "set numdgt=10",
+   "set measureprec=10"
+  ],
+  "timeout_s": 120,
+  "keep_artifacts": true,
+  "threads_per_worker": 1
+ }
+}

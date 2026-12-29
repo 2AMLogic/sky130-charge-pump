@@ -1,0 +1,1241 @@
+{
+ "netlist": "check-fine.spice",
+ "engine": "ngspice",
+ "backend": "local",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "ss"
+  ],
+  "temperature_c": [
+   125.0
+  ],
+  "temperature_param": "temp_c",
+  "params": {
+   "vdd_val": [
+    2.97
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "0.005n 101n 0 0.005n"
+ },
+ "measurements": [
+  {
+   "name": "ig_qg_n_b0m_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b0m_2000m integ i(vgqg_n_b0m) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_n_b0m_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b0m_2000m integ i(vdqg_n_b0m) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_n_b0m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b0m_2970m integ i(vgqg_n_b0m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_n_b0m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b0m_2970m integ i(vdqg_n_b0m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_n_b0m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b0m_3300m integ i(vgqg_n_b0m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_n_b0m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b0m_3300m integ i(vdqg_n_b0m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_n_b0m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b0m_3630m integ i(vgqg_n_b0m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_n_b0m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b0m_3630m integ i(vdqg_n_b0m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_n_b0m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b0m_5000m integ i(vgqg_n_b0m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_n_b0m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b0m_5000m integ i(vdqg_n_b0m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_n_b0m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b0m_5500m integ i(vgqg_n_b0m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_n_b0m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b0m_5500m integ i(vdqg_n_b0m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_n_b0m_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b0m_1000m integ i(vgqd_n_b0m) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_n_b0m_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b0m_1000m integ i(vdqd_n_b0m) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_n_b0m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b0m_2970m integ i(vgqd_n_b0m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_n_b0m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b0m_2970m integ i(vdqd_n_b0m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_n_b0m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b0m_3300m integ i(vgqd_n_b0m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_n_b0m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b0m_3300m integ i(vdqd_n_b0m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_n_b0m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b0m_3630m integ i(vgqd_n_b0m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_n_b0m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b0m_3630m integ i(vdqd_n_b0m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_n_b0m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b0m_5000m integ i(vgqd_n_b0m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_n_b0m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b0m_5000m integ i(vdqd_n_b0m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_n_b0m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b0m_5500m integ i(vgqd_n_b0m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_n_b0m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b0m_5500m integ i(vdqd_n_b0m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_n_b500m_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b500m_2000m integ i(vgqg_n_b500m) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_n_b500m_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b500m_2000m integ i(vdqg_n_b500m) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_n_b500m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b500m_2970m integ i(vgqg_n_b500m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_n_b500m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b500m_2970m integ i(vdqg_n_b500m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_n_b500m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b500m_3300m integ i(vgqg_n_b500m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_n_b500m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b500m_3300m integ i(vdqg_n_b500m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_n_b500m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b500m_3630m integ i(vgqg_n_b500m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_n_b500m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b500m_3630m integ i(vdqg_n_b500m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_n_b500m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b500m_5000m integ i(vgqg_n_b500m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_n_b500m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b500m_5000m integ i(vdqg_n_b500m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_n_b500m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b500m_5500m integ i(vgqg_n_b500m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_n_b500m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b500m_5500m integ i(vdqg_n_b500m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_n_b500m_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b500m_1000m integ i(vgqd_n_b500m) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_n_b500m_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b500m_1000m integ i(vdqd_n_b500m) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_n_b500m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b500m_2970m integ i(vgqd_n_b500m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_n_b500m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b500m_2970m integ i(vdqd_n_b500m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_n_b500m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b500m_3300m integ i(vgqd_n_b500m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_n_b500m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b500m_3300m integ i(vdqd_n_b500m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_n_b500m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b500m_3630m integ i(vgqd_n_b500m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_n_b500m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b500m_3630m integ i(vdqd_n_b500m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_n_b500m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b500m_5000m integ i(vgqd_n_b500m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_n_b500m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b500m_5000m integ i(vdqd_n_b500m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_n_b500m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b500m_5500m integ i(vgqd_n_b500m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_n_b500m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b500m_5500m integ i(vdqd_n_b500m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_n_b1000m_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b1000m_2000m integ i(vgqg_n_b1000m) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_n_b1000m_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b1000m_2000m integ i(vdqg_n_b1000m) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_n_b1000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b1000m_2970m integ i(vgqg_n_b1000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_n_b1000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b1000m_2970m integ i(vdqg_n_b1000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_n_b1000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b1000m_3300m integ i(vgqg_n_b1000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_n_b1000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b1000m_3300m integ i(vdqg_n_b1000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_n_b1000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b1000m_3630m integ i(vgqg_n_b1000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_n_b1000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b1000m_3630m integ i(vdqg_n_b1000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_n_b1000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b1000m_5000m integ i(vgqg_n_b1000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_n_b1000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b1000m_5000m integ i(vdqg_n_b1000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_n_b1000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b1000m_5500m integ i(vgqg_n_b1000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_n_b1000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b1000m_5500m integ i(vdqg_n_b1000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_n_b1000m_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b1000m_1000m integ i(vgqd_n_b1000m) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_n_b1000m_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b1000m_1000m integ i(vdqd_n_b1000m) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_n_b1000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b1000m_2970m integ i(vgqd_n_b1000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_n_b1000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b1000m_2970m integ i(vdqd_n_b1000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_n_b1000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b1000m_3300m integ i(vgqd_n_b1000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_n_b1000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b1000m_3300m integ i(vdqd_n_b1000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_n_b1000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b1000m_3630m integ i(vgqd_n_b1000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_n_b1000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b1000m_3630m integ i(vdqd_n_b1000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_n_b1000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b1000m_5000m integ i(vgqd_n_b1000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_n_b1000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b1000m_5000m integ i(vdqd_n_b1000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_n_b1000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b1000m_5500m integ i(vgqd_n_b1000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_n_b1000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b1000m_5500m integ i(vdqd_n_b1000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_n_b2000m_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b2000m_2000m integ i(vgqg_n_b2000m) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_n_b2000m_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b2000m_2000m integ i(vdqg_n_b2000m) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_n_b2000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b2000m_2970m integ i(vgqg_n_b2000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_n_b2000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b2000m_2970m integ i(vdqg_n_b2000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_n_b2000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b2000m_3300m integ i(vgqg_n_b2000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_n_b2000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b2000m_3300m integ i(vdqg_n_b2000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_n_b2000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b2000m_3630m integ i(vgqg_n_b2000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_n_b2000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b2000m_3630m integ i(vdqg_n_b2000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_n_b2000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b2000m_5000m integ i(vgqg_n_b2000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_n_b2000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b2000m_5000m integ i(vdqg_n_b2000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_n_b2000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_b2000m_5500m integ i(vgqg_n_b2000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_n_b2000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_b2000m_5500m integ i(vdqg_n_b2000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_n_b2000m_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b2000m_1000m integ i(vgqd_n_b2000m) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_n_b2000m_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b2000m_1000m integ i(vdqd_n_b2000m) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_n_b2000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b2000m_2970m integ i(vgqd_n_b2000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_n_b2000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b2000m_2970m integ i(vdqd_n_b2000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_n_b2000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b2000m_3300m integ i(vgqd_n_b2000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_n_b2000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b2000m_3300m integ i(vdqd_n_b2000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_n_b2000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b2000m_3630m integ i(vgqd_n_b2000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_n_b2000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b2000m_3630m integ i(vdqd_n_b2000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_n_b2000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b2000m_5000m integ i(vgqd_n_b2000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_n_b2000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b2000m_5000m integ i(vdqd_n_b2000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_n_b2000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_b2000m_5500m integ i(vgqd_n_b2000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_n_b2000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_b2000m_5500m integ i(vdqd_n_b2000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_n_bvin_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_bvin_2000m integ i(vgqg_n_bvin) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_n_bvin_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_bvin_2000m integ i(vdqg_n_bvin) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_n_bvin_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_bvin_2970m integ i(vgqg_n_bvin) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_n_bvin_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_bvin_2970m integ i(vdqg_n_bvin) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_n_bvin_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_bvin_3300m integ i(vgqg_n_bvin) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_n_bvin_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_bvin_3300m integ i(vdqg_n_bvin) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_n_bvin_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_bvin_3630m integ i(vgqg_n_bvin) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_n_bvin_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_bvin_3630m integ i(vdqg_n_bvin) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_n_bvin_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_bvin_5000m integ i(vgqg_n_bvin) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_n_bvin_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_bvin_5000m integ i(vdqg_n_bvin) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_n_bvin_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_n_bvin_5500m integ i(vgqg_n_bvin) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_n_bvin_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_n_bvin_5500m integ i(vdqg_n_bvin) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_n_bvin_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_bvin_1000m integ i(vgqd_n_bvin) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_n_bvin_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_bvin_1000m integ i(vdqd_n_bvin) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_n_bvin_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_bvin_2970m integ i(vgqd_n_bvin) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_n_bvin_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_bvin_2970m integ i(vdqd_n_bvin) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_n_bvin_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_bvin_3300m integ i(vgqd_n_bvin) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_n_bvin_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_bvin_3300m integ i(vdqd_n_bvin) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_n_bvin_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_bvin_3630m integ i(vgqd_n_bvin) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_n_bvin_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_bvin_3630m integ i(vdqd_n_bvin) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_n_bvin_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_bvin_5000m integ i(vgqd_n_bvin) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_n_bvin_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_bvin_5000m integ i(vdqd_n_bvin) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_n_bvin_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_n_bvin_5500m integ i(vgqd_n_bvin) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_n_bvin_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_n_bvin_5500m integ i(vdqd_n_bvin) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_p_b0m_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b0m_2000m integ i(vgqg_p_b0m) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_p_b0m_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b0m_2000m integ i(vdqg_p_b0m) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_p_b0m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b0m_2970m integ i(vgqg_p_b0m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_p_b0m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b0m_2970m integ i(vdqg_p_b0m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_p_b0m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b0m_3300m integ i(vgqg_p_b0m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_p_b0m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b0m_3300m integ i(vdqg_p_b0m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_p_b0m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b0m_3630m integ i(vgqg_p_b0m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_p_b0m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b0m_3630m integ i(vdqg_p_b0m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_p_b0m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b0m_5000m integ i(vgqg_p_b0m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_p_b0m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b0m_5000m integ i(vdqg_p_b0m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_p_b0m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b0m_5500m integ i(vgqg_p_b0m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_p_b0m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b0m_5500m integ i(vdqg_p_b0m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_p_b0m_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b0m_1000m integ i(vgqd_p_b0m) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_p_b0m_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b0m_1000m integ i(vdqd_p_b0m) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_p_b0m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b0m_2970m integ i(vgqd_p_b0m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_p_b0m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b0m_2970m integ i(vdqd_p_b0m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_p_b0m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b0m_3300m integ i(vgqd_p_b0m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_p_b0m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b0m_3300m integ i(vdqd_p_b0m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_p_b0m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b0m_3630m integ i(vgqd_p_b0m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_p_b0m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b0m_3630m integ i(vdqd_p_b0m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_p_b0m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b0m_5000m integ i(vgqd_p_b0m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_p_b0m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b0m_5000m integ i(vdqd_p_b0m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_p_b0m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b0m_5500m integ i(vgqd_p_b0m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_p_b0m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b0m_5500m integ i(vdqd_p_b0m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_p_b500m_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b500m_2000m integ i(vgqg_p_b500m) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_p_b500m_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b500m_2000m integ i(vdqg_p_b500m) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_p_b500m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b500m_2970m integ i(vgqg_p_b500m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_p_b500m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b500m_2970m integ i(vdqg_p_b500m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_p_b500m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b500m_3300m integ i(vgqg_p_b500m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_p_b500m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b500m_3300m integ i(vdqg_p_b500m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_p_b500m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b500m_3630m integ i(vgqg_p_b500m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_p_b500m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b500m_3630m integ i(vdqg_p_b500m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_p_b500m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b500m_5000m integ i(vgqg_p_b500m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_p_b500m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b500m_5000m integ i(vdqg_p_b500m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_p_b500m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b500m_5500m integ i(vgqg_p_b500m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_p_b500m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b500m_5500m integ i(vdqg_p_b500m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_p_b500m_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b500m_1000m integ i(vgqd_p_b500m) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_p_b500m_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b500m_1000m integ i(vdqd_p_b500m) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_p_b500m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b500m_2970m integ i(vgqd_p_b500m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_p_b500m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b500m_2970m integ i(vdqd_p_b500m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_p_b500m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b500m_3300m integ i(vgqd_p_b500m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_p_b500m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b500m_3300m integ i(vdqd_p_b500m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_p_b500m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b500m_3630m integ i(vgqd_p_b500m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_p_b500m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b500m_3630m integ i(vdqd_p_b500m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_p_b500m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b500m_5000m integ i(vgqd_p_b500m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_p_b500m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b500m_5000m integ i(vdqd_p_b500m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_p_b500m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b500m_5500m integ i(vgqd_p_b500m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_p_b500m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b500m_5500m integ i(vdqd_p_b500m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_p_b1000m_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b1000m_2000m integ i(vgqg_p_b1000m) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_p_b1000m_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b1000m_2000m integ i(vdqg_p_b1000m) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_p_b1000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b1000m_2970m integ i(vgqg_p_b1000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_p_b1000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b1000m_2970m integ i(vdqg_p_b1000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_p_b1000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b1000m_3300m integ i(vgqg_p_b1000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_p_b1000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b1000m_3300m integ i(vdqg_p_b1000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_p_b1000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b1000m_3630m integ i(vgqg_p_b1000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_p_b1000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b1000m_3630m integ i(vdqg_p_b1000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_p_b1000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b1000m_5000m integ i(vgqg_p_b1000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_p_b1000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b1000m_5000m integ i(vdqg_p_b1000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_p_b1000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b1000m_5500m integ i(vgqg_p_b1000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_p_b1000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b1000m_5500m integ i(vdqg_p_b1000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_p_b1000m_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b1000m_1000m integ i(vgqd_p_b1000m) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_p_b1000m_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b1000m_1000m integ i(vdqd_p_b1000m) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_p_b1000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b1000m_2970m integ i(vgqd_p_b1000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_p_b1000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b1000m_2970m integ i(vdqd_p_b1000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_p_b1000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b1000m_3300m integ i(vgqd_p_b1000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_p_b1000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b1000m_3300m integ i(vdqd_p_b1000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_p_b1000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b1000m_3630m integ i(vgqd_p_b1000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_p_b1000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b1000m_3630m integ i(vdqd_p_b1000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_p_b1000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b1000m_5000m integ i(vgqd_p_b1000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_p_b1000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b1000m_5000m integ i(vdqd_p_b1000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_p_b1000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b1000m_5500m integ i(vgqd_p_b1000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_p_b1000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b1000m_5500m integ i(vdqd_p_b1000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_p_b2000m_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b2000m_2000m integ i(vgqg_p_b2000m) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_p_b2000m_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b2000m_2000m integ i(vdqg_p_b2000m) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_p_b2000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b2000m_2970m integ i(vgqg_p_b2000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_p_b2000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b2000m_2970m integ i(vdqg_p_b2000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_p_b2000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b2000m_3300m integ i(vgqg_p_b2000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_p_b2000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b2000m_3300m integ i(vdqg_p_b2000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_p_b2000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b2000m_3630m integ i(vgqg_p_b2000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_p_b2000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b2000m_3630m integ i(vdqg_p_b2000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_p_b2000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b2000m_5000m integ i(vgqg_p_b2000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_p_b2000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b2000m_5000m integ i(vdqg_p_b2000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_p_b2000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_b2000m_5500m integ i(vgqg_p_b2000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_p_b2000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_b2000m_5500m integ i(vdqg_p_b2000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_p_b2000m_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b2000m_1000m integ i(vgqd_p_b2000m) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_p_b2000m_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b2000m_1000m integ i(vdqd_p_b2000m) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_p_b2000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b2000m_2970m integ i(vgqd_p_b2000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_p_b2000m_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b2000m_2970m integ i(vdqd_p_b2000m) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_p_b2000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b2000m_3300m integ i(vgqd_p_b2000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_p_b2000m_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b2000m_3300m integ i(vdqd_p_b2000m) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_p_b2000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b2000m_3630m integ i(vgqd_p_b2000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_p_b2000m_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b2000m_3630m integ i(vdqd_p_b2000m) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_p_b2000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b2000m_5000m integ i(vgqd_p_b2000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_p_b2000m_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b2000m_5000m integ i(vdqd_p_b2000m) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_p_b2000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_b2000m_5500m integ i(vgqd_p_b2000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_p_b2000m_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_b2000m_5500m integ i(vdqd_p_b2000m) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qg_p_bvin_2000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_bvin_2000m integ i(vgqg_p_bvin) from=1n to=37.36364n"
+  },
+  {
+   "name": "id_qg_p_bvin_2000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_bvin_2000m integ i(vdqg_p_bvin) from=1n to=37.36364n"
+  },
+  {
+   "name": "ig_qg_p_bvin_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_bvin_2970m integ i(vgqg_p_bvin) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qg_p_bvin_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_bvin_2970m integ i(vdqg_p_bvin) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qg_p_bvin_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_bvin_3300m integ i(vgqg_p_bvin) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qg_p_bvin_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_bvin_3300m integ i(vdqg_p_bvin) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qg_p_bvin_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_bvin_3630m integ i(vgqg_p_bvin) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qg_p_bvin_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_bvin_3630m integ i(vdqg_p_bvin) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qg_p_bvin_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_bvin_5000m integ i(vgqg_p_bvin) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qg_p_bvin_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_bvin_5000m integ i(vdqg_p_bvin) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qg_p_bvin_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qg_p_bvin_5500m integ i(vgqg_p_bvin) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qg_p_bvin_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qg_p_bvin_5500m integ i(vdqg_p_bvin) from=1n to=101.00000n"
+  },
+  {
+   "name": "ig_qd_p_bvin_1000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_bvin_1000m integ i(vgqd_p_bvin) from=1n to=19.18182n"
+  },
+  {
+   "name": "id_qd_p_bvin_1000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_bvin_1000m integ i(vdqd_p_bvin) from=1n to=19.18182n"
+  },
+  {
+   "name": "ig_qd_p_bvin_2970m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_bvin_2970m integ i(vgqd_p_bvin) from=1n to=55.00000n"
+  },
+  {
+   "name": "id_qd_p_bvin_2970m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_bvin_2970m integ i(vdqd_p_bvin) from=1n to=55.00000n"
+  },
+  {
+   "name": "ig_qd_p_bvin_3300m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_bvin_3300m integ i(vgqd_p_bvin) from=1n to=61.00000n"
+  },
+  {
+   "name": "id_qd_p_bvin_3300m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_bvin_3300m integ i(vdqd_p_bvin) from=1n to=61.00000n"
+  },
+  {
+   "name": "ig_qd_p_bvin_3630m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_bvin_3630m integ i(vgqd_p_bvin) from=1n to=67.00000n"
+  },
+  {
+   "name": "id_qd_p_bvin_3630m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_bvin_3630m integ i(vdqd_p_bvin) from=1n to=67.00000n"
+  },
+  {
+   "name": "ig_qd_p_bvin_5000m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_bvin_5000m integ i(vgqd_p_bvin) from=1n to=91.90909n"
+  },
+  {
+   "name": "id_qd_p_bvin_5000m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_bvin_5000m integ i(vdqd_p_bvin) from=1n to=91.90909n"
+  },
+  {
+   "name": "ig_qd_p_bvin_5500m",
+   "unit": "C",
+   "spice": ".meas tran ig_qd_p_bvin_5500m integ i(vgqd_p_bvin) from=1n to=101.00000n"
+  },
+  {
+   "name": "id_qd_p_bvin_5500m",
+   "unit": "C",
+   "spice": ".meas tran id_qd_p_bvin_5500m integ i(vdqd_p_bvin) from=1n to=101.00000n"
+  }
+ ],
+ "options": {
+  "ngspice_init": [
+   "set ngbehavior=hsa",
+   "set num_threads=1",
+   "option klu",
+   "set numdgt=10",
+   "set measureprec=10"
+  ],
+  "timeout_s": 180,
+  "keep_artifacts": true,
+  "threads_per_worker": 1
+ }
+}
