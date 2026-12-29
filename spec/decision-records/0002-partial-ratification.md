@@ -39,7 +39,7 @@ is `unmet`.
 | ST.1 | `t_start` ≤ 50 µs, SOA held | all of P45 | **no load**; from 0 V and from each output pre-bias of §2; 100 pF ∥ 1 nF |
 | SD.1 | `I_Q,off` ≤ 1 µA | 27 °C, `VIN` = 3.30 V, all five process sections | `EN` = 0, no load, 100 pF ∥ 100 nF |
 | AREA.1 | ≤ 0.65 mm² | the finished DRC-clean, LVS-matched layout | flying capacitors on-die, inside the area |
-| SOA.1 | `|VGS|`, `|VGD|` ≤ 5.5 V, `|VDS|` ≤ 10.5 V | every device, P45, every state of specification §6 | — |
+| SOA.1 | `\|VGS\|`, `\|VGD\|` ≤ 5.5 V, `\|VDS\|` ≤ 10.5 V | every device, P45, every state of specification §6 | — |
 | SOA.2 | signed anode − cathode ≤ 0 V on every body, well and diode junction | as SOA.1 | — |
 | SOA.3 | `g5v0d10v5` devices only | every MOSFET | — |
 | SOA.5 | instantaneous `VOUT` ≤ 5.20 V | every transient, P45 | — |
@@ -49,14 +49,15 @@ reference sources are those of specification §2, except the points listed
 as still proposed below (R/C skews, mismatch Monte Carlo, the 1 nF OUT.1
 grade).
 
-Three readings are stated here because the README table left them open. Each
-is the stricter one:
+The README table at `cc7d112` left three readings open. Record 0002
+adopts the stricter reading of each.
 
 - EFF.1's "peak efficiency, 5–10 mA" means both loads pass. A best-of-range
   reading would let 10 mA alone pass.
 - SD.1 names a temperature and a supply but no process section; all five count.
-- OUT.1 bounds the time mean, so SOA.5 is ratified with it: the mean alone
-  would leave the instantaneous output unbounded.
+- OUT.1 bounds the time mean. SOA.5 independently limits the instantaneous
+  output. The 0.30 V drain-rise allocation is a design budget. The peak
+  remains unverified until the free-output and device traces are available.
 
 IN.3, SOA.5 and SOA.1–3 are bounds beyond the README's seven rows (SOA.1 is
 restated inside the README's start-up row). The stretch values in
@@ -100,7 +101,7 @@ specification §4 are recorded as goals: they gate no pass or fail.
 | 3 | clock range | deferred (D6) | measure the loaded crossing before fixing an oscillator |
 | 4 | output-switch drive | deferred (D2) | free to choose |
 | 5 | junction polarity | SOA.2 ratified at ≤ 0 V; D3 deferred (#34) | cannot pass SOA.2 until a well circuit exists |
-| 6 | proposed rows | IN.3 and SOA.5 ratified; the others stay proposed | as the table above |
+| 6 | proposed rows | IN.3 and SOA.5 ratified; the other additions in §7 item 6 stay proposed | as the table above |
 | 7 | start-up under load | ST.1 ratified at no load; a loaded bound is deferred with ST.2 | record loaded start-up time |
 | 8 | off-die flying capacitors | not supported: AREA.1 counts on-die capacitors | on-die only |
 | 9 | 15 mA stretch | a goal only | does not gate |
@@ -142,11 +143,11 @@ Traceability of the sizing inputs:
 - **Switch charge.** `sim/device-char/` measures 7.13 fC/µm of PMOS gate
   charge to 5 V at `tt` 27 °C (`VBS` = 0), below the 7.7 fC/µm that D6's
   constant capacitance implies. The sizing does not credit this.
-- **Well bias.** In `sim/well-bias/results/`, none of the selectors tried
-  meets 0 V: every candidate fails at 45 of 45 corners in the start-up,
-  restart and collapse scenarios that ran it. The bench uses prescribed
-  ideal waveforms, its steady scenario has no record, and it is not
-  exhaustive. It supersedes no decision; it shows D3 is open.
+- **Well bias.** The [selector results](../../sim/well-bias/results/summary.md)
+  show 0/45 junction passes for every candidate in each scenario it ran.
+  Start-up and collapse cover all five candidates. Restart omits `pump`.
+  The bench uses prescribed ideal waveforms and lacks a steady-state record.
+  D3 remains open.
 
 ## Risks carried into the ratified rows
 
@@ -158,18 +159,21 @@ These supersede nothing in record 0001; its evidence stands as written.
 | Low-line delivery | 21.764 MHz clock needed, 19.2 MHz stacked | analytical model |
 | High-line delivery | fixed-bias model needs 1.586 V of transfer drive, cap 0.75 V | analytical model |
 | Nominal delivery | 10.11 mA of 10.38 mA; 10.015 mA with a separate well feed (B.7, B.9) | circuit-fragment probes |
-| SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.6, B.7) | circuit-fragment probes |
+| SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.5–B.7); B.9 control +149.2 mV | circuit-fragment probes |
 | Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
 | AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
 | 15 mA stretch | needs 0.812 / 1.043 V of transfer drive, cap 0.75 V | analytical model |
 
-SOA.2 is ratified at 0 V in the knowledge that no tried circuit meets it.
-That is not a waiver: a circuit with a positive peak fails. Changing the bound
-needs a new record and both reviews.
+SOA.2 remains **unmet**. The operator must review the recorded failures
+before ratification. Any positive peak fails the 0 V criterion. Changing
+the bound needs a new record and both reviews.
 
 ## Consequences
 
-- Issue #3 can grade IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1, AREA.1 and
-  SOA.1–3 and SOA.5. It treats D2–D6 as a starting design, not a requirement.
+- On merge, issue #3 can grade IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1,
+  SOA.1–3 and SOA.5 on the schematic using the evidence in specification
+  §8. D2–D6 are a starting design. AREA.1 awaits the finished layout.
+- T1 items 5, 6 and 9 remain unmet pending corner results, mismatch evidence
+  and the per-row performance record.
 - Issue #1 stays open for the items under "Still proposed".
 - Nothing under `sim/` or `layout/` is superseded.

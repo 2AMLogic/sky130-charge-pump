@@ -30,8 +30,9 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Specification phase.** Device, charge-delivery and well-selector probes
+have recorded results. The complete converter has yet to be designed,
+verified or taped out.
 
 The graded T1 evidence checklist is
 [`signoff/t1-report.json`](signoff/t1-report.json): 1 of 11 items met (item 10,
@@ -54,27 +55,26 @@ using sky130, not just this repo.
 
 ## Target specification
 
-**Partially ratified** (record
-[0002](spec/decision-records/0002-partial-ratification.md)): the target column
-below is binding once that record has merged, in the conditions of
-[`spec/target-spec.md`](spec/target-spec.md). Stretch values are goals and gate
-nothing. Additional bounds there marked `proposed` are not binding. No row is
-met: nothing has been designed or measured.
+**Partially ratified** under [record 0002](spec/decision-records/0002-partial-ratification.md).
+The targets bind on merge under the conditions in
+[`spec/target-spec.md`](spec/target-spec.md). Stretch goals and proposed bounds
+are outside the grade. Every row remains **unmet** pending verification of
+the complete converter.
 
 | Parameter | Target | Stretch |
 |---|---|---|
 | Input supply (`VIN`) | 3.3 V ± 10% (`2.97–3.63 V`) across `-40 °C` to `125 °C` | `2.7–3.63 V` |
-| Regulated output voltage (`VOUT`, `I_LOAD = 0..10 mA`) | `5.00 V ± 4%` (`4.80–5.20 V`) across all 45 PVT corners | `±2.5%` |
+| Regulated output voltage (`VOUT`, `I_LOAD` = 0, 5 and 10 mA) | `5.00 V ± 4%` (`4.80–5.20 V`) across all 45 PVT corners | `±2.5%` |
 | Continuous load current capability (`I_LOAD,max`) | `>= 10 mA` across all PVT corners | `>= 15 mA` |
 | Output peak-to-peak voltage ripple (`I_LOAD = 10 mA`, on-die + `100 nF` decoupling) | `<= 60 mVpp` | `<= 30 mVpp` |
-| Peak power conversion efficiency (`VIN = 3.3 V`, `I_LOAD = 5–10 mA`, `tt`, `27 °C`) | `>= 60%` | `>= 68%` |
-| Startup settling time (`EN` rising to `VOUT` within `±4%`, `C_OUT = 100 pF` on-die / `1 nF` test load) & inrush current | `t_start <= 50 µs` (`C_LOAD = 1 nF`), peak device `|V_GS|, |V_GD| <= 5.5 V` and `|V_DS| <= 10.5 V` | — |
+| Peak power conversion efficiency (`VIN = 3.3 V`, `I_LOAD` = 5 and 10 mA, `tt`, `27 °C`) | `>= 60%` at both loads | `>= 68%` |
+| Startup settling time (`EN` rising to `VOUT` within `±4%`, `C_OUT = 100 pF` on-die / `1 nF` test load) & inrush current | `t_start <= 50 µs` (`C_LOAD = 1 nF`), peak device `\|V_GS\|, \|V_GD\| <= 5.5 V` and `\|V_DS\| <= 10.5 V` | — |
 | Shutdown leakage (`EN = 0`, `27 °C`) & post-layout macro area | `I_Q,off <= 1 µA`; `Area <= 0.65 mm²` | `Area <= 0.45 mm²` |
 
-Where the table is terse, the ratified reading is: output voltage is the time
-mean at 0, 5 and 10 mA with 100 nF external, under a 5.20 V instantaneous
-ceiling; efficiency passes at both 5 and 10 mA; start-up is graded at no load;
-shutdown current at 27 °C and 3.3 V across the five process sections.
+The output grade uses the time mean with 100 nF external decoupling. The
+instantaneous ceiling is 5.20 V. Start-up is graded at no load across all
+45 corners. Shutdown current is graded at 27 °C and 3.3 V across all five
+process sections.
 
 Issue #1 stays open for the proposed items. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned
@@ -115,8 +115,11 @@ $KLT signoff --attest 10 --inventory signoff/item10.inventory.json --check signo
 $KLT signoff --manifest signoff/block-manifest.json --check signoff/t1-report.json
 ```
 
-**Simulation:** no simulation record exists yet. The bring-up probes, which
-write no evidence, are described in [`sim/README.md`](sim/README.md).
+**Simulation** records cover [devices](sim/device-char/README.md),
+[circuit fragments](sim/probes/spec-0001/README.md) and
+[well selectors](sim/well-bias/README.md). The
+[harness](sim/README.md) also provides bring-up probes. Full-converter
+verification belongs to issue #3.
 
 ## Repo layout
 

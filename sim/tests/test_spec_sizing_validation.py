@@ -1,5 +1,6 @@
-"""Record 0002's re-derivation of record 0001 Appendix C stays reproducible."""
+"""Check record 0002's ratification scope and re-derivation of Appendix C."""
 
+import re
 import runpy
 from pathlib import Path
 
@@ -8,6 +9,22 @@ import pytest
 VALIDATE = runpy.run_path(
     str(Path(__file__).parents[1] / "probes" / "spec-0002" / "validate_sizing.py")
 )
+
+
+def test_ratification_scope_matches_the_specification():
+    spec_dir = Path(__file__).resolve().parents[2] / "spec"
+    spec = (spec_dir / "target-spec.md").read_text()
+    record = (spec_dir / "decision-records" / "0002-partial-ratification.md").read_text()
+    rows = record.split("### Rows", 1)[1].split("### Decisions", 1)[0]
+    row_id = r"^\| ([A-Z]+\.\d+) \|"
+    ratified = set(re.findall(row_id, rows, re.MULTILINE))
+    marked = set(re.findall(row_id + r".*\| RATIFIED\b", spec, re.MULTILINE))
+    assert marked == ratified
+
+    # §7 item 6 may name proposed conditions of a partially ratified row.
+    proposed = spec.split("\n6. **Proposed rows and conditions", 1)[1].split("\n7. ", 1)[0]
+    mentioned = set(re.findall(r"\b[A-Z]+\.\d+\b", proposed))
+    assert ratified & mentioned == {"OUT.1", "SD.1"}
 
 
 def test_nominal_column():

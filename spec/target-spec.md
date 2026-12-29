@@ -75,8 +75,7 @@ on-die (record 0001, D7). The test load is named per row: **100 nF** to `VSS`
 at `VOUT` (the operating decoupling: OUT.1, OUT.3, REG.*, EFF.*), **1 nF**
 (the start-up test load: ST.*), **none** (SD.2). For OUT.1, also repeat
 the same steady-state accuracy sweep with 1 nF external in parallel with
-the on-die 100 pF. This second capacitance is part of the proposed OUT.1
-grade (§7 item 6).
+the on-die 100 pF. The 1 nF OUT.1 grade stays proposed (§7 item 6).
 
 **Model set.** `sky130A` as built by open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
 — the pin `sim/toolchain.json` checks — through
@@ -93,13 +92,13 @@ of each flying capacitor (D7).
   admitted pulses and idle intervals. Report both peak-to-peak ripple
   (max − min) and the positive excursion above the mean (max − mean).
 - *Input power* `P_IN` = `V̄IN` · `ĪIN`, with `ĪIN` the charge through `VIN`
-  in the window divided by its length, so switching spikes are counted. Power
-  drawn from `VREF` is excluded from `P_IN` and reported beside it (≤ 20 µW).
-- *Reference source*: verify IN.3 at the loaded block pin relative to
-  `VSS`. In the OUT.1 reference-tolerance runs, model up to 1 kΩ of source
-  resistance and set the source to exercise the 1.188 V and 1.212 V
-  loaded-pin endpoints. Record the pin voltage and the reference current
-  and power with the block enabled.
+  in the window divided by its length, so switching spikes are counted.
+  Include the well supply, drivers and controller in the block's draw.
+  Exclude `VREF` from `P_IN` and report its power at each load (budget ≤ 20 µW).
+- *Reference source*: use an ideal external source in series with up to
+  1 kΩ. Verify IN.3 at the loaded block pin relative to `VSS`. For OUT.1,
+  set the source to exercise 1.188 V, 1.200 V and 1.212 V at the pin.
+  Record the pin voltage, reference current and power with the block enabled.
 - *Input source*: ideal, with 100 nF at the `VIN` pin. `EN` edges are 10 ns.
 - *Initial state*: `VIN` and `VREF` present and settled; `VOUT` and the flying
   nodes at 0 V; `EN` rises at t = 0. For ST.1, ST.2 and SOA, also initialize the
@@ -111,8 +110,9 @@ of each flying capacitor (D7).
 - *Averaging for peak currents*: a moving average over 100 ns.
 
 **Grading.** An N0 bound is checked at N0. An every-point bound is checked at
-all 45 and at the R/C-skewed points when the row names them. A row with no
-explicit point is an every-point row.
+all 45 points of P45. A row with no explicit point is an every-point row.
+Report the R/C skews, mismatch runs and 1 nF OUT.1 sweep separately from
+the grades in record 0002.
 
 **Mismatch Monte Carlo (proposed, §7).** OUT.1, ST.2 and SD.1 additionally
 take 200 runs at N0 and at S1 with the library's `<section>_mm` sections and a
@@ -217,7 +217,7 @@ B.8 identifies the narrower set rerun with these devices.
 | SOA.2 | every body, well and diode junction, in every analysis | Signed peak anode-minus-cathode voltage ≤ 0 V. No forward allowance. | [issue #1](https://github.com/2AMLogic/sky130-charge-pump/issues/1). A circuit whose peak exceeds 0 V is reported as failing (§7 item 5). | RATIFIED |
 | SOA.3 | any MOSFET in the block | `nfet_g5v0d10v5` or `pfet_g5v0d10v5` only | CLAUDE.md; the checker's `device_family` rule covers the controller too (§3.2) | RATIFIED |
 | SOA.4 | every MiM plate pair | ≤ 5.5 V | proposed; nothing is published (§3.1) | proposed |
-| SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving 0.30 V of drain rise leaves 5.50 − 0.30 = 5.20 V under SOA.1. Audit the actual gate-to-terminal voltages on each device (record 0001, D8). | RATIFIED |
+| SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving 0.30 V of drain rise leaves 5.50 − 0.30 = 5.20 V under SOA.1. This allocation sets a target. Measure the actual peak and each device's gate-to-terminal voltages on the same trace (record 0001, D8). | RATIFIED |
 | SOA.6 **(proposed)** | reverse bias of every MOSFET body junction, source- and drain-to-body | ≤ 5.5 V | the `VBS` model-validity range of §3.2. SOA.1 does not cover these pairs: an input NMOS drain at `VOUT` + `V_sd` = 5.20 + 0.29 = 5.490 V above the substrate leaves 10 mV. The n-well-to-substrate reverse voltage has no published bound here; the hand-written well-precharge probe reports it, the harness checker does not. | proposed |
 
 For an NMOS junction the p-substrate is the anode and the source or drain
@@ -229,8 +229,8 @@ under the specified states. Injected carriers can disturb neighboring
 nodes and drive parasitic bipolar paths. The SKY130 latch-up criteria
 also depend on layout geometry [LU]. The nA-scale currents at +0.30 V
 from the scoped model (B.8) do not establish a process-safe injected-current
-allowance for this macro. SOA.2 is a proposed polarity criterion, separate
-from layout latch-up verification.
+allowance for this macro. SOA.2 sets the junction polarity criterion.
+Layout latch-up verification is a separate check.
 
 The two CLAUDE.md bounds can be tightened in the harness's `Limits`, never
 relaxed. No tighter device-model limit than CLAUDE.md's was found; the
@@ -240,39 +240,38 @@ signed peaks with 0 V.
 
 ## 4. Target table
 
-The README's seven rows appear here as IN.1, OUT.1–3, EFF.1, ST.1, SD.1 and
-AREA.1, verbatim in value, unit, condition and stretch (SOA.1 restates the
-device limits the start-up row carries). The **Status** column says what is
-ratified (record 0002); rows marked **proposed** there bind nothing yet (§7).
-Stretch values are goals and gate no pass or fail.
+The README's seven rows map to IN.1, OUT.1–3, EFF.1, ST.1, SD.1 and AREA.1.
+SOA.1 restates the device limits in the start-up row. The **Status** column
+and record 0002 define the ratified scope. Proposed bounds (§7) and stretch
+goals are outside the grade.
 
 | ID | Parameter | Target | Stretch | Definition and condition | Status |
 |---|---|---|---|---|---|
 | IN.1 | Input supply `VIN` | 3.3 V ± 10 % (2.97–3.63 V) across −40 °C to 125 °C | 2.7–3.63 V | grid axis | RATIFIED |
 | IN.2 | Enable `EN` | 3.3 V CMOS: `VIH` ≥ 0.7·`VIN`, `VIL` ≤ 0.3·`VIN`; `EN` = 0 V is shutdown | — | input current ≤ 1 µA at either level | proposed |
 | IN.3 | Reference `VREF` | 1.200 V ± 1 % at the loaded pin, source impedance ≤ 1 kΩ | — | verify at the block pin (§2); the stretch needs ± 0.5 % there | RATIFIED |
-| OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0–10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners with 100 pF on-die ∥ 100 nF external. Additional proposed grade with 1 nF external (§2). | ± 2.5 % | Grade each capacitance at 0, 5 and 10 mA over P45, plus the two R/C skews at 10 mA, using steady-state `V̄OUT` | RATIFIED (100 nF grade; 1 nF grade and R/C skews proposed) |
-| OUT.2 | Continuous load current `I_LOAD,max` | ≥ 10 mA across all PVT corners | ≥ 15 mA | the largest `I_LOAD` at which OUT.1 still holds at each point | RATIFIED |
+| OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0, 5 and 10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners with 100 pF on-die ∥ 100 nF external | ± 2.5 % | Grade steady-state `V̄OUT` at each load and each loaded reference voltage in §2 | RATIFIED (100 nF grade). The 1 nF grade, R/C skews and mismatch runs are proposed. |
+| OUT.2 | Continuous load current `I_LOAD,max` | ≥ 10 mA across all PVT corners | ≥ 15 mA | The largest external load at which OUT.1 holds at each point. Verify at 10 mA. | RATIFIED |
 | OUT.3 | Output peak-to-peak voltage ripple | ≤ 60 mVpp at `I_LOAD` = 10 mA, on-die + 100 nF decoupling | ≤ 30 mVpp | every point; steady-state window | RATIFIED (R/C skews proposed) |
 | REG.1 **(proposed)** | Line regulation | `V̄OUT` moves ≤ ±0.5 % (25 mV) over `VIN` 2.97 → 3.63 V | — | at each load; N0 and S1; inside the OUT.1 envelope (§5) | proposed |
 | REG.2 **(proposed)** | Load regulation | `V̄OUT` moves ≤ ±0.5 % (25 mV) over `I_LOAD` 0 → 10 mA | — | at each `VIN`; N0 and S1; inside the OUT.1 envelope | proposed |
 | REG.3 **(proposed)** | Load transient | 5 ↔ 10 mA, 1 µs edges: \|Δ`VOUT`\| ≤ 150 mV, back inside the OUT.1 band within 20 µs | — | N0, S1, S3; 100 nF decoupling | proposed |
 | EFF.1 | Peak power conversion efficiency | ≥ 60 % at `VIN` = 3.3 V, `I_LOAD` = 5 mA **and** 10 mA, `tt`, 27 °C | ≥ 68 % | η = `V̄OUT`·`I_LOAD` / `P_IN` (§2); 100 nF decoupling; both loads must pass | RATIFIED |
 | EFF.2 **(proposed)** | No-load input current | `ĪIN` ≤ 1 mA at N0, ≤ 2.5 mA at every point, `EN` high, `I_LOAD` = 0 | ≤ 0.5 mA | after 1 ms at no load | proposed |
-| ST.1 | Startup settling time | `t_start` ≤ 50 µs (`C_LOAD` = 100 pF ∥ 1 nF), with peak device `VGS`, `VGD` ≤ 5.5 V and `VDS` ≤ 10.5 V | — | from `EN` crossing 0.5·`VIN` to `VOUT` entering 4.80–5.20 V and staying; every point; SOA.1–SOA.5 hold through the transient | RATIFIED (no load; SOA.4 and R/C skews proposed) |
+| ST.1 | Startup settling time | `t_start` ≤ 50 µs (`C_LOAD` = 100 pF ∥ 1 nF), with peak device `VGS`, `VGD` ≤ 5.5 V and `VDS` ≤ 10.5 V | — | No load at every point, from 0 V and each pre-bias in §2. Time from `EN` crossing 0.5·`VIN` to `VOUT` entering 4.80–5.20 V and staying there. SOA.1–3 and SOA.5 hold through the transient. | RATIFIED (no load; SOA.4 and R/C skews proposed) |
 | ST.2 **(proposed)** | Startup inrush and overshoot | `I_IN,peak` ≤ 50 mA; `VOUT` ≤ max(5.10 V, the same run's settled steady-state peak) at any time, and ≤ 5.20 V (SOA.5) | — | `C_LOAD` = 100 pF ∥ 1 nF, at no load and at 10 mA; every point; restart into 5.0 V pre-biased output included | proposed |
 | SD.1 | Shutdown leakage | `I_Q,off` ≤ 1 µA at `EN` = 0, 27 °C, `VIN` = 3.3 V | — | `ĪIN` over the last 100 µs of a 1 ms window after `EN` falls; all five process sections, no load, 100 nF external. Proposed addition: ≤ 5 µA at 125 °C, every point | RATIFIED at 27 °C; 125 °C reading proposed |
 | SD.2 **(proposed)** | Output leakage and discharge | `I(VOUT)` ≤ 1 µA with `EN` = 0 and `VOUT` held at 5.0 V, `VIN` = 3.3 V or 0 V; with `VIN` = 3.3 V and no external capacitor `VOUT` < 0.5 V within 10 µs of `EN` falling | — | `I(VOUT)` averaged over the last 100 µs of a 1 ms window after `EN` falls, so a discharge pulse of a few µs is outside it; the divider is disconnected when off. With `VIN` = 0 V nothing can discharge the on-die capacitance, and only the leakage is graded | proposed |
 | SOA.1–6 | Terminal voltages | §3.4, every point and every state of §6 (record 0001, D8) | — | §3.4 | per §3.4 |
 | AREA.1 | Post-layout macro area `Area` | ≤ 0.65 mm² | ≤ 0.45 mm² | bounding-box area of the DRC-clean, LVS-matched block, wells, guard rings and power metal included, pads and sealring excluded | RATIFIED |
 
-A provisional bound is a reasoned starting value with no external source; §7
-lists them for the reviews to accept, move or strike.
-
 ## 5. Regulation budget and the dropout screen
 
 **Accuracy allocation (OUT.1).** The ± 4 % band (± 200 mV) applies to the
-time mean. The line and load allocations fall inside that band.
+time mean. The allocations below are sizing assumptions. The combined
+effect of divider mismatch and comparator offset needs the seeded runs in
+§2 with both controls before any statistical accuracy claim. T1 item 6
+remains unmet.
 
 | Element | Allocation | Basis |
 |---|---|---|
@@ -371,8 +370,7 @@ control, not a passing block.
 
 Their dispositions at the partial ratification, and the effect of each on
 issue #3, are in
-[record 0002](decision-records/0002-partial-ratification.md). The text below
-is the analysis as reviewed.
+[record 0002](decision-records/0002-partial-ratification.md).
 
 1. **Efficiency at 5 mA.** At N0 the 2:1 charge cost leaves 8.67 mW of
    overhead for a 60 % result. With α_bp = 2 %, α_fn = 1 % the worked sizing
@@ -411,10 +409,9 @@ is the analysis as reviewed.
    candidate auxiliary rail with its own transistor implementation and
    audit the NMOS body junctions through every state. B.8–B.9 isolate the
    effect of a separately supplied well. Integration feasibility is open.
-6. **Proposed rows and conditions** (IN.3 and SOA.5 since ratified)**:** IN.2,
-   IN.3, REG.1–3, EFF.2, ST.2, SD.2, the 125 °C reading of SD.1, SOA.4,
-   SOA.5, SOA.6, the R/C-skewed points, the
-   mismatch Monte Carlo, and the additional OUT.1 steady-state grade with
+6. **Proposed rows and conditions.** IN.2, REG.1–3, EFF.2, ST.2, SD.2,
+   the 125 °C reading of SD.1, SOA.4, SOA.6, the R/C-skewed points, the
+   mismatch Monte Carlo and the additional OUT.1 steady-state grade with
    1 nF external decoupling under the same conditions as the 100 nF run.
 7. **Startup under load.** ST.1 is graded at no load; ST.2 adds 10 mA.
    Should `t_start` also be bounded with a 10 mA load from `VOUT` = 0?
@@ -445,20 +442,24 @@ and −40 to 85 °C. The 5 V TPS60140 uses an input range of 1.8–3.6 V and
 external flying capacitors, as does the REG71050.
 Use the conditions printed with the data: for example, TPS60140 Figure 14
 plots ripple against load at 2.4 V input in the 10 µF output-capacitor
-test circuit. This draft grades OUT.3 at 10 mA with 100 nF external over
+test circuit. OUT.3 is graded at 10 mA with 100 nF external over
 P45. Package dimensions give no comparable integrated-capacitor macro
 footprint. See [REG71050 electrical characteristics][REG] and
 [TPS60140 electrical characteristics and application information][TPS].
 
-The remaining market evidence depends on the implementation:
+The full converter still needs the following evidence. Issue #3 covers the
+schematic and its simulations. Record the supply, process, temperature, load
+and capacitance for each run. AREA.1 requires the finished layout.
 
 | Rows | Evidence available and still needed |
 |---|---|
-| OUT.1/OUT.2 | The original N0 held-5 V probe is 0.27 mA short. The auxiliary-well N0 fragment is 0.365 mA short. The low-line RC screen at the 5.20 V ceiling is 0.550 mA short with both plate parasitics. The SOA.2-constrained fixed-bias model at high line misses the rail cap by 0.836 V. Grade freely regulated output at 10 mA over P45 in issue #3. |
-| SOA.5, ST.2, REG.3, SD.2 | The available startup and shutdown fragments have prescribed or partial stimuli. Issue #3 needs complete pin traces for peak output and inrush during startup and pre-biased restart, the 5↔10 mA step and recovery, and powered discharge and powered/unpowered hold-up leakage. Grade startup against both the run's own settled peak rule and the 5.20 V absolute cap. |
-| IN.1–IN.3, EFF.1/EFF.2 | The N0 input-power budget is 42.346 mW at 5 mA and 76.082 mW at 10 mA. The `VREF` budget is up to 20 µW at each load, giving combined budgets of 42.366 and 76.102 mW. Measure `VIN` and `VREF` currents separately at both loads and measure the enabled no-load and EN pin currents under their own test conditions. |
-| OUT.3, REG.1/REG.2, ST.1, SD.1 | Record output decoupling, load, supply, process and temperature with the result. Startup and shutdown use the distinct conditions in §4. |
-| AREA.1 | The 0.55 mm² capacitor estimate is analytical. Bounding-box area requires the DRC-clean, LVS-matched layout and its extracted footprint. |
+| OUT.1/OUT.2 | The original N0 held-5 V probe is 0.27 mA short. The auxiliary-well N0 fragment is 0.365 mA short. The low-line RC screen at the 5.20 V ceiling is 0.550 mA short with both plate parasitics. The SOA.2-constrained fixed-bias model at high line misses the rail cap by 0.836 V. Measure the freely regulated mean over P45 at all three loads and loaded reference voltages in §2. |
+| OUT.3, REG.1/REG.2 | At 10 mA, measure maximum minus minimum on the free output over the full steady window, including skipped pulses, at every P45 corner. Record the line and load changes separately. |
+| IN.1–IN.3, EFF.1/EFF.2 | The N0 input-power budget is 42.346 mW at 5 mA and 76.082 mW at 10 mA. The `VREF` budget is up to 20 µW at each load, giving combined budgets of 42.366 and 76.102 mW. At both loads record input energy, energy delivered to the load and separate `VREF` power over the same window. Measure enabled no-load and EN pin currents under their own conditions. |
+| ST.1, ST.2 | The precharge probes cover only the handoff. Record no-load settling and stress from zero and each §2 pre-bias over P45 with 100 pF ∥ 1 nF. Report the proposed inrush and overshoot checks separately, including the comparison to the same run's settled peak. |
+| SD.1, SD.2 | The held-output probe measures isolation. For SD.1 let the output discharge with 100 nF external and measure total `VIN` charge over the last 100 µs of the 1 ms window in all five process sections. Record the powered discharge and powered and unpowered hold-up leakage separately. |
+| SOA.1–3, SOA.5, REG.3 | Use the block's own well supply. For each D8 state over P45, retain the output peak, gate-to-terminal peaks and signed junction peaks with their times from the same transient. Include first delivery, skipped pulses, load release, pre-biased restart and shutdown. Record the 5↔10 mA step and recovery for REG.3. |
+| AREA.1 | The 0.55 mm² capacitor estimate is analytical. Measure the routed macro bounding box on the DRC-clean, LVS-matched layout. |
 
 [REG]: https://www.ti.com/lit/ds/symlink/reg71050.pdf
 [TPS]: https://www.ti.com/lit/ds/symlink/tps60140.pdf
