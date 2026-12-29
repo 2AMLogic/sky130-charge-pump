@@ -1,0 +1,1202 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Reset re-loads circuit * klt sim -- generated corner deck, do not edit
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 119987
+klt_expr_begin m_tied_well_max
+m_tied_well_max = 5.0642876035e+00
+klt_expr_end
+klt_expr_begin m_tied_well_min
+m_tied_well_min = 1.0469551624e+00
+klt_expr_end
+klt_expr_begin m_tied_iw_vab_peak
+m_tied_iw_vab_peak = 2.0963395234e-01
+klt_expr_end
+klt_expr_begin m_tied_iw_vab_avg
+m_tied_iw_vab_avg = 9.7018690350e-02
+klt_expr_end
+klt_expr_begin m_tied_iw_vawtie_peak
+m_tied_iw_vawtie_peak = 2.0965270335e-01
+klt_expr_end
+klt_expr_begin m_tied_iw_vawtie_avg
+m_tied_iw_vawtie_avg = -9.702526027e-02
+klt_expr_end
+klt_expr_begin m_tied_ivout_quiet
+m_tied_ivout_quiet = -2.096338459e-01
+klt_expr_end
+klt_expr_begin m_tied_ivout_busy
+m_tied_ivout_busy = -2.960203574e-07
+klt_expr_end
+klt_expr_begin m_xsel_well_max
+m_xsel_well_max = 5.0634078113e+00
+klt_expr_end
+klt_expr_begin m_xsel_well_min
+m_xsel_well_min = 3.2238733672e+00
+klt_expr_end
+klt_expr_begin m_xsel_iw_vab_peak
+m_xsel_iw_vab_peak = 1.9522381332e-03
+klt_expr_end
+klt_expr_begin m_xsel_iw_vab_avg
+m_xsel_iw_vab_avg = -3.967926556e-06
+klt_expr_end
+klt_expr_begin m_xsel_iw_vawvin_peak
+m_xsel_iw_vawvin_peak = 6.5023740347e-05
+klt_expr_end
+klt_expr_begin m_xsel_iw_vawvin_avg
+m_xsel_iw_vawvin_avg = 3.2164668838e-06
+klt_expr_end
+klt_expr_begin m_xsel_iw_vawvout_peak
+m_xsel_iw_vawvout_peak = 9.8616799858e-05
+klt_expr_end
+klt_expr_begin m_xsel_iw_vawvout_avg
+m_xsel_iw_vawvout_avg = -1.473784713e-06
+klt_expr_end
+klt_expr_begin m_xsel_ivin_quiet
+m_xsel_ivin_quiet = 1.9359351912e-09
+klt_expr_end
+klt_expr_begin m_xsel_ivin_busy
+m_xsel_ivin_busy = -1.850300029e-12
+klt_expr_end
+klt_expr_begin m_xsel_ivout_quiet
+m_xsel_ivout_quiet = -5.640048598e-11
+klt_expr_end
+klt_expr_begin m_xsel_ivout_busy
+m_xsel_ivout_busy = -1.888845670e-09
+klt_expr_end
+klt_expr_begin m_peak_well_max
+m_peak_well_max = 5.1017157716e+00
+klt_expr_end
+klt_expr_begin m_peak_well_min
+m_peak_well_min = 2.3798957957e+00
+klt_expr_end
+klt_expr_begin m_peak_iw_vab_peak
+m_peak_iw_vab_peak = 1.1663976271e-02
+klt_expr_end
+klt_expr_begin m_peak_iw_vab_avg
+m_peak_iw_vab_avg = 5.2651718445e-03
+klt_expr_end
+klt_expr_begin m_peak_iw_vawvin_peak
+m_peak_iw_vawvin_peak = 2.0461885142e-03
+klt_expr_end
+klt_expr_begin m_peak_iw_vawvin_avg
+m_peak_iw_vawvin_avg = 9.4976692176e-04
+klt_expr_end
+klt_expr_begin m_peak_iw_vawvout_peak
+m_peak_iw_vawvout_peak = 1.4390993009e-04
+klt_expr_end
+klt_expr_begin m_peak_iw_vawvout_avg
+m_peak_iw_vawvout_avg = -2.663807883e-05
+klt_expr_end
+klt_expr_begin m_peak_iw_vawn1_peak
+m_peak_iw_vawn1_peak = 6.9354555636e-03
+klt_expr_end
+klt_expr_begin m_peak_iw_vawn1_avg
+m_peak_iw_vawn1_avg = -3.094052173e-03
+klt_expr_end
+klt_expr_begin m_peak_iw_vawn2_peak
+m_peak_iw_vawn2_peak = 6.9354657362e-03
+klt_expr_end
+klt_expr_begin m_peak_iw_vawn2_avg
+m_peak_iw_vawn2_avg = -3.172806897e-03
+klt_expr_end
+klt_expr_begin m_peak_ivin_quiet
+m_peak_ivin_quiet = 2.2106636776e-03
+klt_expr_end
+klt_expr_begin m_peak_ivin_busy
+m_peak_ivin_busy = -2.617474624e-11
+klt_expr_end
+klt_expr_begin m_peak_ivout_quiet
+m_peak_ivout_quiet = -7.257759557e-12
+klt_expr_end
+klt_expr_begin m_peak_ivout_busy
+m_peak_ivout_busy = -5.680423051e-05
+klt_expr_end
+klt_expr_begin m_hold_well_max
+m_hold_well_max = 5.1111148789e+00
+klt_expr_end
+klt_expr_begin m_hold_well_min
+m_hold_well_min = 2.3716358363e+00
+klt_expr_end
+klt_expr_begin m_hold_iw_vab_peak
+m_hold_iw_vab_peak = 1.3452827416e-02
+klt_expr_end
+klt_expr_begin m_hold_iw_vab_avg
+m_hold_iw_vab_avg = 6.0938789992e-03
+klt_expr_end
+klt_expr_begin m_hold_iw_vawvin_peak
+m_hold_iw_vawvin_peak = 2.9802950788e-05
+klt_expr_end
+klt_expr_begin m_hold_iw_vawvin_avg
+m_hold_iw_vawvin_avg = 1.4325305539e-05
+klt_expr_end
+klt_expr_begin m_hold_iw_vawvout_peak
+m_hold_iw_vawvout_peak = 5.0230526455e-07
+klt_expr_end
+klt_expr_begin m_hold_iw_vawvout_avg
+m_hold_iw_vawvout_avg = -1.845492655e-11
+klt_expr_end
+klt_expr_begin m_hold_iw_vawn1_peak
+m_hold_iw_vawn1_peak = 6.8795794649e-03
+klt_expr_end
+klt_expr_begin m_hold_iw_vawn1_avg
+m_hold_iw_vawn1_avg = -3.079872309e-03
+klt_expr_end
+klt_expr_begin m_hold_iw_vawn2_peak
+m_hold_iw_vawn2_peak = 6.8795896516e-03
+klt_expr_end
+klt_expr_begin m_hold_iw_vawn2_avg
+m_hold_iw_vawn2_avg = -3.159263829e-03
+klt_expr_end
+klt_expr_begin m_hold_ivin_quiet
+m_hold_ivin_quiet = 3.0997050504e-04
+klt_expr_end
+klt_expr_begin m_hold_ivin_busy
+m_hold_ivin_busy = -2.652410914e-10
+klt_expr_end
+klt_expr_begin m_hold_ivout_quiet
+m_hold_ivout_quiet = -7.542423876e-11
+klt_expr_end
+klt_expr_begin m_hold_ivout_busy
+m_hold_ivout_busy = -8.564619765e-10
+klt_expr_end
+klt_expr_begin m_pump_well_max
+m_pump_well_max = 6.2739484598e+00
+klt_expr_end
+klt_expr_begin m_pump_well_min
+m_pump_well_min = 4.8161591594e+00
+klt_expr_end
+klt_expr_begin m_pump_iw_vab_peak
+m_pump_iw_vab_peak = 2.2013042013e-03
+klt_expr_end
+klt_expr_begin m_pump_iw_vab_avg
+m_pump_iw_vab_avg = -8.370321557e-06
+klt_expr_end
+klt_expr_begin m_pump_iw_vawvout_peak
+m_pump_iw_vawvout_peak = 5.1903209020e-07
+klt_expr_end
+klt_expr_begin m_pump_iw_vawvout_avg
+m_pump_iw_vawvout_avg = 6.8746068504e-11
+klt_expr_end
+klt_expr_begin m_pump_iw_vawpump_peak
+m_pump_iw_vawpump_peak = 1.1333845886e-03
+klt_expr_end
+klt_expr_begin m_pump_iw_vawpump_avg
+m_pump_iw_vawpump_avg = 1.1371851319e-05
+klt_expr_end
+klt_expr_begin m_pump_ivin_quiet
+m_pump_ivin_quiet = 9.6842564344e-05
+klt_expr_end
+klt_expr_begin m_pump_ivin_busy
+m_pump_ivin_busy = 1.0501882986e-04
+klt_expr_end
+klt_expr_begin m_pump_ivout_quiet
+m_pump_ivout_quiet = -1.559614211e-10
+klt_expr_end
+klt_expr_begin m_pump_ivout_busy
+m_pump_ivout_busy = -5.671689103e-09
+klt_expr_end
+klt_expr_begin m_soa_p0_min
+m_soa_p0_min = -5.111114879e+00
+klt_expr_end
+klt_expr_begin m_soa_p0_max
+m_soa_p0_max = -2.371635836e+00
+klt_expr_end
+klt_expr_begin m_soa_p1_min
+m_soa_p1_min = -5.101715772e+00
+klt_expr_end
+klt_expr_begin m_soa_p1_max
+m_soa_p1_max = -2.379895796e+00
+klt_expr_end
+klt_expr_begin m_soa_p2_min
+m_soa_p2_min = -6.273948460e+00
+klt_expr_end
+klt_expr_begin m_soa_p2_max
+m_soa_p2_max = -4.816159159e+00
+klt_expr_end
+klt_expr_begin m_soa_p3_min
+m_soa_p3_min = -5.064287603e+00
+klt_expr_end
+klt_expr_begin m_soa_p3_max
+m_soa_p3_max = -1.046955162e+00
+klt_expr_end
+klt_expr_begin m_soa_p4_min
+m_soa_p4_min = -5.063407811e+00
+klt_expr_end
+klt_expr_begin m_soa_p4_max
+m_soa_p4_max = -3.223873367e+00
+klt_expr_end
+klt_expr_begin m_soa_p5_min
+m_soa_p5_min = -3.301824657e+00
+klt_expr_end
+klt_expr_begin m_soa_p5_max
+m_soa_p5_max = -3.282675037e+00
+klt_expr_end
+klt_expr_begin m_soa_p6_min
+m_soa_p6_min = -3.441767295e+00
+klt_expr_end
+klt_expr_begin m_soa_p6_max
+m_soa_p6_max = 3.8092724021e-02
+klt_expr_end
+klt_expr_begin m_soa_p7_min
+m_soa_p7_min = -3.474638096e+00
+klt_expr_end
+klt_expr_begin m_soa_p7_max
+m_soa_p7_max = 6.5087058317e-02
+klt_expr_end
+klt_expr_begin m_soa_p8_min
+m_soa_p8_min = -3.375183727e+00
+klt_expr_end
+klt_expr_begin m_soa_p8_max
+m_soa_p8_max = 7.3708367518e-02
+klt_expr_end
+klt_expr_begin m_soa_p9_min
+m_soa_p9_min = -5.197534734e+00
+klt_expr_end
+klt_expr_begin m_soa_p9_max
+m_soa_p9_max = -4.138556997e+00
+klt_expr_end
+klt_expr_begin m_soa_p10_min
+m_soa_p10_min = -4.205105596e+00
+klt_expr_end
+klt_expr_begin m_soa_p10_max
+m_soa_p10_max = -3.555708796e+00
+klt_expr_end
+klt_expr_begin m_soa_p11_min
+m_soa_p11_min = -6.401094524e+00
+klt_expr_end
+klt_expr_begin m_soa_p11_max
+m_soa_p11_max = -2.752564919e+00
+klt_expr_end
+klt_expr_begin m_soa_p12_min
+m_soa_p12_min = -6.464380996e+00
+klt_expr_end
+klt_expr_begin m_soa_p12_max
+m_soa_p12_max = -2.441013663e+00
+klt_expr_end
+klt_expr_begin m_soa_p13_min
+m_soa_p13_min = -3.330336695e+00
+klt_expr_end
+klt_expr_begin m_soa_p13_max
+m_soa_p13_max = 1.6438833540e-02
+klt_expr_end
+klt_expr_begin m_soa_p14_min
+m_soa_p14_min = -3.340006040e+00
+klt_expr_end
+klt_expr_begin m_soa_p14_max
+m_soa_p14_max = 1.6559361830e-02
+klt_expr_end
+klt_expr_begin m_soa_p15_min
+m_soa_p15_min = -3.332298095e+00
+klt_expr_end
+klt_expr_begin m_soa_p15_max
+m_soa_p15_max = 1.8371896883e-02
+klt_expr_end
+klt_expr_begin m_soa_p16_min
+m_soa_p16_min = -3.333314763e+00
+klt_expr_end
+klt_expr_begin m_soa_p16_max
+m_soa_p16_max = 1.7065732641e-02
+klt_expr_end
+klt_expr_begin m_soa_p17_min
+m_soa_p17_min = -3.329164736e+00
+klt_expr_end
+klt_expr_begin m_soa_p17_max
+m_soa_p17_max = 1.5990339456e-02
+klt_expr_end
+klt_expr_begin m_soa_p18_min
+m_soa_p18_min = -3.301824657e+00
+klt_expr_end
+klt_expr_begin m_soa_p18_max
+m_soa_p18_max = -3.282675037e+00
+klt_expr_end
+klt_expr_begin m_soa_p19_min
+m_soa_p19_min = -5.111114879e+00
+klt_expr_end
+klt_expr_begin m_soa_p19_max
+m_soa_p19_max = -2.371635836e+00
+klt_expr_end
+klt_expr_begin m_soa_p20_min
+m_soa_p20_min = -5.101715772e+00
+klt_expr_end
+klt_expr_begin m_soa_p20_max
+m_soa_p20_max = -2.379895796e+00
+klt_expr_end
+klt_expr_begin m_soa_p21_min
+m_soa_p21_min = -6.273948460e+00
+klt_expr_end
+klt_expr_begin m_soa_p21_max
+m_soa_p21_max = -4.816159159e+00
+klt_expr_end
+klt_expr_begin m_soa_p22_min
+m_soa_p22_min = -5.063407811e+00
+klt_expr_end
+klt_expr_begin m_soa_p22_max
+m_soa_p22_max = -3.223873367e+00
+klt_expr_end
+klt_expr_begin m_soa_p23_min
+m_soa_p23_min = -8.476838876e-01
+klt_expr_end
+klt_expr_begin m_soa_p23_max
+m_soa_p23_max = 1.8109754515e+00
+klt_expr_end
+klt_expr_begin m_soa_p24_min
+m_soa_p24_min = -5.306552101e-02
+klt_expr_end
+klt_expr_begin m_soa_p24_max
+m_soa_p24_max = 2.3376394175e+00
+klt_expr_end
+klt_expr_begin m_soa_p25_min
+m_soa_p25_min = -5.126169283e-02
+klt_expr_end
+klt_expr_begin m_soa_p25_max
+m_soa_p25_max = 2.3376403699e+00
+klt_expr_end
+klt_expr_begin m_soa_p26_min
+m_soa_p26_min = 3.8602653057e-03
+klt_expr_end
+klt_expr_begin m_soa_p26_max
+m_soa_p26_max = 2.3603560203e+00
+klt_expr_end
+klt_expr_begin m_soa_p27_min
+m_soa_p27_min = -8.392347667e-01
+klt_expr_end
+klt_expr_begin m_soa_p27_max
+m_soa_p27_max = 1.8014283936e+00
+klt_expr_end
+klt_expr_begin m_soa_p28_min
+m_soa_p28_min = -6.770213123e-02
+klt_expr_end
+klt_expr_begin m_soa_p28_max
+m_soa_p28_max = 2.3456397684e+00
+klt_expr_end
+klt_expr_begin m_soa_p29_min
+m_soa_p29_min = -6.596550494e-02
+klt_expr_end
+klt_expr_begin m_soa_p29_max
+m_soa_p29_max = 2.3456407200e+00
+klt_expr_end
+klt_expr_begin m_soa_p30_min
+m_soa_p30_min = -1.099143016e-02
+klt_expr_end
+klt_expr_begin m_soa_p30_max
+m_soa_p30_max = 2.3690059826e+00
+klt_expr_end
+klt_expr_begin m_soa_p31_min
+m_soa_p31_min = 1.5164133394e+00
+klt_expr_end
+klt_expr_begin m_soa_p31_max
+m_soa_p31_max = 2.9779954678e+00
+klt_expr_end
+klt_expr_begin m_soa_p32_min
+m_soa_p32_min = 2.5684504263e-01
+klt_expr_end
+klt_expr_begin m_soa_p32_max
+m_soa_p32_max = 6.2739470439e+00
+klt_expr_end
+klt_expr_begin m_soa_p33_min
+m_soa_p33_min = -2.870952585e-01
+klt_expr_end
+klt_expr_begin m_soa_p33_max
+m_soa_p33_max = 6.2739470439e+00
+klt_expr_end
+klt_expr_begin m_soa_p34_min
+m_soa_p34_min = -2.305835464e-01
+klt_expr_end
+klt_expr_begin m_soa_p34_max
+m_soa_p34_max = 6.2739427582e+00
+klt_expr_end
+klt_expr_begin m_soa_p35_min
+m_soa_p35_min = -1.171455279e+00
+klt_expr_end
+klt_expr_begin m_soa_p35_max
+m_soa_p35_max = 1.7650218755e+00
+klt_expr_end
+klt_expr_begin m_soa_p36_min
+m_soa_p36_min = -6.867905619e-02
+klt_expr_end
+klt_expr_begin m_soa_p36_max
+m_soa_p36_max = 1.7477674824e+00
+klt_expr_end
+klt_expr_begin m_soa_p37_min
+m_soa_p37_min = -1.488818184e-01
+klt_expr_end
+klt_expr_begin m_soa_p37_max
+m_soa_p37_max = 1.7521287572e+00
+klt_expr_end
+klt_expr_begin m_soa_p38_min
+m_soa_p38_min = -3.552713679e-15
+klt_expr_end
+klt_expr_begin m_soa_p38_max
+m_soa_p38_max = 3.5527136788e-15
+klt_expr_end
+klt_expr_begin m_soa_p39_min
+m_soa_p39_min = -7.583131802e-02
+klt_expr_end
+klt_expr_begin m_soa_p39_max
+m_soa_p39_max = 1.7624922563e+00
+klt_expr_end
+klt_expr_begin m_soa_p40_min
+m_soa_p40_min = -7.325911967e-02
+klt_expr_end
+klt_expr_begin m_soa_p40_max
+m_soa_p40_max = 3.2999991688e+00
+klt_expr_end
+klt_expr_begin m_soa_p41_min
+m_soa_p41_min = -7.362976465e-02
+klt_expr_end
+klt_expr_begin m_soa_p41_max
+m_soa_p41_max = 3.2999991688e+00
+klt_expr_end
+klt_expr_begin m_soa_p42_min
+m_soa_p42_min = -2.324240947e-02
+klt_expr_end
+klt_expr_begin m_soa_p42_max
+m_soa_p42_max = 3.2999991527e+00
+klt_expr_end
+klt_expr_begin m_soa_p43_min
+m_soa_p43_min = -9.080930525e-01
+klt_expr_end
+klt_expr_begin m_soa_p43_max
+m_soa_p43_max = -2.577593111e-01
+klt_expr_end
+klt_expr_begin m_soa_p44_min
+m_soa_p44_min = -3.419397481e+00
+klt_expr_end
+klt_expr_begin m_soa_p44_max
+m_soa_p44_max = 3.5068543534e+00
+klt_expr_end
+klt_expr_begin m_soa_p45_min
+m_soa_p45_min = -3.329746036e+00
+klt_expr_end
+klt_expr_begin m_soa_p45_max
+m_soa_p45_max = 3.3158399988e+00
+klt_expr_end
+klt_expr_begin m_soa_p46_min
+m_soa_p46_min = -3.337288601e+00
+klt_expr_end
+klt_expr_begin m_soa_p46_max
+m_soa_p46_max = 1.4144529333e-01
+klt_expr_end
+klt_expr_begin m_soa_p47_min
+m_soa_p47_min = -3.440270785e+00
+klt_expr_end
+klt_expr_begin m_soa_p47_max
+m_soa_p47_max = 3.5483464636e+00
+klt_expr_end
+klt_expr_begin m_soa_p48_min
+m_soa_p48_min = -3.365409060e+00
+klt_expr_end
+klt_expr_begin m_soa_p48_max
+m_soa_p48_max = 1.7594346237e-01
+klt_expr_end
+klt_expr_begin m_soa_p49_min
+m_soa_p49_min = -3.372403001e+00
+klt_expr_end
+klt_expr_begin m_soa_p49_max
+m_soa_p49_max = 7.4861724922e-02
+klt_expr_end
+klt_expr_begin m_soa_p50_min
+m_soa_p50_min = -5.126169283e-02
+klt_expr_end
+klt_expr_begin m_soa_p50_max
+m_soa_p50_max = 2.3376403699e+00
+klt_expr_end
+klt_expr_begin m_soa_p51_min
+m_soa_p51_min = -5.306552101e-02
+klt_expr_end
+klt_expr_begin m_soa_p51_max
+m_soa_p51_max = 2.3376394175e+00
+klt_expr_end
+klt_expr_begin m_soa_p52_min
+m_soa_p52_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p52_max
+m_soa_p52_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p53_min
+m_soa_p53_min = -6.596550494e-02
+klt_expr_end
+klt_expr_begin m_soa_p53_max
+m_soa_p53_max = 2.3456407200e+00
+klt_expr_end
+klt_expr_begin m_soa_p54_min
+m_soa_p54_min = -6.770213123e-02
+klt_expr_end
+klt_expr_begin m_soa_p54_max
+m_soa_p54_max = 2.3456397684e+00
+klt_expr_end
+klt_expr_begin m_soa_p55_min
+m_soa_p55_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p55_max
+m_soa_p55_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p56_min
+m_soa_p56_min = -5.306552101e-02
+klt_expr_end
+klt_expr_begin m_soa_p56_max
+m_soa_p56_max = 2.3376394175e+00
+klt_expr_end
+klt_expr_begin m_soa_p57_min
+m_soa_p57_min = -5.126169283e-02
+klt_expr_end
+klt_expr_begin m_soa_p57_max
+m_soa_p57_max = 2.3376403699e+00
+klt_expr_end
+klt_expr_begin m_soa_p58_min
+m_soa_p58_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p58_max
+m_soa_p58_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p59_min
+m_soa_p59_min = -6.770213123e-02
+klt_expr_end
+klt_expr_begin m_soa_p59_max
+m_soa_p59_max = 2.3456397684e+00
+klt_expr_end
+klt_expr_begin m_soa_p60_min
+m_soa_p60_min = -6.596550494e-02
+klt_expr_end
+klt_expr_begin m_soa_p60_max
+m_soa_p60_max = 2.3456407200e+00
+klt_expr_end
+klt_expr_begin m_soa_p61_min
+m_soa_p61_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p61_max
+m_soa_p61_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p62_min
+m_soa_p62_min = -8.476838876e-01
+klt_expr_end
+klt_expr_begin m_soa_p62_max
+m_soa_p62_max = 1.8109754515e+00
+klt_expr_end
+klt_expr_begin m_soa_p63_min
+m_soa_p63_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p63_max
+m_soa_p63_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p64_min
+m_soa_p64_min = -1.099143016e-02
+klt_expr_end
+klt_expr_begin m_soa_p64_max
+m_soa_p64_max = 2.3690059826e+00
+klt_expr_end
+klt_expr_begin m_soa_p65_min
+m_soa_p65_min = -8.392347667e-01
+klt_expr_end
+klt_expr_begin m_soa_p65_max
+m_soa_p65_max = 1.8014283936e+00
+klt_expr_end
+klt_expr_begin m_soa_p66_min
+m_soa_p66_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p66_max
+m_soa_p66_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p67_min
+m_soa_p67_min = -2.324240947e-02
+klt_expr_end
+klt_expr_begin m_soa_p67_max
+m_soa_p67_max = 3.2999991527e+00
+klt_expr_end
+klt_expr_begin m_soa_p68_min
+m_soa_p68_min = -7.583131802e-02
+klt_expr_end
+klt_expr_begin m_soa_p68_max
+m_soa_p68_max = 1.7624922563e+00
+klt_expr_end
+klt_expr_begin m_soa_p69_min
+m_soa_p69_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p69_max
+m_soa_p69_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p70_min
+m_soa_p70_min = 3.8602653057e-03
+klt_expr_end
+klt_expr_begin m_soa_p70_max
+m_soa_p70_max = 2.3603560203e+00
+klt_expr_end
+klt_expr_begin m_soa_p71_min
+m_soa_p71_min = -4.440892099e-15
+klt_expr_end
+klt_expr_begin m_soa_p71_max
+m_soa_p71_max = 1.0552074681e-07
+klt_expr_end
+klt_expr_begin m_soa_p72_min
+m_soa_p72_min = -8.392347667e-01
+klt_expr_end
+klt_expr_begin m_soa_p72_max
+m_soa_p72_max = 1.8014283936e+00
+klt_expr_end
+klt_expr_begin m_soa_p73_min
+m_soa_p73_min = -1.099143016e-02
+klt_expr_end
+klt_expr_begin m_soa_p73_max
+m_soa_p73_max = 2.3690059826e+00
+klt_expr_end
+klt_expr_begin m_soa_p74_min
+m_soa_p74_min = -4.446842894e-11
+klt_expr_end
+klt_expr_begin m_soa_p74_max
+m_soa_p74_max = 5.1513904253e-11
+klt_expr_end
+klt_expr_begin m_soa_p75_min
+m_soa_p75_min = -2.305835464e-01
+klt_expr_end
+klt_expr_begin m_soa_p75_max
+m_soa_p75_max = 6.2739427582e+00
+klt_expr_end
+klt_expr_begin m_soa_p76_min
+m_soa_p76_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p76_max
+m_soa_p76_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p77_min
+m_soa_p77_min = -7.583131802e-02
+klt_expr_end
+klt_expr_begin m_soa_p77_max
+m_soa_p77_max = 1.7624922563e+00
+klt_expr_end
+klt_expr_begin m_soa_p78_min
+m_soa_p78_min = -2.324240947e-02
+klt_expr_end
+klt_expr_begin m_soa_p78_max
+m_soa_p78_max = 3.2999991527e+00
+klt_expr_end
+klt_expr_begin m_soa_p79_min
+m_soa_p79_min = -3.114308811e-11
+klt_expr_end
+klt_expr_begin m_soa_p79_max
+m_soa_p79_max = 2.1699975150e-11
+klt_expr_end
+klt_expr_begin m_soa_p80_min
+m_soa_p80_min = -5.104534290e+00
+klt_expr_end
+klt_expr_begin m_soa_p80_max
+m_soa_p80_max = 1.7007995372e+00
+klt_expr_end
+klt_expr_begin m_soa_p81_min
+m_soa_p81_min = -5.047837957e+00
+klt_expr_end
+klt_expr_begin m_soa_p81_max
+m_soa_p81_max = 5.1396784295e-06
+klt_expr_end
+klt_expr_begin m_soa_p82_min
+m_soa_p82_min = -5.104277123e+00
+klt_expr_end
+klt_expr_begin m_soa_p82_max
+m_soa_p82_max = 1.7007602365e+00
+klt_expr_end
+klt_expr_begin m_soa_p83_min
+m_soa_p83_min = -5.047809904e+00
+klt_expr_end
+klt_expr_begin m_soa_p83_max
+m_soa_p83_max = 3.2057867423e-06
+klt_expr_end
+klt_expr_begin m_soa_p84_min
+m_soa_p84_min = -5.106573946e+00
+klt_expr_end
+klt_expr_begin m_soa_p84_max
+m_soa_p84_max = 1.7006730827e+00
+klt_expr_end
+klt_expr_begin m_soa_p85_min
+m_soa_p85_min = -5.047427990e+00
+klt_expr_end
+klt_expr_begin m_soa_p85_max
+m_soa_p85_max = 1.0361956801e-03
+klt_expr_end
+klt_expr_begin m_soa_p86_min
+m_soa_p86_min = -5.104837286e+00
+klt_expr_end
+klt_expr_begin m_soa_p86_max
+m_soa_p86_max = 1.7005548641e+00
+klt_expr_end
+klt_expr_begin m_soa_p87_min
+m_soa_p87_min = -5.047316566e+00
+klt_expr_end
+klt_expr_begin m_soa_p87_max
+m_soa_p87_max = -1.963199465e-04
+klt_expr_end
+klt_expr_begin m_soa_p88_min
+m_soa_p88_min = -5.105138763e+00
+klt_expr_end
+klt_expr_begin m_soa_p88_max
+m_soa_p88_max = 1.7007091888e+00
+klt_expr_end
+klt_expr_begin m_soa_p89_min
+m_soa_p89_min = -5.047878087e+00
+klt_expr_end
+klt_expr_begin m_soa_p89_max
+m_soa_p89_max = -1.779019469e-08
+klt_expr_end
+klt_expr_begin m_soa_p90_min
+m_soa_p90_min = -5.104534190e+00
+klt_expr_end
+klt_expr_begin m_soa_p90_max
+m_soa_p90_max = 1.7006395561e+00
+klt_expr_end
+klt_expr_begin m_soa_p91_min
+m_soa_p91_min = -5.047856137e+00
+klt_expr_end
+klt_expr_begin m_soa_p91_max
+m_soa_p91_max = 5.1396784295e-06
+klt_expr_end
+klt_expr_begin m_soa_p92_min
+m_soa_p92_min = -5.104278234e+00
+klt_expr_end
+klt_expr_begin m_soa_p92_max
+m_soa_p92_max = 1.7006077393e+00
+klt_expr_end
+klt_expr_begin m_soa_p93_min
+m_soa_p93_min = -5.047827773e+00
+klt_expr_end
+klt_expr_begin m_soa_p93_max
+m_soa_p93_max = 3.2057867423e-06
+klt_expr_end
+klt_expr_begin m_soa_p94_min
+m_soa_p94_min = -5.106647646e+00
+klt_expr_end
+klt_expr_begin m_soa_p94_max
+m_soa_p94_max = 1.7004205278e+00
+klt_expr_end
+klt_expr_begin m_soa_p95_min
+m_soa_p95_min = -5.048929412e+00
+klt_expr_end
+klt_expr_begin m_soa_p95_max
+m_soa_p95_max = 1.0361956801e-03
+klt_expr_end
+klt_expr_begin m_soa_p96_min
+m_soa_p96_min = -5.104838320e+00
+klt_expr_end
+klt_expr_begin m_soa_p96_max
+m_soa_p96_max = 1.7004539411e+00
+klt_expr_end
+klt_expr_begin m_soa_p97_min
+m_soa_p97_min = -5.047315639e+00
+klt_expr_end
+klt_expr_begin m_soa_p97_max
+m_soa_p97_max = -1.963199465e-04
+klt_expr_end
+klt_expr_begin m_soa_p98_min
+m_soa_p98_min = -5.105154677e+00
+klt_expr_end
+klt_expr_begin m_soa_p98_max
+m_soa_p98_max = 1.7005351969e+00
+klt_expr_end
+klt_expr_begin m_soa_p99_min
+m_soa_p99_min = -5.047904155e+00
+klt_expr_end
+klt_expr_begin m_soa_p99_max
+m_soa_p99_max = -1.779019469e-08
+klt_expr_end
+klt_expr_begin m_soa_p100_min
+m_soa_p100_min = -1.773290916e+00
+klt_expr_end
+klt_expr_begin m_soa_p100_max
+m_soa_p100_max = 3.2078592696e+00
+klt_expr_end
+klt_expr_begin m_soa_p101_min
+m_soa_p101_min = -1.810975452e+00
+klt_expr_end
+klt_expr_begin m_soa_p101_max
+m_soa_p101_max = 8.4768388761e-01
+klt_expr_end
+klt_expr_begin m_soa_p102_min
+m_soa_p102_min = -1.773074708e+00
+klt_expr_end
+klt_expr_begin m_soa_p102_max
+m_soa_p102_max = 3.2080408635e+00
+klt_expr_end
+klt_expr_begin m_soa_p103_min
+m_soa_p103_min = -1.773074708e+00
+klt_expr_end
+klt_expr_begin m_soa_p103_max
+m_soa_p103_max = 3.2080408635e+00
+klt_expr_end
+klt_expr_begin m_soa_p104_min
+m_soa_p104_min = -1.801428394e+00
+klt_expr_end
+klt_expr_begin m_soa_p104_max
+m_soa_p104_max = 8.3923476665e-01
+klt_expr_end
+klt_expr_begin m_soa_p105_min
+m_soa_p105_min = -1.774629722e+00
+klt_expr_end
+klt_expr_begin m_soa_p105_max
+m_soa_p105_max = 3.3003597408e+00
+klt_expr_end
+klt_expr_begin m_soa_p106_min
+m_soa_p106_min = -2.977995468e+00
+klt_expr_end
+klt_expr_begin m_soa_p106_max
+m_soa_p106_max = -1.516413339e+00
+klt_expr_end
+klt_expr_begin m_soa_p107_min
+m_soa_p107_min = -1.765021876e+00
+klt_expr_end
+klt_expr_begin m_soa_p107_max
+m_soa_p107_max = 1.1714552789e+00
+klt_expr_end
+klt_expr_begin m_soa_p108_min
+m_soa_p108_min = -1.765021876e+00
+klt_expr_end
+klt_expr_begin m_soa_p108_max
+m_soa_p108_max = 1.1714552789e+00
+klt_expr_end
+klt_expr_begin m_soa_p109_min
+m_soa_p109_min = -1.772955626e+00
+klt_expr_end
+klt_expr_begin m_soa_p109_max
+m_soa_p109_max = 3.2999999605e+00
+klt_expr_end
+klt_expr_begin m_soa_p110_min
+m_soa_p110_min = -1.772955626e+00
+klt_expr_end
+klt_expr_begin m_soa_p110_max
+m_soa_p110_max = 3.2999999605e+00
+klt_expr_end
+klt_expr_begin m_soa_p111_min
+m_soa_p111_min = -1.762492256e+00
+klt_expr_end
+klt_expr_begin m_soa_p111_max
+m_soa_p111_max = 7.5831318015e-02
+klt_expr_end
+klt_expr_begin m_soa_p112_min
+m_soa_p112_min = 5.8116484505e-01
+klt_expr_end
+klt_expr_begin m_soa_p112_max
+m_soa_p112_max = 9.9348868982e-01
+klt_expr_end
+klt_expr_begin m_soa_p113_min
+m_soa_p113_min = -1.081732798e+00
+klt_expr_end
+klt_expr_begin m_soa_p113_max
+m_soa_p113_max = -5.204464673e-01
+klt_expr_end
+klt_expr_begin m_soa_p114_min
+m_soa_p114_min = -1.748479522e+00
+klt_expr_end
+klt_expr_begin m_soa_p114_max
+m_soa_p114_max = 6.2131853865e-02
+klt_expr_end
+klt_expr_begin m_soa_p115_min
+m_soa_p115_min = -1.840281222e+00
+klt_expr_end
+klt_expr_begin m_soa_p115_max
+m_soa_p115_max = 1.8199626243e+00
+klt_expr_end
+klt_expr_begin m_soa_p116_min
+m_soa_p116_min = -1.748418325e+00
+klt_expr_end
+klt_expr_begin m_soa_p116_max
+m_soa_p116_max = 6.1942591816e-02
+klt_expr_end
+klt_expr_begin m_soa_p117_min
+m_soa_p117_min = -1.839934238e+00
+klt_expr_end
+klt_expr_begin m_soa_p117_max
+m_soa_p117_max = 1.8198075132e+00
+klt_expr_end
+klt_expr_begin m_soa_p118_min
+m_soa_p118_min = -1.749029484e+00
+klt_expr_end
+klt_expr_begin m_soa_p118_max
+m_soa_p118_max = 6.5986285336e-02
+klt_expr_end
+klt_expr_begin m_soa_p119_min
+m_soa_p119_min = -1.747767482e+00
+klt_expr_end
+klt_expr_begin m_soa_p119_max
+m_soa_p119_max = 6.8679056192e-02
+klt_expr_end
+klt_expr_begin m_soa_p120_min
+m_soa_p120_min = -1.748537071e+00
+klt_expr_end
+klt_expr_begin m_soa_p120_max
+m_soa_p120_max = 6.3276747088e-02
+klt_expr_end
+klt_expr_begin m_soa_p121_min
+m_soa_p121_min = -1.759706891e+00
+klt_expr_end
+klt_expr_begin m_soa_p121_max
+m_soa_p121_max = 1.4809715544e-01
+klt_expr_end
+klt_expr_begin m_soa_p122_min
+m_soa_p122_min = -1.819962624e+00
+klt_expr_end
+klt_expr_begin m_soa_p122_max
+m_soa_p122_max = 1.8402812217e+00
+klt_expr_end
+klt_expr_begin m_soa_p123_min
+m_soa_p123_min = -1.759691776e+00
+klt_expr_end
+klt_expr_begin m_soa_p123_max
+m_soa_p123_max = 1.4692539452e-01
+klt_expr_end
+klt_expr_begin m_soa_p124_min
+m_soa_p124_min = -1.819807513e+00
+klt_expr_end
+klt_expr_begin m_soa_p124_max
+m_soa_p124_max = 1.8399342381e+00
+klt_expr_end
+klt_expr_begin m_soa_p125_min
+m_soa_p125_min = -1.760337811e+00
+klt_expr_end
+klt_expr_begin m_soa_p125_max
+m_soa_p125_max = 1.4934781889e-01
+klt_expr_end
+klt_expr_begin m_soa_p126_min
+m_soa_p126_min = -1.752128757e+00
+klt_expr_end
+klt_expr_begin m_soa_p126_max
+m_soa_p126_max = 1.4888181845e-01
+klt_expr_end
+klt_expr_begin m_soa_p127_min
+m_soa_p127_min = -1.760115429e+00
+klt_expr_end
+klt_expr_begin m_soa_p127_max
+m_soa_p127_max = 1.4895540271e-01
+klt_expr_end
+klt_expr_begin m_soa_p128_min
+m_soa_p128_min = -2.360356020e+00
+klt_expr_end
+klt_expr_begin m_soa_p128_max
+m_soa_p128_max = -3.860265306e-03
+klt_expr_end
+klt_expr_begin m_soa_p129_min
+m_soa_p129_min = -3.208040864e+00
+klt_expr_end
+klt_expr_begin m_soa_p129_max
+m_soa_p129_max = 1.7730747083e+00
+klt_expr_end
+klt_expr_begin m_soa_p130_min
+m_soa_p130_min = -2.369005983e+00
+klt_expr_end
+klt_expr_begin m_soa_p130_max
+m_soa_p130_max = 1.0991430155e-02
+klt_expr_end
+klt_expr_begin m_soa_p131_min
+m_soa_p131_min = -6.273942758e+00
+klt_expr_end
+klt_expr_begin m_soa_p131_max
+m_soa_p131_max = 2.3058354642e-01
+klt_expr_end
+klt_expr_begin m_soa_p132_min
+m_soa_p132_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p132_max
+m_soa_p132_max = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p133_min
+m_soa_p133_min = -3.299999961e+00
+klt_expr_end
+klt_expr_begin m_soa_p133_max
+m_soa_p133_max = 1.7729556260e+00
+klt_expr_end
+klt_expr_begin m_soa_p134_min
+m_soa_p134_min = -3.299999153e+00
+klt_expr_end
+klt_expr_begin m_soa_p134_max
+m_soa_p134_max = 2.3242409468e-02
+klt_expr_end
+klt_expr_begin m_soa_p135_min
+m_soa_p135_min = -3.408086908e+00
+klt_expr_end
+klt_expr_begin m_soa_p135_max
+m_soa_p135_max = 3.4162956224e+00
+klt_expr_end
+klt_expr_begin m_soa_p136_min
+m_soa_p136_min = -5.358467720e-01
+klt_expr_end
+klt_expr_begin m_soa_p136_max
+m_soa_p136_max = 3.1023998902e+00
+klt_expr_end
+klt_expr_begin m_soa_p137_min
+m_soa_p137_min = -3.135263851e+00
+klt_expr_end
+klt_expr_begin m_soa_p137_max
+m_soa_p137_max = 9.6401091540e-01
+klt_expr_end
+klt_expr_begin m_soa_p138_min
+m_soa_p138_min = -3.135263851e+00
+klt_expr_end
+klt_expr_begin m_soa_p138_max
+m_soa_p138_max = 9.6401091540e-01
+klt_expr_end
+klt_expr_begin m_soa_p139_min
+m_soa_p139_min = -8.424676655e-01
+klt_expr_end
+klt_expr_begin m_soa_p139_max
+m_soa_p139_max = 3.1651856940e+00
+klt_expr_end
+klt_expr_begin m_soa_p140_min
+m_soa_p140_min = -3.170894692e+00
+klt_expr_end
+klt_expr_begin m_soa_p140_max
+m_soa_p140_max = 7.5492514406e-01
+klt_expr_end
+klt_expr_begin m_soa_p141_min
+m_soa_p141_min = -3.170894692e+00
+klt_expr_end
+klt_expr_begin m_soa_p141_max
+m_soa_p141_max = 7.5492514406e-01
+klt_expr_end
+klt_expr_begin m_soa_p142_min
+m_soa_p142_min = -3.308337106e+00
+klt_expr_end
+klt_expr_begin m_soa_p142_max
+m_soa_p142_max = 3.3261928877e+00
+klt_expr_end
+klt_expr_begin m_soa_p143_min
+m_soa_p143_min = -3.324613653e+00
+klt_expr_end
+klt_expr_begin m_soa_p143_max
+m_soa_p143_max = 3.3072438172e+00
+klt_expr_end
+klt_expr_begin m_soa_p144_min
+m_soa_p144_min = -3.316543074e+00
+klt_expr_end
+klt_expr_begin m_soa_p144_max
+m_soa_p144_max = 3.0852280810e-02
+klt_expr_end
+klt_expr_begin m_soa_p145_min
+m_soa_p145_min = -3.309298677e+00
+klt_expr_end
+klt_expr_begin m_soa_p145_max
+m_soa_p145_max = 3.3394419048e+00
+klt_expr_end
+klt_expr_begin m_soa_p146_min
+m_soa_p146_min = -3.316386425e+00
+klt_expr_end
+klt_expr_begin m_soa_p146_max
+m_soa_p146_max = 4.0286850752e-02
+klt_expr_end
+klt_expr_begin m_soa_p147_min
+m_soa_p147_min = -3.317762122e+00
+klt_expr_end
+klt_expr_begin m_soa_p147_max
+m_soa_p147_max = 3.3274610237e+00
+klt_expr_end
+klt_expr_begin m_soa_p148_min
+m_soa_p148_min = -3.318238738e+00
+klt_expr_end
+klt_expr_begin m_soa_p148_max
+m_soa_p148_max = 3.2562714709e-02
+klt_expr_end
+klt_expr_begin m_soa_p149_min
+m_soa_p149_min = -3.303748981e+00
+klt_expr_end
+klt_expr_begin m_soa_p149_max
+m_soa_p149_max = 3.3287875905e+00
+klt_expr_end
+klt_expr_begin m_soa_p150_min
+m_soa_p150_min = -3.316924425e+00
+klt_expr_end
+klt_expr_begin m_soa_p150_max
+m_soa_p150_max = 3.3573213725e-02
+klt_expr_end
+klt_expr_begin m_soa_p151_min
+m_soa_p151_min = -3.315853281e+00
+klt_expr_end
+klt_expr_begin m_soa_p151_max
+m_soa_p151_max = 2.9876864466e-02
+klt_expr_end
+klt_expr_begin m_soa_p152_min
+m_soa_p152_min = -2.337639417e+00
+klt_expr_end
+klt_expr_begin m_soa_p152_max
+m_soa_p152_max = 5.3065521010e-02
+klt_expr_end
+klt_expr_begin m_soa_p153_min
+m_soa_p153_min = -2.345639768e+00
+klt_expr_end
+klt_expr_begin m_soa_p153_max
+m_soa_p153_max = 6.7702131228e-02
+klt_expr_end
+klt_expr_begin m_soa_p154_min
+m_soa_p154_min = -2.337640370e+00
+klt_expr_end
+klt_expr_begin m_soa_p154_max
+m_soa_p154_max = 5.1261692834e-02
+klt_expr_end
+klt_expr_begin m_soa_p155_min
+m_soa_p155_min = -2.345640720e+00
+klt_expr_end
+klt_expr_begin m_soa_p155_max
+m_soa_p155_max = 6.5965504937e-02
+klt_expr_end
+klt_expr_begin m_soa_p156_min
+m_soa_p156_min = -1.810975452e+00
+klt_expr_end
+klt_expr_begin m_soa_p156_max
+m_soa_p156_max = 8.4768388761e-01
+klt_expr_end
+klt_expr_begin m_soa_p157_min
+m_soa_p157_min = -1.801428394e+00
+klt_expr_end
+klt_expr_begin m_soa_p157_max
+m_soa_p157_max = 8.3923476665e-01
+klt_expr_end
+klt_expr_begin m_soa_p158_min
+m_soa_p158_min = -1.762492256e+00
+klt_expr_end
+klt_expr_begin m_soa_p158_max
+m_soa_p158_max = 7.5831318015e-02
+klt_expr_end
+klt_expr_begin m_soa_p159_min
+m_soa_p159_min = -2.360356020e+00
+klt_expr_end
+klt_expr_begin m_soa_p159_max
+m_soa_p159_max = -3.860265306e-03
+klt_expr_end
+klt_expr_begin m_soa_p160_min
+m_soa_p160_min = -2.369005983e+00
+klt_expr_end
+klt_expr_begin m_soa_p160_max
+m_soa_p160_max = 1.0991430155e-02
+klt_expr_end
+klt_expr_begin m_soa_p161_min
+m_soa_p161_min = -6.273942758e+00
+klt_expr_end
+klt_expr_begin m_soa_p161_max
+m_soa_p161_max = 2.3058354642e-01
+klt_expr_end
+klt_expr_begin m_soa_p162_min
+m_soa_p162_min = -3.299999153e+00
+klt_expr_end
+klt_expr_begin m_soa_p162_max
+m_soa_p162_max = 2.3242409469e-02
+klt_expr_end
+klt_expr_begin m_soa_p163_min
+m_soa_p163_min = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p163_max
+m_soa_p163_max = 0.0000000000e+00
+klt_expr_end
+ngspice-47 done
