@@ -86,10 +86,18 @@ of each flying capacitor (D7).
 **Evaluation.** Unless a row says otherwise:
 
 - *Steady state* begins 200 µs after `EN` (or after a step) and lasts 100 µs.
-  `V̄OUT` is the time average over the window; ripple is max − min of `VOUT`.
+  `V̄OUT` is the time average over the window. For every OUT.1 run, record
+  the minimum, maximum and mean of `VOUT` in that window, including
+  admitted pulses and idle intervals. Report both peak-to-peak ripple
+  (max − min) and the positive excursion above the mean (max − mean).
 - *Input power* `P_IN` = `V̄IN` · `ĪIN`, with `ĪIN` the charge through `VIN`
   in the window divided by its length, so switching spikes are counted. Power
   drawn from `VREF` is excluded from `P_IN` and reported beside it (≤ 20 µW).
+- *Reference source*: verify IN.3 at the loaded block pin relative to
+  `VSS`. In the OUT.1 reference-tolerance runs, model up to 1 kΩ of source
+  resistance and set the source to exercise the 1.188 V and 1.212 V
+  loaded-pin endpoints. Record the pin voltage and the reference current
+  and power with the block enabled.
 - *Input source*: ideal, with 100 nF at the `VIN` pin. `EN` edges are 10 ns.
 - *Initial state*: `VIN` and `VREF` present and settled; `VOUT` and the flying
   nodes at 0 V; `EN` rises at t = 0. For ST.1, ST.2 and SOA, also initialize the
@@ -233,7 +241,7 @@ accept, move or strike (§7).
 |---|---|---|---|---|
 | IN.1 | Input supply `VIN` | 3.3 V ± 10 % (2.97–3.63 V) across −40 °C to 125 °C | 2.7–3.63 V | grid axis |
 | IN.2 | Enable `EN` | 3.3 V CMOS: `VIH` ≥ 0.7·`VIN`, `VIL` ≤ 0.3·`VIN`; `EN` = 0 V is shutdown | — | input current ≤ 1 µA at either level |
-| IN.3 | Reference `VREF` | 1.200 V ± 1 %, source impedance ≤ 1 kΩ | — | condition (§5): the reference's tolerance is charged to the accuracy budget; the stretch needs ± 0.5 % |
+| IN.3 | Reference `VREF` | 1.200 V ± 1 % at the loaded pin, source impedance ≤ 1 kΩ | — | verify at the block pin (§2); the stretch needs ± 0.5 % there |
 | OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0–10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners with 100 pF on-die ∥ 100 nF external. Additional proposed grade with 1 nF external (§2). | ± 2.5 % | Grade each capacitance at 0, 5 and 10 mA over P45, plus the two R/C skews at 10 mA, using steady-state `V̄OUT` |
 | OUT.2 | Continuous load current `I_LOAD,max` | ≥ 10 mA across all PVT corners | ≥ 15 mA | the largest `I_LOAD` at which OUT.1 still holds at each point |
 | OUT.3 | Output peak-to-peak voltage ripple | ≤ 60 mVpp at `I_LOAD` = 10 mA, on-die + 100 nF decoupling | ≤ 30 mVpp | every point; steady-state window |
@@ -252,50 +260,54 @@ accept, move or strike (§7).
 A provisional bound is a reasoned starting value with no external source; §7
 lists them for the reviews to accept, move or strike.
 
-## 5. Regulation budget and the headroom proof
+## 5. Regulation budget and the dropout screen
 
-**Accuracy allocation (OUT.1).** The ± 4 % band (± 200 mV) is spent as
-follows, worst case summed. The line- and load-regulation rows live inside
-the same band: no setpoint error + line + load + half ripple may exceed 4 %.
+**Accuracy allocation (OUT.1).** The ± 4 % band (± 200 mV) applies to the
+time mean. The line and load allocations fall inside that band.
 
 | Element | Allocation | Basis |
 |---|---|---|
-| `VREF` tolerance (IN.3, a condition) | ± 1.0 % = ± 50 mV | external to this block |
+| `VREF` tolerance (IN.3) | ± 1.0 % = ± 50 mV | at the loaded block pin |
 | feedback divider ratio | ± 0.25 % = ± 12.5 mV | resistor mismatch 2.06 %·µm-normalized over ≥ 2,400 µm² per resistor: 3σ ≈ 0.14 % [L] |
 | comparator offset and hysteresis centre | ± 0.5 % = ± 25 mV | 6 mV referred to the comparator input at 3σ; input devices need W·L ≥ 100 µm² at 8.2 mV·µm [L] |
-| ripple (OUT.3) | ± 30 mV | half of 60 mVpp |
 | load regulation (REG.2) | ± 0.5 % = ± 25 mV | the loop's finite gain |
 | line regulation (REG.1) | ± 0.5 % = ± 25 mV | the loop's finite gain |
-| **sum** | **167.5 mV = 3.35 %** | 32.5 mV inside the band; root-sum-square 73.7 mV |
+| **worst-case sum** | **137.5 mV = 2.75 %** | 62.5 mV remains for shifts of the time mean, including skip-loop asymmetry |
 
-The first draft summed only the load term and so showed 142 mV. If the
-reference is ± 2 % instead, the sum is 217.5 mV = 4.35 % and exceeds the band
-by 17.5 mV. That is why IN.3 is a condition the reviews must settle (§7).
+The positive terms give an allocated set point of **5.1375 V**. Grade the
+actual steady-window mean to verify the allocation. At ± 2 % reference
+tolerance the sum rises to 187.5 mV, leaving 12.5 mV. At nominal `VREF`,
+20 µW allows about 16.7 µA. A 1 kΩ source at that current drops 16.7 mV
+before the pin, equivalent to about 69 mV at the output. The external
+source must maintain the specified voltage at the loaded pin.
 
-**The set point's upper edge.** The nominal set point is 5.00 V. The
-allocation's positive terms move it up to **`V_SET,max` = 5.00 V + 50 mV
-(`VREF`) + 12.5 mV (divider) + 25 mV (comparator) + 25 mV (load) + 25 mV
-(line) = 5.1375 V**, with the half-ripple counted separately as 30 mV. The
-first draft's 5.025 V counted only the comparator. Summing all five treats
-every error as adverse at the corner that binds dropout, which is
-conservative: at low line and full load the load and line errors would
-normally move `VOUT` down, not up.
+**Peak above the mean.** SOA.5 gives an absolute ceiling of **5.20 V**
+for every passing trace, including all OUT.1 loads (0, 5 and 10 mA) with
+either external capacitor (100 nF or 1 nF). At each point a passing trace
+therefore has `V_pk − V̄OUT ≤ 5.20 V − V̄OUT`. With 100 nF and 10 mA,
+OUT.3 adds the bound `V_pk − V̄OUT ≤ 60 mV` since the mean lies between
+the minimum and maximum. A skip waveform can spend most of its time
+near the minimum, so the full ripple is the applicable bound from OUT.3.
+The other five load/capacitance combinations use the SOA.5 ceiling alone.
+Issue #3 measures the actual positive excursion over the OUT.1 sweep
+(including the R/C skews at 10 mA) and checks SOA.5 on each waveform.
 
-**Dropout headroom.** The loop holds `VOUT` at its set point only while the
-pump can still deliver. The highest allocated set point is 5.1375 V,
-half the ripple is 30 mV and the driver-rail pass device needs 50 mV.
-At the lowest line, the available transfer drive is
-`2 × 2.97 V − V_SET,max − 30 mV − V_pass = 0.7225 V`. At 19.2 MHz and
-5.1675 V the output gates draw 0.306 mA. With 10 µA for other output
-circuitry, 10 mA external requires **10.316 mA delivered**. In the
-zero-parasitic reference this permits 70.0 Ω. Record 0001, D6 equation 2,
-gives 68.12 Ω and 19.8 mV spare with MiM −11 % and a 4 ns handover.
-Including the
-2 % bottom-plate and 1 % flying-node capacitances in the periodic charge
-balance gives **10.247 mA at the 2.920 V rail limit**. Meeting the load
-would take 2.9247 V, a 4.7 mV shortfall in this model. Issue #3 measures
-net charge over both phases to establish the actual low-line margin.
-High-line charging and the 15 mA stretch have separate limitations (§7).
+**Dropout headroom.** At low line, use the 5.20 V peak ceiling as the held
+output in the conservative sizing screen. The pass device needs 50 mV,
+so `V_DRV` is limited to 2.920 V and the available transfer drive at
+the ceiling is `2 × 2.97 V − 5.20 V − 0.05 V = 0.690 V`.
+In this fixed-resistance model, a higher held output reduces transfer
+drive and increases the charge drawn by the output-gate drivers.
+At 19.2 MHz, the output gates draw 0.308 mA. With 10 µA for other output
+circuitry, 10 mA external requires **10.318 mA delivered**. This allows
+66.88 Ω in the zero-parasitic reference. Record 0001, Appendix C, gives
+68.12 Ω, a 12.8 mV rail shortfall with MiM −11 % and a 4 ns handover.
+Including 2 % bottom-plate and 1 % flying-node capacitances gives
+**9.767 mA at the rail limit**, a 0.550 mA shortfall. The model would
+need 2.9576 V, 37.6 mV above the limit. Issue #3 measures net charge over
+both phases with the freely regulated output to establish the actual
+low-line margin. High-line charging and the 15 mA stretch have separate
+limitations (§7).
 
 **Measured fragment at N0.** A periodic two-phase run of the staged edge,
 with ideal gate sources and `VOUT` held at 5.00 V, delivers 421.1 pC per
@@ -315,11 +327,9 @@ reverse-biased through the tested edges and gives 10.015 mA at N0,
 **0.365 mA short** of the required 10.380 mA gross. D3 gives the required
 bias window and the unresolved rail generation and sequencing.
 
-**ST.2 against the allocation.** `V_SET,max` + half ripple = 5.1675 V is
-above 5.10 V, so a flat 5.10 V would fail an adverse-allocation block that
-has settled. ST.2 therefore permits no excursion above 5.10 V beyond the
-run's own settled peak. For a high-setpoint unit this admits more than the
-earlier flat 5.10 V, never more than SOA.5's 5.20 V.
+**ST.2 against the allocation.** The 5.1375 V allocated set point can put a
+settled unit above 5.10 V. ST.2 uses the greater of 5.10 V and the run's
+own settled peak, subject to the SOA.5 ceiling of 5.20 V.
 
 ## 6. States and negative controls
 
@@ -339,10 +349,10 @@ control, not a passing block.
 |---|---|---|---|---|
 | NC-1 | SOA checker is live | the harness's planted-fault deck (`sim/smoke-fault`, issue #2) | every planted fault flagged | exists and passes on `main` [H] |
 | NC-2 | Corner switching is live | the harness self-test, normal and sabotaged | the sabotaged run's per-axis sensitivity checks fail | exists on `main` [H] |
-| NC-3 | Regulation is live | S4 with the skip comparator disabled and the driver rail at `VIN` | OUT.1 fails: `VOUT` rises above 5.20 V | by construction |
+| NC-3 | Regulation is live | S4 at 0 mA external load with 100 nF external plus 100 pF on-die. Run with the regulator active and then with the skip comparator disabled and the driver rail at `VIN`. | Score OUT.1 using the steady-window mean and SOA.5 using the transient peak. The active regulator should pass both. | The disabled variant is expected to produce a mean above 5.20 V (OUT.1) and a peak above 5.20 V (SOA.5). A peak violation alone leaves the OUT.1 control unverified. |
 | NC-4 | Start-up audit sees a hard start | ST.1 at N0 with soft start removed, full-amplitude clock into discharged capacitors | a flying node below −0.3 V or `I_IN,peak` over 50 mA is flagged | the harness's bring-up deck measured a flying node 0.39 V below ground this way [H] |
 | NC-5 | The audit reads the well node | steady full-load at N0 with one output switch's well tied to `VIN` | SOA.2 fails on that device's source-well junction | the bring-up deck's 0.88 V is this control in real life [H] |
-| NC-6 | Divider is in the loop | N0 at no load with the divider ratio raised 10 % | `V̄OUT` = 5.00 / 1.10 = 4.545 V, which stays below 4.80 V even with every adverse error of §5 added (+ 167.5 mV, 4.71 V): OUT.1 fails | by construction |
+| NC-6 | Divider is in the loop | N0 at no load with the divider ratio raised 10 % | The nominal mean is 5.00 / 1.10 = 4.545 V. Even allowing the full +200 mV normal mean-error budget gives 4.745 V, below 4.80 V, so OUT.1 should fail. | by construction |
 | NC-7 | Off state is gated | SD.1 with the pre-charge switch held on and a 100 kΩ load from `VOUT` to `VSS` | `VOUT` sits near `VIN` and the load draws about 33 µA, over the 1 µA limit: `I_Q,off` fails. The good block's `VOUT` is at 0 V, and the same load draws nothing | by construction. The load is part of the control: an unloaded stuck-on pre-charge only charges a capacitor and draws no sustained current |
 | NC-8 | Off-state isolation is live | SD.2 with `VOUT` held at 5.0 V and `VIN` = 0 V, first as designed, then with both output-switch gates at 0 V and the flying-node pull-downs removed | as designed: `I(VOUT)` ≤ 1 µA (1.3 nA static probe). Known-bad variant: `I(VOUT)` far above 1 µA | a reviewer's simulation of that state drew 0.617 A (record 0001, D5) |
 
@@ -356,13 +366,13 @@ control, not a passing block.
    0.60–0.65 mm² of 0.65 mm² before guard rings, spacing and power routing.
    AREA.1 is at risk and unverified. The harness's former 5 % bottom-plate
    ratio gives 53.1 % at 5 mA.
-2. **Reference tolerance (IN.3).** ± 1 % is assumed; ± 2 % exceeds the
-   accuracy band by 17.5 mV (§5). Which source supplies `VREF`?
+2. **Reference tolerance (IN.3).** Which source can maintain ± 1 % at
+   the loaded pin within the source-impedance and power conditions (§§2, 5)?
 3. **Clock frequency range.** At 890 pF total and the 2.920 V rail limit,
    the periodic RC calculation with both plate parasitics, output-gate
    loading and the 4 ns handover crosses the 10 mA external load at
-   **19.459 MHz**, 0.259 MHz above the stacked 19.2 MHz clock (record 0001,
-   Appendix C). The zero-parasitic reference crosses at 18.224 MHz.
+   **21.764 MHz**, 2.564 MHz above the stacked 19.2 MHz clock (record 0001,
+   Appendix C). The zero-parasitic reference crosses at 19.939 MHz.
    Measure the loaded crossing and skip-loop timing across P45 and the
    low-capacitance corners before fixing an oscillator tolerance. Options
    if the oscillator is too slow include compensation, an external clock
@@ -397,7 +407,7 @@ control, not a passing block.
 9. **The 15 mA stretch (OUT.2).** The zero-parasitic reference already
    requires 0.812 and 1.043 V of transfer drop, respectively, before current
    clipping. Both exceed the 0.75 V rail cap. Low line also exceeds the
-   0.7225 V dropout budget. Review the stretch against the area cost of
+   0.690 V dropout budget. Review the stretch against the area cost of
    additional capacitance.
 10. **High-line load and restart.** At 3.63 V the required transfer drop
     for 10 mA external is 0.560 V with the input gate held at 5.30 V and
@@ -427,7 +437,7 @@ The remaining market evidence depends on the implementation:
 
 | Rows | Evidence available and still needed |
 |---|---|
-| OUT.1/OUT.2 | The original N0 held-5 V probe is 0.27 mA short. The auxiliary-well N0 fragment is 0.365 mA short. The SOA.2-constrained fixed-bias model at high line misses the rail cap by 0.836 V. Grade freely regulated output at 10 mA over P45 in issue #3. |
+| OUT.1/OUT.2 | The original N0 held-5 V probe is 0.27 mA short. The auxiliary-well N0 fragment is 0.365 mA short. The low-line RC screen at the 5.20 V ceiling is 0.550 mA short with both plate parasitics. The SOA.2-constrained fixed-bias model at high line misses the rail cap by 0.836 V. Grade freely regulated output at 10 mA over P45 in issue #3. |
 | SOA.5, ST.2, REG.3, SD.2 | The available startup and shutdown fragments have prescribed or partial stimuli. Issue #3 needs complete pin traces for peak output and inrush during startup and pre-biased restart, the 5↔10 mA step and recovery, and powered discharge and powered/unpowered hold-up leakage. Grade startup against both the run's own settled peak rule and the 5.20 V absolute cap. |
 | IN.1–IN.3, EFF.1/EFF.2 | The N0 input-power budget is 42.346 mW at 5 mA and 76.082 mW at 10 mA. The proposed `VREF` budget is up to 20 µW at each load, giving combined budgets of 42.366 and 76.102 mW. Measure `VIN` and `VREF` currents separately at both loads and measure the enabled no-load and EN pin currents under their own test conditions. |
 | OUT.3, REG.1/REG.2, ST.1, SD.1 | Record output decoupling, load, supply, process and temperature with the result. Startup and shutdown use the distinct conditions in §4. |
