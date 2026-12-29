@@ -116,6 +116,7 @@ def build_request(
     design_include_rel: str | None = None,
     spiceinit: Path | None = None,
     timeout_s: int = DEFAULT_TIMEOUT_S,
+    job_timeout_s: int | None = None,
 ) -> dict:
     """The ``klt sim`` request for ``points`` (the netlist is ``circuit.spice``
     beside it). Model paths are PDK-variant-relative: the worker resolves them."""
@@ -132,7 +133,7 @@ def build_request(
     models = {"pdk": variant, "lib": model_lib_rel}
     if design_include_rel:
         models["param_file"] = design_include_rel
-    return {
+    request = {
         "netlist": NETLIST_NAME,
         "engine": "ngspice",
         "backend": "batch",
@@ -156,6 +157,11 @@ def build_request(
         # ceiling goes out as several jobs instead of being killed part-way.
         "batch": {"capacity_wait_s": CAPACITY_WAIT_S, "job_ceiling_check": "split"},
     }
+    # A stated whole-job wall bound replaces klt's serial one (timeout x units),
+    # so units that run concurrently on one instance need not be split.
+    if job_timeout_s is not None:
+        request["batch"]["job_timeout_s"] = job_timeout_s
+    return request
 
 
 def write_bundle(bundle: Path, request: dict, body: str, plan: dict) -> None:

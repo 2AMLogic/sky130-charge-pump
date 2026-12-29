@@ -21,6 +21,9 @@ proof that it reads what it claims to.
 | `toolchain.json` | The pin every simulated point is checked against before it runs: open_pdks `f6eeac7dad`, ngspice >= 47, Python >= 3.12. |
 | `spiceinit` | The ngspice start-up settings every sky130 canary runs with (`ngbehavior=hsa`, KLU); the runner copies it into every point's workdir as `.spiceinit`, so a result never depends on `~/.spiceinit`. |
 
+The building-block bench in [`well-bias/`](well-bias/README.md) (issue #34,
+`well-*/` directories) has records; it is not the pump and grades no spec row.
+
 ## Running it
 
 From `sim/`, with the pinned PDK (`~/.ciel/sky130A`) and `ngspice` on `PATH`:
