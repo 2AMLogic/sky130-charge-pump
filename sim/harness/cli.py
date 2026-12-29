@@ -308,7 +308,8 @@ def _batch_generate(args: argparse.Namespace) -> Path | int:
         variant, model_lib_rel, design_include_rel = request_models(SIM_DIR)
         request = batch.build_request(
             tb, points, variant=variant, model_lib_rel=model_lib_rel,
-            design_include_rel=design_include_rel, timeout_s=args.timeout_s)
+            design_include_rel=design_include_rel, timeout_s=args.timeout_s,
+            job_timeout_s=args.job_timeout_s)
         body = batch.compose_body(tb)
     except (batch.BatchError, PdkConfigError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -346,7 +347,8 @@ def _batch_load(args: argparse.Namespace, bundle: Path):
     expected = batch.build_request(
         tb, points, variant=models.get("pdk"), model_lib_rel=models.get("lib"),
         design_include_rel=models.get("param_file"),
-        timeout_s=(request.get("options") or {}).get("timeout_s"))
+        timeout_s=(request.get("options") or {}).get("timeout_s"),
+        job_timeout_s=(request.get("batch") or {}).get("job_timeout_s"))
     if request != expected or (bundle / batch.NETLIST_NAME).read_text() != batch.compose_body(tb):
         raise batch.BatchError(
             f"the request in {bundle} no longer matches its frozen inputs and sim/spiceinit; "
@@ -889,6 +891,9 @@ def build_parser() -> argparse.ArgumentParser:
                        help="batch only: run one step, so a long run can span sessions")
     p_run.add_argument("--bundle", default="",
                        help="batch only: the directory --step generate printed, for submit / collect")
+    p_run.add_argument("--job-timeout-s", type=_int_at_least(1), default=None,
+                       help="batch only: whole-job wall bound; states that the units run concurrently, "
+                            "so the grid is not split by timeout x points")
     p_run.add_argument("--timeout-s", type=_int_at_least(1), default=DEFAULT_TIMEOUT_S,
                        help="batch only: per-point timeout; timeout x points must fit the fleet's "
                             "whole-job ceiling or the grid is split into several jobs")
