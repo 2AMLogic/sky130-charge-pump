@@ -67,19 +67,7 @@
     "hold_ivin_quiet": "integ((i(vasvin_hold)) * (time ge 7e-07) * (time le 9e-07))[length(time)-1] / integ((time ge 7e-07) * (time le 9e-07))[length(time)-1]",
     "hold_ivin_busy": "integ((i(vasvin_hold)) * (time ge 2e-06) * (time le 2.5e-06))[length(time)-1] / integ((time ge 2e-06) * (time le 2.5e-06))[length(time)-1]",
     "hold_ivout_quiet": "integ((i(vasvout_hold)) * (time ge 7e-07) * (time le 9e-07))[length(time)-1] / integ((time ge 7e-07) * (time le 9e-07))[length(time)-1]",
-    "hold_ivout_busy": "integ((i(vasvout_hold)) * (time ge 2e-06) * (time le 2.5e-06))[length(time)-1] / integ((time ge 2e-06) * (time le 2.5e-06))[length(time)-1]",
-    "pump_well_max": "vecmax(v(w_pump))",
-    "pump_well_min": "vecmin(v(w_pump))",
-    "pump_iw_vab_peak": "vecmax(abs(i(vab_pump)))",
-    "pump_iw_vab_avg": "integ((i(vab_pump)) * (time ge 0) * (time le 2.5e-06))[length(time)-1] / integ((time ge 0) * (time le 2.5e-06))[length(time)-1]",
-    "pump_iw_vawvout_peak": "vecmax(abs(i(vawvout_pump)))",
-    "pump_iw_vawvout_avg": "integ((i(vawvout_pump)) * (time ge 0) * (time le 2.5e-06))[length(time)-1] / integ((time ge 0) * (time le 2.5e-06))[length(time)-1]",
-    "pump_iw_vawpump_peak": "vecmax(abs(i(vawpump_pump)))",
-    "pump_iw_vawpump_avg": "integ((i(vawpump_pump)) * (time ge 0) * (time le 2.5e-06))[length(time)-1] / integ((time ge 0) * (time le 2.5e-06))[length(time)-1]",
-    "pump_ivin_quiet": "integ((i(vaosc_pump)) * (time ge 7e-07) * (time le 9e-07))[length(time)-1] / integ((time ge 7e-07) * (time le 9e-07))[length(time)-1]",
-    "pump_ivin_busy": "integ((i(vaosc_pump)) * (time ge 2e-06) * (time le 2.5e-06))[length(time)-1] / integ((time ge 2e-06) * (time le 2.5e-06))[length(time)-1]",
-    "pump_ivout_quiet": "integ((i(vasvout_pump)) * (time ge 7e-07) * (time le 9e-07))[length(time)-1] / integ((time ge 7e-07) * (time le 9e-07))[length(time)-1]",
-    "pump_ivout_busy": "integ((i(vasvout_pump)) * (time ge 2e-06) * (time le 2.5e-06))[length(time)-1] / integ((time ge 2e-06) * (time le 2.5e-06))[length(time)-1]"
+    "hold_ivout_busy": "integ((i(vasvout_hold)) * (time ge 2e-06) * (time le 2.5e-06))[length(time)-1] / integ((time ge 2e-06) * (time le 2.5e-06))[length(time)-1]"
   },
   "evidence": {
     "record_kind": "characterization",

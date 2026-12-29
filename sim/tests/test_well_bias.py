@@ -26,7 +26,7 @@ def test_every_candidate_serves_the_same_pfets_and_is_soa_rated(scenario):
     tb = load(SIM / f"well-{scenario}")
     pairs = charge_pump.soa_testbench(tb)
     mos = pairs.inventory.mos
-    for k in gen.CANDIDATES:
+    for k in gen.candidates(scenario):
         served = [mos[f"{name}_{k}"] for name in ("xsw1", "xsw2", "xpre")]
         assert all(d.model == soa.PMOS_5V and d.nets[3] == f"b_{k}" for d in served)
     assert all(d.model in soa.THICK_OXIDE_MOS for d in mos.values())
@@ -45,7 +45,7 @@ def test_nothing_but_devices_and_ammeters_touches_a_well(scenario):
             assert fields[0][0] == "v" and fields[3:] == ["0"], line
 
 
-@pytest.mark.parametrize("scenario", list(gen.SCENARIOS))
+@pytest.mark.parametrize("scenario", [s for s in gen.SCENARIOS if "pump" in gen.candidates(s)])
 def test_pump_node_names_do_not_collide_with_the_body_node(scenario):
     mos = charge_pump.soa_testbench(load(SIM / f"well-{scenario}")).inventory.mos
     on_body = {name for name, d in mos.items() if "b_pump" in d.nets}

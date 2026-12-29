@@ -80,6 +80,9 @@ SCENARIOS = {
         "hi": [(0, "hi"), (0.3e-6, "hi"), (0.5e-6, 0), (1.3e-6, 0), (1.7e-6, "vin-0.05"),
                (1.8e-6, "vin-0.05"), (1.85e-6, "hi")],
         "run": [(0, 1), (0.3e-6, 1), (0.301e-6, 0), (1.9e-6, 0), (1.901e-6, 1)],
+        # The ring oscillator makes a deck an order of magnitude slower, and the
+        # pump already fails both bounds at every corner of start-up and collapse.
+        "omit": ("pump",),
         "quiet": (0.7e-6, 0.9e-6),
         "busy": (2.0e-6, 2.5e-6),
     },
@@ -97,6 +100,11 @@ SCENARIOS = {
         "busy": (0.2e-6, 0.6e-6),
     },
 }
+
+
+def candidates(name: str) -> list[str]:
+    """The candidates scenario ``name`` simulates."""
+    return [k for k in CANDIDATES if k not in SCENARIOS[name].get("omit", ())]
 
 
 def fet(name: str, kind: str, d: str, g: str, s: str, b: str, w: float, m: int = 1,
@@ -244,7 +252,7 @@ def fragment(name: str) -> str:
         "bph1 ph1 0 v = 'v(ck) * v(run)'",
         "bph2 ph2 0 v = '1 - v(ck) * v(run)'",
     ]
-    for k in CANDIDATES:
+    for k in candidates(name):
         lines += [
             "",
             f"rvi_{k} wvin i_{k} {SERIES_R}",
@@ -272,7 +280,7 @@ def average(terms: list[str], window: tuple[float, float]) -> str:
 def manifest(name: str) -> dict:
     s = SCENARIOS[name]
     measure = {}
-    for k in CANDIDATES:
+    for k in candidates(name):
         measure[f"{k}_well_max"] = f"vecmax(v(w_{k}))"
         measure[f"{k}_well_min"] = f"vecmin(v(w_{k}))"
         for label, meter in feeds(k):

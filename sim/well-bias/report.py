@@ -110,7 +110,8 @@ def load_scenario(scenario: str) -> tuple[str, dict[str, dict[str, dict[str, flo
         measured = {m["name"].removeprefix("m_"): m["value"] for m in corner["measurements"]}
         identity = (f"{corner['process']}_{float(corner['temperature_c']):g}c_"
                     f"{float(corner['params']['vdd_val']):.2f}v")
-        corners[identity] = {k: point_values(k, inventory, pairs, measured) for k in gen.CANDIDATES}
+        corners[identity] = {k: point_values(k, inventory, pairs, measured)
+                             for k in gen.candidates(scenario)}
     if len(corners) != 45:
         raise SystemExit(f"{record}: {len(corners)} corners, expected 45")
     return record, dict(sorted(corners.items()))
@@ -143,8 +144,12 @@ def summarize(data: dict) -> str:
              "and body reverse bias, bound <= 5.5 V. Every figure is the worst over 45 corners.", ""]
     for scenario, (record, corners) in data.items():
         lines += [f"## {scenario} (record `{record}`)", "", gen.SCENARIOS[scenario]["text"] + ".", ""]
+        ran = gen.candidates(scenario)
+        omitted = [k for k in gen.CANDIDATES if k not in ran]
+        if omitted:
+            lines += [f"**Not simulated in this scenario: {', '.join(omitted)}.**", ""]
         rows = []
-        for k in gen.CANDIDATES:
+        for k in ran:
             passed = {b: sum(bounds(c[k])[b] for c in corners.values()) for b in ("junction", "well", "soa1")}
             junction, at = worst(corners, k, "junction_worst")
             name = max((v, n) for n, v in corners[at][k].items() if n.startswith("j_"))[1]
@@ -157,14 +162,14 @@ def summarize(data: dict) -> str:
                         "largest body reverse", "5.5 V pass", "SOA.1 pass"], rows)
         rows = [[k, *(f"{worst(corners, k, m)[0]:.3f}" for m in
                       ("sel_vgs", "sel_vgd", "sel_vds", "served_vgs_vgd_max", "served_vds_max"))]
-                for k in gen.CANDIDATES]
+                for k in ran]
         lines += ["Terminal voltages, V (selector devices; `tied` has none; served devices for reference):", ""]
         lines += table(["candidate", "selector VGS", "selector VGD", "selector VDS",
                         "served VGS/VGD", "served VDS"], rows)
         lines += ["Current into the well, per feed (largest over corners of the absolute peak and of "
                   "the whole-run mean):", ""]
         rows = []
-        for k in gen.CANDIDATES:
+        for k in ran:
             for label, meter in gen.feeds(k):
                 key = meter[: -len(k) - 1]
                 mean = max((c[k][f"iw_{key}_avg"] for c in corners.values()), key=abs)
@@ -174,23 +179,26 @@ def summarize(data: dict) -> str:
                   "magnitude over corners). `quiet` is the window with no switching, `busy` with "
                   f"switching: {gen.SCENARIOS[scenario]['quiet']} s and {gen.SCENARIOS[scenario]['busy']} s.", ""]
         rows = [[k, *(amps(max((c[k][f"i_{s}_{p}"] for c in corners.values()), key=abs))
-                      for s in ("vin", "vout") for p in ("quiet", "busy"))] for k in gen.CANDIDATES]
+                      for s in ("vin", "vout") for p in ("quiet", "busy"))] for k in ran]
         lines += table(["candidate", "VIN quiet", "VIN busy", "VOUT quiet", "VOUT busy"], rows)
         failing = [name for name, c in corners.items() if not bounds(c["tied"])["junction"]]
         passing = [name for name in corners if name not in failing]
         lines += [f"Control (`tied`) fails the 0 V junction check at {len(failing)}/45 corners: "
                   + ("all 45." if not passing else ", ".join(failing) + "."), ""]
+    missing = [s for s in gen.SCENARIOS if s not in data]
     lines += ["## Verdict", "",
-              "Pass means all 45 corners of all four scenarios meet the bound.", ""]
+              "Pass means all 45 corners of every scenario the candidate was simulated in meet the bound.", ""]
+    if missing:
+        lines += [f"**No record yet for: {', '.join(missing)}.**", ""]
     rows = []
     for k in gen.CANDIDATES:
-        ok = {b: all(bounds(c[k])[b] for _, corners in data.values() for c in corners.values())
+        ok = {b: all(bounds(c[k])[b] for _, corners in data.values() for c in corners.values() if k in c)
               for b in ("junction", "well", "soa1")}
         rows.append([k, gen.CANDIDATES[k], *("pass" if ok[b] else "**fail**" for b in ok)])
     lines += table(["candidate", "circuit", "junctions <= 0 V", "well and reverse <= 5.5 V", "SOA.1"], rows)
     both = [k for k in gen.CANDIDATES
             if all(bounds(c[k])["junction"] and bounds(c[k])["well"]
-                   for _, corners in data.values() for c in corners.values())]
+                   for _, corners in data.values() for c in corners.values() if k in c)]
     lines += ["**No selector tried meets both limits.**" if not both
               else "Meets both limits: " + ", ".join(both) + ".", ""]
     return "\n".join(lines)
@@ -211,7 +219,8 @@ def as_csv(corners: dict) -> str:
 
 
 def main() -> None:
-    data = {scenario: load_scenario(scenario) for scenario in gen.SCENARIOS}
+    data = {scenario: load_scenario(scenario) for scenario in gen.SCENARIOS
+            if any((SIM / f"well-{scenario}" / "records").glob("*.md"))}
     RESULTS.mkdir(exist_ok=True)
     for scenario, (_, corners) in data.items():
         (RESULTS / f"{scenario}.csv").write_text(as_csv(corners))
