@@ -1,0 +1,121 @@
+{
+ "netlist": "screen-binned.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "sf",
+   "ff"
+  ],
+  "temperature_c": [
+   -40
+  ],
+  "supply_v": {
+   "vvin": [
+    3.63
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "op",
+  "args": ""
+ },
+ "measurements": [
+  {
+   "name": "rho_n_g500_ohm_um",
+   "expr": "0.05/(-i(vd_g500))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_n_g5138_ohm_um",
+   "expr": "0.05/(-i(vd_g5138))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_n_g515_ohm_um",
+   "expr": "0.05/(-i(vd_g515))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_n_g530_ohm_um",
+   "expr": "0.05/(-i(vd_g530))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_n_rail_ohm_um",
+   "expr": "0.05/(-i(vd_rail))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_p_ref_ohm_um",
+   "expr": "0.05/(-i(vdp_ref))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_p_max_ohm_um",
+   "expr": "0.05/(-i(vdp_max))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_p_cross_ohm_um",
+   "expr": "0.05/(-i(vdp_cross))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "rho_p_rail_ohm_um",
+   "expr": "0.05/(-i(vdp_rail))*100",
+   "unit": "SI"
+  },
+  {
+   "name": "p_drop_36ma_v",
+   "expr": "v(high)-v(vmax)",
+   "unit": "SI"
+  },
+  {
+   "name": "p_anode_minus_well_v",
+   "expr": "v(high)-v(well)",
+   "unit": "SI"
+  },
+  {
+   "name": "i_nbody_300_a",
+   "expr": "abs(i(vbn300))/2",
+   "unit": "SI"
+  },
+  {
+   "name": "i_pwell_300_a",
+   "expr": "abs(i(vpf300))",
+   "unit": "SI"
+  },
+  {
+   "name": "i_nbody_500_a",
+   "expr": "abs(i(vbn500))/2",
+   "unit": "SI"
+  },
+  {
+   "name": "i_pwell_500_a",
+   "expr": "abs(i(vpf500))",
+   "unit": "SI"
+  },
+  {
+   "name": "i_nbody_700_a",
+   "expr": "abs(i(vbn700))/2",
+   "unit": "SI"
+  },
+  {
+   "name": "i_pwell_700_a",
+   "expr": "abs(i(vpf700))",
+   "unit": "SI"
+  }
+ ],
+ "options": {
+  "ngspice_init": [
+   "set ngbehavior=hsa",
+   "set num_threads=1",
+   "option klu",
+   "set numdgt=12",
+   "set measureprec=12"
+  ]
+ }
+}

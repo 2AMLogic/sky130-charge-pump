@@ -1,0 +1,193 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/probes/spec-0001/gate-drive-binned.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 1,
+  "passed": 1,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "request",
+      "lines": [
+        "set ngbehavior=hsa",
+        "set num_threads=1",
+        "option klu",
+        "set numdgt=12",
+        "set measureprec=12"
+      ],
+      "sha256": "sha256:cdc5ef5b25838322826381b8d849013f21857b1903254da50fb9b48f647846eb"
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "aa2551b82a1221e36ad9549b846d6d23b2211779f80ec562eb6fc8fd9cb9090b",
+    "netlist_closure": [
+      {
+        "path": "sim/probes/spec-0001/gate-drive-binned.spice",
+        "scope": "repo",
+        "sha256": "aa2551b82a1221e36ad9549b846d6d23b2211779f80ec562eb6fc8fd9cb9090b"
+      }
+    ],
+    "netlist_identity": "sha256:a73bb42b4bc5ded55aed1edacc870af6fe80422d13ab21a86946dc5f06d7f66a",
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "default",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 2,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"tt/3.300V/27C\",\"cg_n_f_per_um\"]/observation",
+      "measurement:[0,\"tt/3.300V/27C\",\"cg_p_f_per_um\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"tt/3.300V/27C\",\"cg_n_f_per_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/3.300V/27C\",\"cg_p_f_per_um\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.9.3.dev1281+g33df0b128c61",
+    "klt_git_commit": "33df0b128c610f5093c5e10153ce9fc8251b74a2",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@33df0b128c610f5093c5e10153ce9fc8251b74a2",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "--pdk-root flag",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+    },
+    "deck": {
+      "name": "sky130.lib.spice",
+      "content_hash": "sha256:48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:aa2551b82a1221e36ad9549b846d6d23b2211779f80ec562eb6fc8fd9cb9090b",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "cg_n_f_per_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.687556458057e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.687556458057e-15
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.687556458057e-15
+      }
+    },
+    {
+      "name": "cg_p_f_per_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.542484878775e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.542484878775e-15
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.542484878775e-15
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "tt/3.300V/27C",
+      "process": "tt",
+      "supply_v": {
+        "vvin": 3.3
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 12.671,
+      "peak_rss_bytes": 184909824,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "cg_n_f_per_um",
+          "value": 1.687556458057e-15,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "cg_p_f_per_um",
+          "value": 1.542484878775e-15,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ]
+}

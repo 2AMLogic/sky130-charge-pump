@@ -12,7 +12,10 @@ budget behind each row are in
 (record 0001). Issue #1 stays open for ratification. Issue #3 requires that
 ratified specification before schematic verification. Appendix B of the
 record contains device, off-state, delivery, restart-precharge and pre-charge-well probes, with committed testbenches and reports under [`sim/probes/spec-0001/`](../sim/probes/spec-0001/). Full-converter
-behavior across the verification grid remains to be measured. **No circuit in this draft has been shown to meet SOA.2 (≤ 0 V): the fixed-well candidate and the pre-charge well probe fail it.**
+behavior across the verification grid remains to be measured. **SOA.2
+remains open at block level (≤ 0 V).** The fixed-well reference and the
+original pre-charge selector fail it. The auxiliary-well tests in record
+0001 B.8–B.9 use a separate bias source.
 
 ## 1. Block function and interface
 
@@ -27,7 +30,7 @@ bandgap reference (`VREF` is supplied from outside, by the sibling
 
 | Port | Direction | Domain | Function |
 |---|---|---|---|
-| `VIN` | power | 3.3 V | the only power source for the block |
+| `VIN` | power | 3.3 V | the supply for the pump and its internal bias rails |
 | `VSS` | power | — | ground return; the p-substrate is common to every NMOS |
 | `VOUT` | output | 5 V | regulated output; 100 pF on-die, more decoupling outside |
 | `EN` | input | 3.3 V CMOS | high enables; low shuts the block down |
@@ -135,58 +138,51 @@ device class for review.
 
 ### 3.3 Facts the selected devices set for this block
 
-Read from the installed library [L] and from a 45-point device screen of the
-pinned models on the batch fleet [S] (record 0001, Appendix B: one device per
-bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
+The reproduced device values below come from the pinned models [L, S],
+with model checks enabled (record 0001, B.8). The resistance stimulus is
+50 mV across the channel and each 100 µm equivalent device uses four
+parallel 25 µm × 0.5 µm instances. B.1 records the historical grid and
+B.8 identifies the narrower set rerun with these devices.
 
-- **Gate oxide and capacitance [L, S].** `toxe` = 11.6 nm. Gate capacitance
-  1.69 fF/µm (NMOS) and 1.54 fF/µm (PMOS) at a 1.7 V drive, L = 0.5 µm.
-- **Threshold [S].** At N0, by transconductance extrapolation: 0.855 V
-  (NMOS) and 0.988 V (PMOS). A cross-coupled gate drive of `VOUT` − `VIN`
-  (1.37–2.03 V) leaves an overdrive of 0.4–1.2 V: the switches run in
-  moderate inversion, and their resistance depends strongly on where they
-  are driven.
-- **Switch resistance [S].** ρ = `R_on` · W, in Ω·µm:
+- **Gate oxide and capacitance [L, S].** `toxe` = 11.6 nm. At a 1.7 V
+  drive and 1 MHz, the reproduced nominal gate capacitances are 1.688 fF/µm
+  (NMOS) and 1.542 fF/µm (PMOS), with each body at its source.
+- **Threshold and high-line drive [S].** The nominal tangent extrapolations
+  with the bodies at their sources give 0.854 V (NMOS) and 0.987 V (PMOS).
+  In the pump the input NMOS body is at ground and its source at `VIN`.
+  At 3.63 V, the opposite flying node at 5.00 V gives `VGS` = 1.37 V and
+  137.5 kΩ·µm. Raising that gate to 5.15 V gives 23.13 kΩ·µm, and 5.30 V
+  gives 11.47 kΩ·µm. The nearly sixfold resistance change over the first
+  150 mV puts the high-line charging path close to turn-on. The
+  source-tied threshold cannot be subtracted from the drive to predict
+  channel conductance in that body-biased condition.
+- **Switch resistance [S].** ρ = `R_on` · W, in kΩ·µm. The ranges below
+  cover the stated samples. Full P45 coverage with the final biases belongs
+  to issue #3.
 
-| Drive | Device | N0 | range over P45 |
+| Drive | Device | N0 | Other binned samples (B.8) |
 |---|---|---|---|
-| cross-coupled, source at `VIN`, `VGS` = `VOUT` − `VIN` | NMOS | 9.59 k | 5.17 k at 2.97 V; 139 k at 3.63 V (N0 only, not re-screened over P45) |
-| full rail, source at `VIN`, `VGS` = `VIN` | NMOS | 2.62 k | 2.87 k at 2.97 V; 2.44 k at 3.63 V (N0 only) |
-| cross-coupled, `VSG` = `VOUT` − `VIN` | PMOS | 16.2 k | 9.15 k … 51.5 k (`sf`, −40 °C, 3.63 V) |
-| full rail, `VSG` = `VIN` | PMOS | 6.77 k | 4.89 k … 9.79 k (`ss`, 125 °C, 2.97 V) |
-| full `VOUT` drive, `VSG` = `VOUT` = 5.0 V | PMOS | 5.05 k | not screened over P45 |
+| source at `VIN`, gate held at 5.00 V | NMOS | 9.58 | `tt` at 2.97/3.63 V gives 5.17/137.5; S1/S2 give 7.92/8.18 |
+| source at `VIN`, `VGS` = `VIN` | NMOS | 2.62 | `tt` at 2.97/3.63 V gives 2.87/2.44 |
+| `VSG` = 5.00 V − `VIN` | PMOS | 16.21 | S3 gives 51.56 |
+| `VSG` = `VIN` | PMOS | 6.77 | S1 gives 9.80 |
+| full drive, `VSG` = 5.00 V | PMOS | 5.05 | S1/S2/S3/S4 give 6.51/6.13/4.26/4.01 |
 
-  The input switches' source is at `VIN` and their body at ground, so their
-  resistance carries a body effect: at `VGS` = `VOUT` − `VIN` it is 5.17 k at
-  2.97 V, 9.59 k at 3.30 V and 139 k at 3.63 V, against 3.40 k, 4.35 k and
-  6.60 k with the source grounded (the first screen's stimulus, superseded in
-  record 0001, Appendix B). The cross-coupled PMOS is 1.7× the cross-coupled
-  NMOS at N0 (16.2 k against 9.59 k), and at high line, cold it reaches
-  51.5 kΩ·µm. At `VIN` = 2.97 V the worst full-rail-driven PMOS is
-  9.79 kΩ·µm (`ss`, 125 °C). The worst input-switch resistance over P45 at
-  2.97 V is not measured: record 0001 (D6) estimates 7.6 k from the
-  superseded 5.00 k (`fs`, 125 °C) times the 1.52 body-effect ratio at N0.
-  At 3.63 V input and 5.00 V output, ρ_N is 11.49 kΩ·µm with the gate
-  at 5.30 V (`tt`, 27 °C, 50 mV drain stimulus) and 139.1 kΩ·µm at 5.00 V.
-  With a fixed output well, SOA.2 does not permit the flying node, which is
-  the input gate, above 5.00 V, so the fixed-well candidate has only the
-  139.1 kΩ·µm end (record 0001, D6).
-- **Corner letters [S, N2].** At `VGS` = 0.80 V the NMOS drain current is
-  lowest in `fs` and highest in `sf`, at every temperature: this library
-  orders the NMOS corners against the names. `2AMLogic/sky130-ldo`'s
-  specification records the same caveat for the PMOS. Measure, per device,
-  per bias point.
+  With a fixed 5.00 V output well, SOA.2 also caps the opposite flying
+  node at 5.00 V. The charging model using that gate bias falls short at
+  3.63 V input (record 0001, D6). With separately biased wells, audit
+  the attainable gate waveform and delivered charge.
+- **Corner letters [S, N2].** In B.1's 0.80 V NMOS screen the lowest drain
+  current was `fs` and the highest `sf`. The sibling `sky130-ldo` records
+  the same naming caveat for PMOS. Measure each device at its actual bias.
 - **Mismatch [L].** Threshold mismatch coefficient 8.2 mV·µm (NMOS, SkyWater
   "data") and 12 mV·µm (PMOS, "estimated"), scaling as 1/√(W·L) per
   instance; poly resistor 2.06 %, MiM 0.47 %, same scaling.
-- **Junctions [S].** The NMOS p-body junction conducts forward: per 100 µm of
-  width at N0, 0.47 nA at 0.3 V, 0.62 µA at 0.5 V and 444 µA at 0.7 V
-  (record 0001, B.2; the first screen's "no modeled conduction" drove the
-  body in reverse, 0.71 pA at −0.7 V, and is withdrawn). The audit (SOA.2)
-  bounds the *voltage* and reads the current. The PMOS p+ / n-well junction
-  is modeled too: per 100 µm of width it conducts 0.05–3.7 nA at 0.3 V forward
-  (about 0.05 nA at 27 °C, most at 125 °C), 2.5 nA to 0.85 µA at 0.5 V, and
-  70 nA to 0.60 mA at 0.7 V.
+- **Junctions [S].** In the binned N0 screen, per 100 µm of width, the
+  NMOS p-body junction conducts 1.90 nA at +0.30 V, 2.48 µA at +0.50 V
+  and 1.74 mA at +0.70 V. The corresponding PMOS p+ / n-well probe gives
+  0.20 nA, 57.7 nA and 16.7 µA. The current depends on geometry, temperature
+  and model. Keep the signed voltage and associated current in the audit.
 - **MiM [L].** The model is one ideal capacitor: no parasitic, no voltage
   dependence. The library's metal-3-to-field capacitance is 1.26 × 10⁻⁵ F/m²
   (typical), 0.0126 fF/µm²: 0.6 % of the MiM density for a plate over bare
@@ -210,7 +206,14 @@ bias point, W = 100 µm, L = 0.5 µm, `VDS` = 50 mV; not evidence).
 For an NMOS junction the p-substrate is the anode and the source or drain
 is the cathode. For a PMOS the p+ source and drain are anodes against the
 n-well, which is also the cathode of the well-to-substrate junction.
-Keep each SOA.2 signed peak with its associated current.
+Keep each SOA.2 signed peak with its associated current. The 0 V bound
+prevents operating the body or well junction in the injection direction
+under the specified states. Injected carriers can disturb neighboring
+nodes and drive parasitic bipolar paths. The SKY130 latch-up criteria
+also depend on layout geometry [LU]. The nA-scale currents at +0.30 V
+from the scoped model (B.8) do not establish a process-safe injected-current
+allowance for this macro. SOA.2 is a proposed polarity criterion, separate
+from layout latch-up verification.
 
 The two CLAUDE.md bounds can be tightened in the harness's `Limits`, never
 relaxed. No tighter device-model limit than CLAUDE.md's was found; the
@@ -298,8 +301,8 @@ High-line charging and the 15 mA stretch have separate limitations (§7).
 with ideal gate sources and `VOUT` held at 5.00 V, delivers 421.1 pC per
 clock period, **10.11 mA against the 10.38 mA required** (record 0001, B.7).
 The candidate as sized fails OUT.1/OUT.2 at N0 in that probe. At low line,
-ρ_N at a 5.00 V gate is 8.17 kΩ·µm at S2, 7.5 % above the estimate used
-above; low-line delivery is not shown to pass.
+ρ_N at a 5.00 V gate is 8.18 kΩ·µm at S2, about 8 % above the estimate
+used above. Low-line delivery remains open.
 
 **Output drain-to-well rise (SOA.2 and SOA.1).** A conducting output PMOS
 with its well at `VOUT` has its drain above the well whenever it delivers,
@@ -307,7 +310,10 @@ so the fixed-well candidate of record 0001 D2–D3 **fails SOA.2**. Its B.4
 edge peaks at +466.6 mV with a delayed gate and +141.2 mV staged; the
 two-phase repeat of the staged edge peaks at +143.4 mV (B.7). D3's 0.290 V
 whole-edge envelope is kept only as the SOA.1/SOA.5 headroom budget.
-Dynamic well tracking (D3) is the untested candidate for SOA.2.
+With a separate 5.45 V well feed, B.9 keeps the modeled junctions
+reverse-biased through the tested edges and gives 10.015 mA at N0,
+**0.365 mA short** of the required 10.380 mA gross. D3 gives the required
+bias window and the unresolved rail generation and sequencing.
 
 **ST.2 against the allocation.** `V_SET,max` + half ripple = 5.1675 V is
 above 5.10 V, so a flat 5.10 V would fail an adverse-allocation block that
@@ -376,8 +382,9 @@ control, not a passing block.
    the pre-charge well probe fails (B.6/B.7: +305.8 mV from the operating
    point, +275.3 mV with an imposed initial well voltage; no selector that
    holds the well without that imposed state has been shown). Evaluate D3's
-   tracking wells against 0 V, including their own junctions, and audit the
-   NMOS body junctions independently. Feasibility is open.
+   candidate auxiliary rail with its own transistor implementation and
+   audit the NMOS body junctions through every state. B.8–B.9 isolate the
+   effect of a separately supplied well. Integration feasibility is open.
 6. **Proposed rows and conditions:** IN.2, IN.3, REG.1–3, EFF.2, ST.2, SD.2,
    the 125 °C reading of SD.1, SOA.4, SOA.5, the R/C-skewed points, the
    mismatch Monte Carlo, and the additional OUT.1 steady-state grade with
@@ -394,37 +401,55 @@ control, not a passing block.
    additional capacitance.
 10. **High-line load and restart.** At 3.63 V the required transfer drop
     for 10 mA external is 0.560 V with the input gate held at 5.30 V and
-    1.599 V with it held at 5.00 V (record 0001, D6). Only the former
-    meets the cap, and SOA.2 does not permit it with fixed wells: **the
-    fixed-well candidate fails OUT.2 at high line**.
-    Actual charge time at attainable gate bias is unresolved.
-    Issue #3 must measure net delivery, terminal stresses and restart over
+    1.586 V with it held at 5.00 V (record 0001, D6). Under SOA.2 with
+    fixed wells, 5.00 V is the gate ceiling at 5.00 V output. The modeled
+    1.586 V requirement exceeds the 0.75 V transfer cap by 0.836 V.
+    The separate-well held-output tests at 3.63 V deliver 12.666–13.775 mA
+    gross with ideal drive (B.9). Grade actual charge time and regulation
+    with a realizable well supply and drive. Issue #3 must measure net
+    delivery, terminal stresses and restart over
     the pre-bias range in D5, including the plate-low handoff and first
     staged delivery from `VIN + 0.8 V`.
 
 ## 8. Commercial context
 
-Regulated 5 V switched-capacitor doublers are established commercial parts,
-typically at tens to hundreds of milliamps from a single cell, with external
-flying capacitors. This block is far smaller in current, integrates its
-flying capacitors on a 5 V thick-oxide open-PDK process, and pays for the
-integration with a higher switching loss and a 75.8 % ceiling. No datasheet
-was fetched for this record and no number above is copied from one; the
-market review should benchmark it (record 0001, Appendix A.4 lists what to
-compare).
+TI's REG71050 specifies 4.7–5.3 V at up to 10 mA over 2.7–5.5 V input
+and −40 to 85 °C. The 5 V TPS60140 uses an input range of 1.8–3.6 V and
+external flying capacitors, as does the REG71050.
+Use the conditions printed with the data: for example, TPS60140 Figure 14
+plots ripple against load at 2.4 V input in the 10 µF output-capacitor
+test circuit. This draft grades OUT.3 at 10 mA with 100 nF external over
+P45. Package dimensions give no comparable integrated-capacitor macro
+footprint. See [REG71050 electrical characteristics][REG] and
+[TPS60140 electrical characteristics and application information][TPS].
+
+The remaining market evidence depends on the implementation:
+
+| Rows | Evidence available and still needed |
+|---|---|
+| OUT.1/OUT.2 | The original N0 held-5 V probe is 0.27 mA short. The auxiliary-well N0 fragment is 0.365 mA short. The SOA.2-constrained fixed-bias model at high line misses the rail cap by 0.836 V. Grade freely regulated output at 10 mA over P45 in issue #3. |
+| SOA.5, ST.2, REG.3, SD.2 | The available startup and shutdown fragments have prescribed or partial stimuli. Issue #3 needs complete pin traces for peak output and inrush during startup and pre-biased restart, the 5↔10 mA step and recovery, and powered discharge and powered/unpowered hold-up leakage. Grade startup against both the run's own settled peak rule and the 5.20 V absolute cap. |
+| IN.1–IN.3, EFF.1/EFF.2 | The N0 input-power budget is 42.346 mW at 5 mA and 76.082 mW at 10 mA. The proposed `VREF` budget is up to 20 µW at each load, giving combined budgets of 42.366 and 76.102 mW. Measure `VIN` and `VREF` currents separately at both loads and measure the enabled no-load and EN pin currents under their own test conditions. |
+| OUT.3, REG.1/REG.2, ST.1, SD.1 | Record output decoupling, load, supply, process and temperature with the result. Startup and shutdown use the distinct conditions in §4. |
+| AREA.1 | The 0.55 mm² capacitor estimate is analytical. Bounding-box area requires the DRC-clean, LVS-matched layout and its extracted footprint. |
+
+[REG]: https://www.ti.com/lit/ds/symlink/reg71050.pdf
+[TPS]: https://www.ti.com/lit/ds/symlink/tps60140.pdf
 
 ## 9. Sources
 
-All read on 2026-12-20. Model facts are from the installed build named in §2;
-the device screen ran on the batch fleet against the same revision.
+The original sources were read on 2026-12-20. B.8–B.9 use the pinned
+installed build named in §2. The TI datasheets and SKY130 latch-up criteria
+were checked on 2026-12-29.
 
 | Tag | Source |
 |---|---|
 | R | this repository's `README.md` at `cc7d112`: the seven target rows |
 | H | this repository's `sim/README.md` and `sim/harness/soa.py` (PR #5): the grid, the checker's metrics and the bring-up findings |
 | L | sky130A at the open_pdks revision pinned in §2. The combined library `libs.tech/combined/sky130.lib.spice` (sha256 `48de7c67…`) includes the models under `libs.tech/combined/continuous/`. |
-| S | the 45-point device screen of record 0001, Appendix B (not evidence) |
+| S | record 0001 Appendix B, especially the committed binned device screens in B.8 |
 | W | SkyWater PDK docs, "Device details": <https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html> — read by `2AMLogic/sky130-gate-driver`'s specification on 2026-12-19 and cited from its §3.2; not re-read for this record |
+| LU | [SkyWater PDK latch-up/ESD criteria](https://skywater-pdk.readthedocs.io/en/main/rules/assumptions.html#latch-up-esd-criteria) |
 | N1 | `2AMLogic/sky130-gate-driver` at `8e5ae8329`: `spec/target-spec.md`, `spec/decision-records/DR-0001-target-spec.md` |
 | N2 | `2AMLogic/sky130-ldo` at `f1bcb7dc3`: `spec/target-spec.md` (the corner-name caveat) |
 | G1 | `2AMLogic/gf180-charge-pump` at `12d0316f0`: `design/topology-selection.md` (the architecture this block ports, and its open gaps) |

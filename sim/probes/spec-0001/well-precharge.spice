@@ -1,0 +1,13 @@
+* record 0001 probe: well-precharge
+vvin vin 0 3.3
+vwb wsrc 0 5.45
+rwell wsrc well 10
+cwell well 0 2p
+vout vout 0 pwl(0 0 20u 5.2)
+bg gate 0 v=max(v(vin),v(vout))*(1-min(1,max(0,10*(v(vin)-v(vout)-0.1))))
+xpre vout gate vin well sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=40 ad=12.5 as=12.5 pd=51 ps=51
+bf f 0 v=max(v(vout),v(vin))-v(well)
+br r 0 v=v(well)-min(v(vout),v(vin))
+box ox 0 v=max(abs(v(gate,vin)),abs(v(gate,vout)))
+bds ds 0 v=abs(v(vin,vout))
+biwb iwb 0 v=abs(i(vwb))

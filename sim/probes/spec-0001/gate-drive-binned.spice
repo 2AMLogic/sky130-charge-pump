@@ -1,0 +1,11 @@
+* record 0001 probe: gate-drive-binned
+vvin vin 0 3.3
+vsweep sweep 0 1.7 ac 1
+vdn d_n 0 0.05
+vsp s_p 0 5
+vdp s_p d_p 0.05
+vgn sweep g_n 0
+ep pdrive s_p sweep 0 -1
+vgp pdrive g_p 0
+xn d_n g_n 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+xp d_p g_p s_p s_p sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=4

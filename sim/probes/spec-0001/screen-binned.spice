@@ -1,0 +1,53 @@
+* record 0001 probe: screen-binned
+vvin vin 0 3.30
+vd_g500 d_g500 vin 0.05
+bg_g500 g_g500 0 v=5.00
+xn_g500 d_g500 g_g500 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+vd_g5138 d_g5138 vin 0.05
+bg_g5138 g_g5138 0 v=5.1375
+xn_g5138 d_g5138 g_g5138 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+vd_g515 d_g515 vin 0.05
+bg_g515 g_g515 0 v=5.15
+xn_g515 d_g515 g_g515 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+vd_g530 d_g530 vin 0.05
+bg_g530 g_g530 0 v=5.30
+xn_g530 d_g530 g_g530 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+vd_rail d_rail vin 0.05
+bg_rail g_rail 0 v=2*v(vin)
+xn_rail d_rail g_rail vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+bsp_ref s_ref 0 v=5.0
+vgp_ref s_ref d_p_ref 0.05
+bgp_ref g_p_ref 0 v=0
+vdp_ref d_p_ref d_ps_ref 0
+xp_ref d_ps_ref g_p_ref s_ref s_ref sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=4
+bsp_max s_max 0 v=5.2
+vgp_max s_max d_p_max 0.05
+bgp_max g_p_max 0 v=0
+vdp_max d_p_max d_ps_max 0
+xp_max d_ps_max g_p_max s_max s_max sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=4
+bsp_cross s_cross 0 v=5.0
+vgp_cross s_cross d_p_cross 0.05
+bgp_cross g_p_cross 0 v=v(vin)
+vdp_cross d_p_cross d_ps_cross 0
+xp_cross d_ps_cross g_p_cross s_cross s_cross sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=4
+bsp_rail s_rail 0 v=v(vin)
+vgp_rail s_rail d_p_rail 0.05
+bgp_rail g_p_rail 0 v=0
+vdp_rail d_p_rail d_ps_rail 0
+xp_rail d_ps_rail g_p_rail s_rail s_rail sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=4
+vmax vmax 0 5.20
+vwell well 0 5.45
+itest 0 high 36m
+xpmax vmax 0 high well sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=40
+vbn300 bn300 0 300m
+xnb300 0 0 0 bn300 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+vpf300 pf300 0 300m
+xpb300 pf300 pf300 0 0 sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=4
+vbn500 bn500 0 500m
+xnb500 0 0 0 bn500 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+vpf500 pf500 0 500m
+xpb500 pf500 pf500 0 0 sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=4
+vbn700 bn700 0 700m
+xnb700 0 0 0 bn700 sky130_fd_pr__nfet_g5v0d10v5 w=25 l=0.5 m=4
+vpf700 pf700 0 700m
+xpb700 pf700 pf700 0 0 sky130_fd_pr__pfet_g5v0d10v5 w=25 l=0.5 m=4

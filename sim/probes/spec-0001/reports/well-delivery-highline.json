@@ -1,0 +1,673 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/probes/spec-0001/well-delivery.spice",
+    "scope": "repo"
+  },
+  "status": "fail",
+  "corner_count": 2,
+  "passed": 1,
+  "failed": 1,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 2,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 1,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "request",
+      "lines": [
+        "set ngbehavior=hsa",
+        "set num_threads=1",
+        "option klu",
+        "set numdgt=12",
+        "set measureprec=12"
+      ],
+      "sha256": "sha256:cdc5ef5b25838322826381b8d849013f21857b1903254da50fb9b48f647846eb"
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "beb06ede629067a8b9053bd6350d972df7bf5cfe956e652a818a5e45eb08bfc4",
+    "netlist_closure": [
+      {
+        "path": "sim/probes/spec-0001/well-delivery.spice",
+        "scope": "repo",
+        "sha256": "beb06ede629067a8b9053bd6350d972df7bf5cfe956e652a818a5e45eb08bfc4"
+      }
+    ],
+    "netlist_identity": "sha256:7494a6922c597b161f96b3fe90b19518ee46770a937a30d2f14c3a121c57c4d3",
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "default",
+      "requested": "local"
+    },
+    "timeout_preflight_warning": "options.timeout_s (120s) looks implausible for a tran analysis with ~6.67e+04 timepoints (5p step, 333.3333n window) -- even 50 timepoints/s (a generous floor, not a real engine-rate estimate) would need 1.33e+03s per corner. This is only a coarse, advisory pre-grid heuristic -- it does not block the sweep, and a plausible-looking budget can still turn out to be too short in practice."
+  },
+  "coverage": {
+    "corners_simulated": 2,
+    "measurements_declared": 13,
+    "measurements_with_limits": 8,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_n_anode_minus_body_v\",\"max\"]",
+      "limit:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_n_body_reverse_v\",\"max\"]",
+      "limit:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_n_gate_v\",\"max\"]",
+      "limit:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_n_vds_v\",\"max\"]",
+      "limit:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_p_anode_minus_well_v\",\"max\"]",
+      "limit:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_p_body_reverse_v\",\"max\"]",
+      "limit:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_p_gate_v\",\"max\"]",
+      "limit:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_p_vds_v\",\"max\"]",
+      "limit:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_n_anode_minus_body_v\",\"max\"]",
+      "limit:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_n_body_reverse_v\",\"max\"]",
+      "limit:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_n_gate_v\",\"max\"]",
+      "limit:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_n_vds_v\",\"max\"]",
+      "limit:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_p_anode_minus_well_v\",\"max\"]",
+      "limit:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_p_body_reverse_v\",\"max\"]",
+      "limit:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_p_gate_v\",\"max\"]",
+      "limit:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_p_vds_v\",\"max\"]",
+      "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"min_well_substrate_v\"]/observation",
+      "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_abs_well_current_a\"]/observation",
+      "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_well_substrate_v\"]/observation",
+      "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"q_period_c\"]/observation",
+      "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"q_prev_period_c\"]/observation",
+      "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"min_well_substrate_v\"]/observation",
+      "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_abs_well_current_a\"]/observation",
+      "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_well_substrate_v\"]/observation",
+      "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"q_period_c\"]/observation",
+      "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"q_prev_period_c\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"min_well_substrate_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_abs_well_current_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"pk_well_substrate_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"q_period_c\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5\",\"q_prev_period_c\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"min_well_substrate_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_abs_well_current_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"pk_well_substrate_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"q_period_c\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/3.630V/27C/params:vdrv=2.12,vwb=5.45\",\"q_prev_period_c\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.9.3.dev1281+g33df0b128c61",
+    "klt_git_commit": "33df0b128c610f5093c5e10153ce9fc8251b74a2",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@33df0b128c610f5093c5e10153ce9fc8251b74a2",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "--pdk-root flag",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+    },
+    "deck": {
+      "name": "sky130.lib.spice",
+      "content_hash": "sha256:48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:beb06ede629067a8b9053bd6350d972df7bf5cfe956e652a818a5e45eb08bfc4",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "q_period_c",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 5.28383874354e-10,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 5.277435063105e-10
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 5.28383874354e-10
+      }
+    },
+    {
+      "name": "q_prev_period_c",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 5.283838840497e-10,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 5.27743515705e-10
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 5.283838840497e-10
+      }
+    },
+    {
+      "name": "pk_p_anode_minus_well_v",
+      "unit": "SI",
+      "limits": {
+        "max": 0
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 0.176604896947,
+        "margin": -0.176604896947
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": -0.268414396025
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 0.176604896947
+      }
+    },
+    {
+      "name": "pk_n_anode_minus_body_v",
+      "unit": "SI",
+      "limits": {
+        "max": 0
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": -2.988672726485,
+        "margin": 2.988672726485
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": -2.989443124021
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": -2.988672726485
+      }
+    },
+    {
+      "name": "pk_p_body_reverse_v",
+      "unit": "SI",
+      "limits": {
+        "max": 5.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 2.467527703265,
+        "margin": 3.032472296735
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 2.018866037664
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 2.467527703265
+      }
+    },
+    {
+      "name": "pk_n_body_reverse_v",
+      "unit": "SI",
+      "limits": {
+        "max": 5.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 5.18188071984,
+        "margin": 0.31811928016000035
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 5.176828884166
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 5.18188071984
+      }
+    },
+    {
+      "name": "pk_p_gate_v",
+      "unit": "SI",
+      "limits": {
+        "max": 5.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 5.18188071984,
+        "margin": 0.31811928016000035
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 5.176828884166
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 5.18188071984
+      }
+    },
+    {
+      "name": "pk_n_gate_v",
+      "unit": "SI",
+      "limits": {
+        "max": 5.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 1.792910088365,
+        "margin": 3.7070899116350002
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 1.792605447621
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 1.792910088365
+      }
+    },
+    {
+      "name": "pk_p_vds_v",
+      "unit": "SI",
+      "limits": {
+        "max": 10.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 2.011327273515,
+        "margin": 8.488672726485
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 2.010556875979
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 2.011327273515
+      }
+    },
+    {
+      "name": "pk_n_vds_v",
+      "unit": "SI",
+      "limits": {
+        "max": 10.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 1.55188071984,
+        "margin": 8.94811928016
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 1.546828884166
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 1.55188071984
+      }
+    },
+    {
+      "name": "pk_abs_well_current_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 0.003122520634512,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 0.002644414485605
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 0.003122520634512
+      }
+    },
+    {
+      "name": "pk_well_substrate_v",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 5.031225206345,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 5.031225206345
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 5.476444144856
+      }
+    },
+    {
+      "name": "min_well_substrate_v",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 4.974236465304,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+        "value": 4.974236465304
+      },
+      "max": {
+        "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+        "value": 5.427690135622
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5",
+      "process": "tt",
+      "supply_v": {
+        "vvin": 3.63
+      },
+      "temperature_c": 27,
+      "params": {
+        "vdrv": 2.12,
+        "vwb": 5
+      },
+      "status": "fail",
+      "runtime_s": 13.069,
+      "peak_rss_bytes": 213266432,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "q_period_c",
+          "value": 5.28383874354e-10,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_prev_period_c",
+          "value": 5.283838840497e-10,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pk_p_anode_minus_well_v",
+          "value": 0.176604896947,
+          "unit": "SI",
+          "status": "fail",
+          "margin": -0.176604896947
+        },
+        {
+          "name": "pk_n_anode_minus_body_v",
+          "value": -2.988672726485,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 2.988672726485
+        },
+        {
+          "name": "pk_p_body_reverse_v",
+          "value": 2.018866037664,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 3.481133962336
+        },
+        {
+          "name": "pk_n_body_reverse_v",
+          "value": 5.176828884166,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 0.3231711158339996
+        },
+        {
+          "name": "pk_p_gate_v",
+          "value": 5.176828884166,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 0.3231711158339996
+        },
+        {
+          "name": "pk_n_gate_v",
+          "value": 1.792605447621,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 3.707394552379
+        },
+        {
+          "name": "pk_p_vds_v",
+          "value": 2.011327273515,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 8.488672726485
+        },
+        {
+          "name": "pk_n_vds_v",
+          "value": 1.546828884166,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 8.953171115834
+        },
+        {
+          "name": "pk_abs_well_current_a",
+          "value": 0.003122520634512,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pk_well_substrate_v",
+          "value": 5.031225206345,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "min_well_substrate_v",
+          "value": 4.974236465304,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "tt/3.630V/27C/params:vdrv=2.12,vwb=5.45",
+      "process": "tt",
+      "supply_v": {
+        "vvin": 3.63
+      },
+      "temperature_c": 27,
+      "params": {
+        "vdrv": 2.12,
+        "vwb": 5.45
+      },
+      "status": "pass",
+      "runtime_s": 12.215,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "q_period_c",
+          "value": 5.277435063105e-10,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_prev_period_c",
+          "value": 5.27743515705e-10,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pk_p_anode_minus_well_v",
+          "value": -0.268414396025,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 0.268414396025
+        },
+        {
+          "name": "pk_n_anode_minus_body_v",
+          "value": -2.989443124021,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 2.989443124021
+        },
+        {
+          "name": "pk_p_body_reverse_v",
+          "value": 2.467527703265,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 3.032472296735
+        },
+        {
+          "name": "pk_n_body_reverse_v",
+          "value": 5.18188071984,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 0.31811928016000035
+        },
+        {
+          "name": "pk_p_gate_v",
+          "value": 5.18188071984,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 0.31811928016000035
+        },
+        {
+          "name": "pk_n_gate_v",
+          "value": 1.792910088365,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 3.7070899116350002
+        },
+        {
+          "name": "pk_p_vds_v",
+          "value": 2.010556875979,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 8.489443124021001
+        },
+        {
+          "name": "pk_n_vds_v",
+          "value": 1.55188071984,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 8.94811928016
+        },
+        {
+          "name": "pk_abs_well_current_a",
+          "value": 0.002644414485605,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pk_well_substrate_v",
+          "value": 5.476444144856,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "min_well_substrate_v",
+          "value": 5.427690135622,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ]
+}

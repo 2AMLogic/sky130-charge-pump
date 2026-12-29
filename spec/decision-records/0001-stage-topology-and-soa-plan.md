@@ -76,6 +76,11 @@ stage losing a body-effected threshold [G1].
 
 ### D2 — Pump core: cross-coupled input switches, clocked output switches
 
+The two-phase architecture is the draft's sizing basis. The fixed-`VOUT`
+well ties below define the **failing reference circuit**. An implementation
+for issue #3 needs both a junction-safe output path (D3, B.9) and sufficient
+charge delivery (D6).
+
 Two equal flying capacitors, two phases, one capacitor charging from `VIN`
 while the other is stacked on the driver rail and delivers to `VOUT`.
 `n1`, `n2` are the flying nodes (the capacitors' top plates); the bottom
@@ -96,16 +101,18 @@ off). At each handover:
 
 1. Stop the outgoing pull-up from sourcing current and hold its bottom
    plate at the attained voltage. Keep its output switch on until the
-   drain is within 50 mV of the well, then turn that switch off with the
+   drain is within 50 mV of `VOUT`, then turn that switch off with the
    plate still held. Lower the plate so the cross-coupled input switch on
    the incoming flying node releases. Interlock the two output gates.
 2. With the incoming output switch off, sample its flying node and lift
    its bottom plate toward equality with `VOUT`. Limit this first increment
    to the sampled gap plus 50 mV (a floating top plate follows by at most the
    bottom-plate increment in the capacitive model). Hold the plate. Sense
-   the actual drain-to-well voltage and aim for 0–50 mV at turn-on,
-   including sampling and settling error. If the node is below the window,
-   approach in bounded increments. Hold the plate through gate settling.
+   the drain-to-`VOUT` voltage and aim for 0–50 mV at turn-on, including
+   sampling and settling error. If the node is below the window, approach
+   in bounded increments. Hold the plate through gate settling. With a
+   separately biased well, independently require both p+ terminals to stay
+   at or below the well throughout the handover.
 3. Once the switch reaches its specified on-resistance, complete the ramp
    through the current-limited driver (D3). Keep the switch on for the
    delivery interval. D6 budgets the time left after the handover. Apply
@@ -117,16 +124,17 @@ off). At each handover:
   until `VOUT` rises above the other flying node by a threshold. It can only
   start through its body diode — finding 1 — and the same junction
   forward-biases on every transfer thereafter (D3). Its resistance at that
-  drive is also the worst in the screen: 16.2 kΩ·µm at N0 and 51.5 kΩ·µm at
+  drive is also the worst in the screen: 16.2 kΩ·µm at N0 and 51.6 kΩ·µm at
   S3, against 5.05 kΩ·µm measured at N0 with a full-`VOUT` drive
-  (Appendix B).
+  (B.8).
 - **The input switches' source is at `VIN`, their body at ground.** Their
   resistance is therefore that of a body-affected device: at the
-  cross-coupled drive `VGS` = `VOUT` − `VIN`, 5.17 kΩ·µm at 2.97 V, 9.59 at
-  3.30 V and 139 at 3.63 V (`tt`, 27 °C, Appendix B). At 3.63 V and
+  cross-coupled drive `VGS` = `VOUT` − `VIN`, 5.17 kΩ·µm at 2.97 V, 9.58 at
+  3.30 V and 137.5 at 3.63 V (`tt`, 27 °C, B.8). At 3.63 V and
   `VOUT` = 5.00 V the gate is the opposite flying node. With fixed wells
-  SOA.2 does not permit that node above 5.00 V, where B.2 gives 139 kΩ·µm;
-  D6 shows that this fails OUT.2 at high line.
+  SOA.2 does not permit that node above 5.00 V, where B.8 gives 137.5 kΩ·µm.
+  The fixed-well reference misses the estimated gross delivery required
+  for 10 mA at 5.00 V (D6).
 - **What it costs.** The output gates swing the whole `VOUT`: 1.85 mW of
   gate charge drawn from `VOUT` at the worked point, 2.44 mW referred to
   the input (equation 4). D6 compares the savings at reduced swing with
@@ -134,7 +142,7 @@ off). At each handover:
 
 ### D3 — Highest-potential n-well bias
 
-**Well ties in the worked candidate.** The output switches and their level
+**Well ties in the fixed-well reference.** The output switches and their level
 shifters use `VOUT`. The driver pull-ups use `V_DRV`, and the rail pass
 device and `VIN`-domain PMOS use `VIN`. Where nodes can exchange which is
 highest, verify the well against both terminals. The library's only isolated
@@ -169,6 +177,11 @@ SOA.2.
    The +20 mV allowance includes well motion and other coupled currents
    during delivery and release. Verify this allowance, the limiter and
    large-signal resistance with the actual drivers and extracted parasitics.
+   B.8 checks full gate drive directly at S1–S4 and applies 36 mA at the
+   5.20 V output ceiling with a 5.45 V well. The largest sampled static
+   drop is 230 mV at S1. With the 20 mV allowance it would give 5.450 V
+   at that point. This is a static screen, and the 7.5 Ω envelope still
+   needs the transient audit with the realized well supply and limiter.
 3. **Rail cap.** Limit `D` = `VIN` + `V_DRV` − `VOUT` to 0.75 V on every
    admitted lift, including the first after start-up or restart. This bounds
    available charge. In the zero-parasitic continuous RC model the conducting
@@ -209,15 +222,23 @@ criterion. The NMOS body
 junction conducts forward (Appendix B): 0.5 µA at 0.5 V and 0.44 mA at
 0.7 V per 100 µm of width.
 
-To meet SOA.2, evaluate a dynamic well for each clocked
-output switch, following max(`VOUT`, `n_i`) through two cross-driven PMOS
-selectors. An ideal maximum gives a peak ≤ 0 V on both output-switch
-junctions. Check the realized selector for lag or an undriven well when
-the two nodes cross, audit the selector junctions and terminal stresses,
-and compare signed peaks against 0 V through precharge, restart, delivery
-and release. Tracking adds four devices and still requires D5's startup
-sequence and an independent check that the NMOS body junctions stay at or
-below 0 V. Feasibility remains open.
+**Candidate well schemes.** A separately biased rail with headroom above
+both p+ terminals can carry current through the channel while keeping both
+junctions reverse-biased. B.8 and B.9 probe a 5.45 V auxiliary rail. Issue #3
+would have to generate that bias from `VIN`, establish it before enabling
+transfer, and hold it through startup, restart and shutdown, including
+`VIN` loss with external output pre-bias. At 0 V on a body terminal, a
+5.45 V well leaves only 50 mV to SOA.6. At the full 5.490 V drain envelope
+a 5.45 V rail is already too low for SOA.2. The useful well-voltage window
+is a function of both terminals, process, swing and rail droop. Include the
+rail's quiescent and switching power in the budget. The separate source in
+the probes establishes feasibility only at the recorded biases.
+
+Tracking max(`VOUT`, `n_i`) with cross-driven selectors is another option.
+It has zero ideal margin at the junction that sets the maximum. Check the
+selector for dead zone and lag at crossings, audit its own junctions, and
+check the NMOS body junctions independently. A suitable well generator or
+selector is still an open schematic task.
 
 ### D4 — Regulation: a regulated driver rail under a hysteretic skip loop
 
@@ -382,7 +403,7 @@ and corner (specification §3.3) and W in µm.
 7. *Ripple*: estimate `V_pp ≈ V_HYS + Q / C_OUT,ext`. Use the largest
    admitted packet for the mode under test and check skip bursts in transient.
 8. *On-state rise*: `I_pk = e_0 / R_d`, `V_sd = I_pk × R_P` in the zero-parasitic RC
-   model. D3 gives the separate full-edge constraint for SOA.2.
+   model. D3 gives the separate full-edge budget for SOA.1 and SOA.5.
 9. *Area*: A_MiM = (`C_fly` + `C_OUT`) / 2 fF·µm⁻².
 
 **How the rows constrain the choices.** Headroom (equation 3) sets the
@@ -402,15 +423,18 @@ input switches at ρ = 9.59 kΩ·µm (6.39 Ω; source at `VIN` = 3.3 V, `VGS` =
 1.7 V) and the output switches at ρ = 5.05 kΩ·µm (5.05 Ω; full `VOUT` drive).
 The stacked corner (2.97 V, MiM −11 %, clock −20 %, `R_drv` × 1.3, output
 switches × 1.44) uses ρ_N = 7.6 kΩ·µm, which is the earlier screen's 5.00
-kΩ·µm worst case at 2.97 V times 1.52, the body-effect ratio at N0 and 2.97 V
-(5.17 / 3.40). B.7 screens it over P45 and supersedes the estimate. Full numbers are in Appendix C;
-the outcome:
+kΩ·µm at 2.97 V times 1.52, the body-effect ratio at N0 and 2.97 V
+(5.17 / 3.40). These multipliers are assumptions in Appendix C. B.8 measures
+6.51 kΩ·µm for the full-drive PMOS at S1, below the stacked 7.27 kΩ·µm
+assumption. At S2 the input switch is 8.18 kΩ·µm at a 5.00 V gate and
+7.04 kΩ·µm at 5.1375 V. Neither device screen establishes time-varying
+resistance or a worst case over P45. The original budget gives:
 
 | Row | Requires | Worked point | Margin |
 |---|---|---|---|
 | OUT.1, OUT.2 low-line dropout | 10.316 mA delivered at `V_DRV` ≤ 2.920 V | 10.247 mA at the rail limit with both parasitics | required rail exceeds limit by 4.7 mV |
 | Same low-line bound as a clock floor | 19.459 MHz at 890 pF in the periodic RC model | stacked 19.2 MHz | 0.259 MHz short |
-| OUT.2 high line, 10 mA | `D` ≤ 0.75 V | 1.599 V at the 5.00 V gate SOA.2 permits with fixed wells (below) | **fails** with fixed wells |
+| OUT.2 high line, 10 mA | `D` ≤ 0.75 V | 1.586 V at the 5.00 V gate SOA.2 permits with fixed wells (below) | **fails** in the fixed-bias model at 5.00 V |
 | OUT.2 stretch, 15 mA | same rail and edge limits | zero-parasitic, unclipped `D` = 0.812 V nominal, 1.043 V stacked | exceeds the rail cap even at N0 |
 | OUT.1, OUT.2 at N0, two-phase probe | 10.38 mA delivered | 10.11 mA with ideal gate drive (B.7) | **fails**, 2.6 % short |
 | OUT.3 ripple | ≤ 60 mVpp | 40 mV hysteresis + 2.16 mV per required nominal packet, 2.69 mV per required stacked packet | first packet after a skip can be larger (A.3) |
@@ -433,14 +457,14 @@ control. The physical margin depends on signed delivery through the real
 handover, driver and limiter.
 
 **High-line charge path.** At 3.63 V, `tt`, 27 °C, use the N0 geometry,
-24 MHz clock and 5.00 V output. Substituting B.2's measured **fixed**
+24 MHz clock and 5.00 V output. Substituting B.8's measured **fixed**
 gate biases into the zero-parasitic equation 2 shows the sensitivity to the charging path:
 
 | Opposite flying node (gate) | `VGS` | ρ_N | `R_out` | `D` at 10.380 mA delivered |
 |---|---|---|---|---|
-| 5.00 V | 1.37 V | 139.1 kΩ·µm | 154.1 Ω | 1.599 V |
-| 5.15 V | 1.52 V | 23.22 kΩ·µm | 61.8 Ω | 0.642 V |
-| 5.30 V (not permitted by SOA.2 with fixed wells) | 1.67 V | 11.49 kΩ·µm | 53.9 Ω | 0.560 V |
+| 5.00 V | 1.37 V | 137.5 kΩ·µm | 152.8 Ω | 1.586 V |
+| 5.15 V | 1.52 V | 23.13 kΩ·µm | 61.7 Ω | 0.641 V |
+| 5.30 V (not permitted by SOA.2 with fixed wells) | 1.67 V | 11.47 kΩ·µm | 53.9 Ω | 0.560 V |
 
 The opposite node rises and decays during the charge interval. Holding
 it at the maximum overestimates conductance. Under SOA.2 with a fixed well,
@@ -518,7 +542,7 @@ or pre-biased state. Record the well voltage at `EN` and through each
 crossing in either direction. Capture both selector gate drives and channel
 currents to locate the handover relative to the crossing. For the pre-charge
 PMOS and both selectors, report each source- and drain-to-well signed peak,
-its time and junction current, and grade it against both SOA.2 limits.
+its time and junction current, and grade the signed bias against 0 V.
 B.6 gives a prescribed ramp for comparison. Also audit
 steady operation at no load and full load (10 mA, 15 mA for stretch),
 0 ↔ 10 mA load steps, 2.97 ↔ 3.63 V line steps, and powered shutdown with
@@ -563,12 +587,11 @@ shutdown without hold-up, also audit the decay of the flying nodes and
 - Junction bias is anode-minus-cathode voltage. A negative peak means the
   entire waveform is reverse-biased. A positive peak fails the zero-bias
   comparison.
-- The NMOS body junction does conduct forward (Appendix B): 0.5 nA at 0.3 V,
-  0.62 µA at 0.5 V and 0.44 mA at 0.7 V per 100 µm of width at N0. The first
-  draft's "no modeled forward conduction" came from a stimulus that biased
-  it in reverse. The audit reports the current along with the signed
-  voltage peak. The measured current at 0.3 V is about three decades
-  below the current at 0.5 V.
+- At N0, the binned NMOS probe gives 1.90 nA at 0.3 V, 2.48 µA at 0.5 V and
+  1.74 mA at 0.7 V per 100 µm of width (B.8). The first draft's
+  "no modeled forward conduction" drove the junction in reverse. Record
+  current along with the signed voltage. The current in this testbench
+  depends on the model and the junction geometry.
 - **Near-limit re-run.** Any metric within 50 mV of its bound at the
   testbench's maximum timestep is re-run at half that step; the re-run value
   is the recorded one.
@@ -596,6 +619,8 @@ graded at N0, at every point, or at the named sentinels as the table says.
   at `VOUT`. It delivers 10 mA and keeps its reverse terminal voltages in
   bound, which is why it was selected there. It cannot meet SOA.2: it starts
   through a body diode and forward-biases on every transfer (D2, D3).
+- **Separately biased well rail** — B.8–B.9 test it with an auxiliary source.
+  Its generator, startup and disabled bias still need a circuit (D3).
 - **Dynamic well tracking** — candidate for the strict polarity criterion.
   It adds four audited devices and needs separate startup control (D3, D5).
 - **Isolated-well NMOS** — the library's only one is the 20 V `nfet_20v0_iso`,
@@ -606,9 +631,9 @@ graded at N0, at every point, or at the named sentinels as the table says.
 - **A regulated rail without the skip gate** — regulates well, but keeps
   every switching loss at no load; the gate is one comparator (D4).
 - **Clocked input switches** — a full-`VIN` gate drive (`VGS` = `VIN`)
-  cuts their resistance from 9.59 to 2.62 kΩ·µm at N0 and tames the
-  3.63 V corner (2.44 against 139 kΩ·µm), but it needs a gate level of
-  2 · `VIN` = 6.6 V, above anything this block makes, and dead time against
+  cuts their resistance from 9.58 to 2.62 kΩ·µm at N0 and at
+  3.63 V (2.44 against 137.5 kΩ·µm), but it needs a gate level of
+  2 · `VIN` = 6.6 V at N0, above anything this block makes, and dead time against
   the boost edge. Left to issue #3, which should weigh it against the
   cross-coupled switches' weak high-line drive (D2).
 - **An NMOS pre-charge** — stops a body-affected threshold below `VIN`;
@@ -755,7 +780,9 @@ external flying capacitors, a 75.8 % ceiling, and an open PDK.
 
 B.1–B.6 are the earlier, uncommitted runs; their "≤ +300 mV" columns refer to
 the withdrawn allowance and grade nothing. B.7 gives the committed
-testbenches, which are the citable form. None is a simulation of the block.
+testbenches. B.8 supersedes the device values used for the sizing and
+terminal-stress decisions with model checks enabled. B.9 tests an auxiliary
+well rail. None is a simulation of the block.
 
 ### B.1 The 45-point screen, as recorded
 
@@ -1032,6 +1059,105 @@ model, which is not expected physically; do not rely on it. The P45 screens
 for ρ_N, both junctions and the pre-charge well, and the low-line two-phase
 run, have no results yet (see the probe README).
 
+### B.8 Model-checked device characterization
+
+[The binned decks and reports](../../sim/probes/spec-0001/README.md)
+reproduce the B.1/B.2 bias points that the sizing and power budget use.
+They use the pinned combined model library, ngspice 47, L = 0.5 µm and
+W = 25 µm per finger, with `m=4` for 100 µm and `m=40` for 1 mm. Both
+model cards cover 25 µm at this length. These runs complete with ngspice
+model checks enabled and no `model_bin_range_preflight` warning. The
+historical `w=100` screens used `ng_nomodcheck` and emitted that warning.
+B.8 supplies the reproducible values below; it does not reproduce the
+uncommitted source files or replace the historical P45 sample coverage.
+
+| PVT point | NMOS ρ at gate 5.00 V | NMOS ρ at gate 5.15 V | NMOS ρ at gate 5.30 V | PMOS ρ at full 5.00 V drive | PMOS ρ at full 5.20 V drive |
+|---|---:|---:|---:|---:|---:|
+| `tt`, 27 °C, 2.97 V | 5.17 | 4.46 | 3.96 | 5.05 | 4.94 |
+| N0 | 9.58 | 6.97 | 5.58 | 5.05 | 4.94 |
+| `tt`, 27 °C, 3.63 V | 137.46 | 23.13 | 11.47 | 5.05 | 4.94 |
+| S1 (`ss`, 125 °C, 2.97 V) | 7.92 | 6.80 | 6.01 | 6.51 | 6.35 |
+| S2 (`fs`, 125 °C, 2.97 V) | 8.18 | 6.96 | 6.11 | 6.13 | 5.99 |
+| S3 (`sf`, −40 °C, 3.63 V) | 48.11 | 11.76 | 6.77 | 4.26 | 4.17 |
+| S4 (`ff`, −40 °C, 3.63 V) | 93.44 | 13.98 | 7.27 | 4.01 | 3.93 |
+
+All resistances are kΩ·µm, measured at 50 mV across the channel. For the
+NMOS, source is at `VIN` and body at ground. For the PMOS, source and body
+are at the drive voltage and the gate is at 0 V. In a separate branch of
+the same deck, force 36 mA from the higher PMOS terminal to the held 5.20 V
+output, with gate at 0 V and well at 5.45 V:
+
+| Point | Channel drop | Effective resistance | Higher p+ terminal minus well |
+|---|---:|---:|---:|
+| N0 | 179.9 mV | 5.00 Ω | −70.1 mV |
+| S1 | 229.7 mV | 6.38 Ω | −20.3 mV |
+| S2 | 217.1 mV | 6.03 Ω | −32.9 mV |
+| S3 | 152.2 mV | 4.23 Ω | −97.8 mV |
+| S4 | 143.5 mV | 3.98 Ω | −106.5 mV |
+
+The static branch meets the D3 7.5 Ω budget at N0 and S1–S4. At S1 the higher terminal is 5.4297 V, with 70.3 mV to SOA.1 before
+any switching allowance. The raised well has only 20.3 mV of DC margin to
+SOA.2 at the same point. The test does not cover the switching transient,
+rail tolerance or full P45.
+
+The nominal gate sweep uses the highest centered slope of the current
+magnitude on a 50 mV grid and extrapolates its tangent to zero current.
+The intercepts are 0.854 V (NMOS) and 0.987 V (PMOS), compared with the
+historical 0.855 V and 0.988 V. The corresponding 1 MHz AC test at 1.7 V
+reads the imaginary gate current, divided by 2π·1 MHz and total width,
+with 1 V AC amplitude. It gives 1.688 and 1.542 fF/µm. The source-tied
+bodies in these tests do not represent the input NMOS body bias in the pump.
+
+The junction branches leave the diffusion geometry at the PDK defaults,
+like B.1/B.2. Multiplicity changes the equivalent junction current, even
+where the channel resistance is close. At +0.30 V, nominal PMOS drain-well
+current is 0.20 nA per 100 µm; it rises to 57.7 nA at +0.50 V. The same
++0.30 V test gives 3.75 nA at S2. These currents contextualize the 0 V
+polarity criterion (specification §3.4). They cannot bound injected charge
+or the latch-up threshold for a finished layout.
+
+### B.9 Auxiliary well rail in transient fragments
+
+The [delivery and precharge testbenches](../../sim/probes/spec-0001/README.md)
+use a separate DC well source through 10 Ω into a 2 pF well node, with
+explicit illustrative source/drain diffusion stripes. The staged delivery
+uses the B.7 24 MHz timing and rail at N0 (2.248 V). At 3.63 V input it uses
+2.120 V, the D3 rail cap at a 5.00 V held output. A DC solve with both
+flying nodes initialized at 3.2 V establishes device charge before the
+first edge. The output voltage and the clock and gate drives are ideal
+sources. Signed output charge is integrated over each of the last two
+complete periods of eight, which agree within 0.001 %. The junction peaks
+cover the entire transient, including the first edge.
+
+| Point | Well feed | Peak PMOS anode − well | Delivered charge × 24 MHz | SOA.2 in fragment |
+|---|---:|---:|---:|---|
+| N0 control | 5.00 V | +149.2 mV | 10.045 mA | fails |
+| N0 auxiliary well | 5.45 V | −296.7 mV | 10.015 mA | passes |
+| `tt`, 27 °C, 3.63 V control | 5.00 V | +176.6 mV | 12.681 mA | fails |
+| `tt`, 27 °C, 3.63 V auxiliary well | 5.45 V | −268.4 mV | 12.666 mA | passes |
+| S3 auxiliary well | 5.45 V | −233.6 mV | 13.775 mA | passes |
+| S4 auxiliary well | 5.45 V | −247.5 mV | 13.547 mA | passes |
+
+At 5.45 V feed the measured well range across the delivery runs was
+5.425–5.480 V and the maximum measured feed current magnitude was 3.00 mA.
+The largest measured gate-terminal magnitude was 5.182 V and the largest
+source/drain-to-body reverse bias was 5.194 V. The reported well voltage
+relative to the substrate stayed positive. At N0 the auxiliary-well
+fragment falls **0.365 mA (3.5 %) short** of the required 10.380 mA gross
+current. Its high-line points exceed that current in the held-output
+fragment. The 5.00 V high-line control also exceeds it by letting the
+flying node forward-bias the output-well junction. Under the strict
+polarity condition that rise is unavailable with an output-tied well,
+which is the constraint used in D6's fixed-bias estimate.
+
+For the precharge PMOS, the well supply is established before a prescribed
+0-to-5.20 V output ramp takes the terminal through the 3.30 V input. The
+worst p+ bias is about −250 mV and the worst reverse body bias is 5.450 V.
+This tests the well headroom during a rail crossing. The source forces the
+output ramp, so this probe gives no pump inrush, settling or restart grade.
+The driver, limiter, bias supply and controller need a schematic and their
+own terminal audits before using these voltages in the complete block.
+
 ## Appendix C — Worked sizing example
 
 Both columns use two branches with W_N = 1500 µm and W_P = 1000 µm each,
@@ -1095,7 +1221,13 @@ charge-cost row uses external load only.
 | VIN-domain controller bias | 0.660 mW | 0.660 mW | 0.2 mA × 3.3 V |
 | **`P_fixed`** (unrounded sum) | **9.346 mW** | **10.082 mW** | allowed 8.667 and 17.333 mW |
 | External charge cost | 33.000 mW | 66.000 mW | 2 × `VIN` × `I_LOAD` |
-| `P_OUT / P_IN` | **25 / 42.346 = 59.0 %** | **50 / 76.082 = 65.7 %** | external output power and total input power in mW |
+| `P_OUT / P_IN` | **25 / 42.346 = 59.0 %** | **50 / 76.082 = 65.7 %** | external output power and input power at `VIN`, in mW |
+
+Report `VREF` power beside `P_IN` under EFF.1. At its proposed 20 µW
+allocation the combined input budget is 42.366 mW at 5 mA and 76.102 mW at
+10 mA. These estimates exclude implementation overhead for a new well
+rail. Measure both supplies and include any derived well-rail power at the
+`VIN` pin in the realized circuit.
 
 Areas: `C_fly` 0.50 mm², `C_OUT` 0.05 mm², MiM total 0.55 mm²; the
 switches, drivers, wells and controller are estimated below 0.10 mm² and sit

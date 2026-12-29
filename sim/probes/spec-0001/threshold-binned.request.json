@@ -1,0 +1,335 @@
+{
+ "netlist": "gate-drive-binned.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "temperature_c": [
+   27
+  ],
+  "supply_v": {
+   "vvin": [
+    3.3
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "dc",
+  "args": "vsweep 0.55 2.00 0.05"
+ },
+ "measurements": [
+  {
+   "name": "n_550_a",
+   "spice": ".meas dc n_550_a find i(vdn) at=550m",
+   "unit": "A"
+  },
+  {
+   "name": "n_600_a",
+   "spice": ".meas dc n_600_a find i(vdn) at=600m",
+   "unit": "A"
+  },
+  {
+   "name": "n_650_a",
+   "spice": ".meas dc n_650_a find i(vdn) at=650m",
+   "unit": "A"
+  },
+  {
+   "name": "n_700_a",
+   "spice": ".meas dc n_700_a find i(vdn) at=700m",
+   "unit": "A"
+  },
+  {
+   "name": "n_750_a",
+   "spice": ".meas dc n_750_a find i(vdn) at=750m",
+   "unit": "A"
+  },
+  {
+   "name": "n_800_a",
+   "spice": ".meas dc n_800_a find i(vdn) at=800m",
+   "unit": "A"
+  },
+  {
+   "name": "n_850_a",
+   "spice": ".meas dc n_850_a find i(vdn) at=850m",
+   "unit": "A"
+  },
+  {
+   "name": "n_900_a",
+   "spice": ".meas dc n_900_a find i(vdn) at=900m",
+   "unit": "A"
+  },
+  {
+   "name": "n_950_a",
+   "spice": ".meas dc n_950_a find i(vdn) at=950m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1000_a",
+   "spice": ".meas dc n_1000_a find i(vdn) at=1000m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1050_a",
+   "spice": ".meas dc n_1050_a find i(vdn) at=1050m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1100_a",
+   "spice": ".meas dc n_1100_a find i(vdn) at=1100m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1150_a",
+   "spice": ".meas dc n_1150_a find i(vdn) at=1150m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1200_a",
+   "spice": ".meas dc n_1200_a find i(vdn) at=1200m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1250_a",
+   "spice": ".meas dc n_1250_a find i(vdn) at=1250m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1300_a",
+   "spice": ".meas dc n_1300_a find i(vdn) at=1300m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1350_a",
+   "spice": ".meas dc n_1350_a find i(vdn) at=1350m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1400_a",
+   "spice": ".meas dc n_1400_a find i(vdn) at=1400m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1450_a",
+   "spice": ".meas dc n_1450_a find i(vdn) at=1450m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1500_a",
+   "spice": ".meas dc n_1500_a find i(vdn) at=1500m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1550_a",
+   "spice": ".meas dc n_1550_a find i(vdn) at=1550m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1600_a",
+   "spice": ".meas dc n_1600_a find i(vdn) at=1600m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1650_a",
+   "spice": ".meas dc n_1650_a find i(vdn) at=1650m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1700_a",
+   "spice": ".meas dc n_1700_a find i(vdn) at=1700m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1750_a",
+   "spice": ".meas dc n_1750_a find i(vdn) at=1750m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1800_a",
+   "spice": ".meas dc n_1800_a find i(vdn) at=1800m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1850_a",
+   "spice": ".meas dc n_1850_a find i(vdn) at=1850m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1900_a",
+   "spice": ".meas dc n_1900_a find i(vdn) at=1900m",
+   "unit": "A"
+  },
+  {
+   "name": "n_1950_a",
+   "spice": ".meas dc n_1950_a find i(vdn) at=1950m",
+   "unit": "A"
+  },
+  {
+   "name": "n_2000_a",
+   "spice": ".meas dc n_2000_a find i(vdn) at=2000m",
+   "unit": "A"
+  },
+  {
+   "name": "p_550_a",
+   "spice": ".meas dc p_550_a find i(vdp) at=550m",
+   "unit": "A"
+  },
+  {
+   "name": "p_600_a",
+   "spice": ".meas dc p_600_a find i(vdp) at=600m",
+   "unit": "A"
+  },
+  {
+   "name": "p_650_a",
+   "spice": ".meas dc p_650_a find i(vdp) at=650m",
+   "unit": "A"
+  },
+  {
+   "name": "p_700_a",
+   "spice": ".meas dc p_700_a find i(vdp) at=700m",
+   "unit": "A"
+  },
+  {
+   "name": "p_750_a",
+   "spice": ".meas dc p_750_a find i(vdp) at=750m",
+   "unit": "A"
+  },
+  {
+   "name": "p_800_a",
+   "spice": ".meas dc p_800_a find i(vdp) at=800m",
+   "unit": "A"
+  },
+  {
+   "name": "p_850_a",
+   "spice": ".meas dc p_850_a find i(vdp) at=850m",
+   "unit": "A"
+  },
+  {
+   "name": "p_900_a",
+   "spice": ".meas dc p_900_a find i(vdp) at=900m",
+   "unit": "A"
+  },
+  {
+   "name": "p_950_a",
+   "spice": ".meas dc p_950_a find i(vdp) at=950m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1000_a",
+   "spice": ".meas dc p_1000_a find i(vdp) at=1000m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1050_a",
+   "spice": ".meas dc p_1050_a find i(vdp) at=1050m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1100_a",
+   "spice": ".meas dc p_1100_a find i(vdp) at=1100m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1150_a",
+   "spice": ".meas dc p_1150_a find i(vdp) at=1150m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1200_a",
+   "spice": ".meas dc p_1200_a find i(vdp) at=1200m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1250_a",
+   "spice": ".meas dc p_1250_a find i(vdp) at=1250m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1300_a",
+   "spice": ".meas dc p_1300_a find i(vdp) at=1300m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1350_a",
+   "spice": ".meas dc p_1350_a find i(vdp) at=1350m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1400_a",
+   "spice": ".meas dc p_1400_a find i(vdp) at=1400m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1450_a",
+   "spice": ".meas dc p_1450_a find i(vdp) at=1450m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1500_a",
+   "spice": ".meas dc p_1500_a find i(vdp) at=1500m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1550_a",
+   "spice": ".meas dc p_1550_a find i(vdp) at=1550m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1600_a",
+   "spice": ".meas dc p_1600_a find i(vdp) at=1600m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1650_a",
+   "spice": ".meas dc p_1650_a find i(vdp) at=1650m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1700_a",
+   "spice": ".meas dc p_1700_a find i(vdp) at=1700m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1750_a",
+   "spice": ".meas dc p_1750_a find i(vdp) at=1750m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1800_a",
+   "spice": ".meas dc p_1800_a find i(vdp) at=1800m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1850_a",
+   "spice": ".meas dc p_1850_a find i(vdp) at=1850m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1900_a",
+   "spice": ".meas dc p_1900_a find i(vdp) at=1900m",
+   "unit": "A"
+  },
+  {
+   "name": "p_1950_a",
+   "spice": ".meas dc p_1950_a find i(vdp) at=1950m",
+   "unit": "A"
+  },
+  {
+   "name": "p_2000_a",
+   "spice": ".meas dc p_2000_a find i(vdp) at=2000m",
+   "unit": "A"
+  }
+ ],
+ "options": {
+  "ngspice_init": [
+   "set ngbehavior=hsa",
+   "set num_threads=1",
+   "option klu",
+   "set numdgt=12",
+   "set measureprec=12"
+  ]
+ }
+}
