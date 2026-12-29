@@ -126,8 +126,15 @@ The SkyWater device pages give the voltages over which each SPICE model is
 valid [W]. They are not absolute-maximum or stress ratings: no gate-oxide
 reliability limit, no current-density or SOA curve, and no junction
 injection limit is published for any device here. This spec uses model
-validity as the operating ceiling and takes CLAUDE.md's bounds, which are
-tighter than model validity by 0.5 V, as the row values. The MiM capacitor
+validity as the operating ceiling and takes CLAUDE.md's bounds as the row
+values. Their margin to model validity differs by terminal pair:
+
+- `|VDS|` ≤ 10.5 V is 0.5 V inside the 11.0 V endpoint.
+- `|VGS|` ≤ 5.5 V equals the 5.5 V endpoint: no margin.
+- `|VGD|` ≤ 5.5 V is an imposed design limit. The device pages publish no
+  validity range for this pair, so no margin can be stated.
+
+The MiM capacitor
 has no published voltage limit in the installed build; SOA.4 bounds it at the
 device class for review.
 
@@ -204,7 +211,7 @@ B.8 identifies the narrower set rerun with these devices.
 
 | ID | Rule | Bound | Basis |
 |---|---|---|---|
-| SOA.1 | every `*_g5v0d10v5` terminal, in every analysis | `VGS` and `VGD` magnitudes ≤ 5.5 V; `VDS` ≤ 10.5 V | CLAUDE.md; model validity is 11.0 V [W] |
+| SOA.1 | every `*_g5v0d10v5` terminal, in every analysis | `VGS` and `VGD` magnitudes ≤ 5.5 V; `VDS` ≤ 10.5 V | CLAUDE.md; `VDS` validity 11.0 V, `VGS` 5.5 V [W]; `VGD` imposed (§3.1) |
 | SOA.2 | every body, well and diode junction, in every analysis | Signed peak anode-minus-cathode voltage ≤ 0 V. No forward allowance. | [issue #1](https://github.com/2AMLogic/sky130-charge-pump/issues/1). A circuit whose peak exceeds 0 V is reported as failing (§7 item 5). |
 | SOA.3 | any MOSFET in the block | `nfet_g5v0d10v5` or `pfet_g5v0d10v5` only | CLAUDE.md; the checker's `device_family` rule covers the controller too (§3.2) |
 | SOA.4 | every MiM plate pair | ≤ 5.5 V | proposed; nothing is published (§3.1) |
@@ -312,7 +319,9 @@ limitations (§7).
 **Measured fragment at N0.** A periodic two-phase run of the staged edge,
 with ideal gate sources and `VOUT` held at 5.00 V, delivers 421.1 pC per
 clock period, **10.11 mA against the 10.38 mA required** (record 0001, B.7).
-The candidate as sized fails OUT.1/OUT.2 at N0 in that probe. At low line,
+The candidate as sized misses the gross-delivery sizing target in that
+probe. The probe holds `VOUT` fixed, so it does not grade OUT.1/OUT.2;
+those grades stay open until issue #3 runs the regulated output. At low line,
 ρ_N at a 5.00 V gate is 8.18 kΩ·µm at S2, about 8 % above the estimate
 used above. Low-line delivery remains open.
 

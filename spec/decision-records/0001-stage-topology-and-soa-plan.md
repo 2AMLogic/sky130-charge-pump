@@ -219,8 +219,8 @@ On the input side, audit each NMOS body junction when its flying node
 falls toward ground during startup or switching. The soft start (D5) and
 pull-downs aim to keep the node at or above ground for the strict
 criterion. The NMOS body
-junction conducts forward (Appendix B): 0.5 µA at 0.5 V and 0.44 mA at
-0.7 V per 100 µm of width.
+junction conducts forward (B.8, binned N0): 2.48 µA at 0.5 V and 1.74 mA
+at 0.7 V per 100 µm of width.
 
 **Candidate well schemes.** A separately biased rail with headroom above
 both p+ terminals can carry current through the channel while keeping both
@@ -327,11 +327,23 @@ would not do.
 - Release both output gates to their wells with the bottom plates held.
   Enter state 2 once both gate-to-well magnitudes are below 50 mV,
   `VOUT ≥ VIN − 0.1 V`, both flying nodes are within 0.1 V of `VIN`,
-  and neither exceeds
-  its well by more than 50 mV. Hold the clock and continue precharge
-  while these conditions are unmet. Cap the drain rise during gate
-  release at 50 mV plus D3's 20 mV allowance for coupling and well
-  motion. Apply D2's sampled pre-lift and gate interlock on the first
+  and both output-PMOS flying-node junctions meet the junction
+  condition below. Hold the clock and continue precharge while these
+  conditions are unmet.
+- **Junction condition at handoff (SOA.2).** `n_i − V_well ≤ 0 V` must
+  hold for both `i` through gate release and clock admission. There is
+  no forward allowance. The sequencer therefore requires, on sensed
+  values, `V_well − n_i ≥ M`, where `M` covers the sensing error, the
+  flying-node rise at gate release and the fall or lag of the well. The
+  budget for the last two is 70 mV (50 mV of release rise plus D3's
+  20 mV for coupling and well motion), so `M` is 70 mV plus the sensing
+  error, which is not yet allocated. This is separate from the 50 mV
+  channel-voltage window in the `VIN − 50 mV` slew target above. With
+  the well at `VIN`, that target leaves only 50 mV and does not meet
+  `M`. Issue #3 must lower the node target or raise the well, and show
+  that the handoff window stays non-empty at `VOUT = VIN − 0.1 V`.
+  Neither has been demonstrated.
+- Apply D2's sampled pre-lift and gate interlock on the first
   delivery. Measure time to handoff and to regulation from `EN` so a
   stalled precharge fails ST.1. Appendix B.5 tests the former 4.10 V
   kick boundary and the 5.00 V restart.
@@ -434,13 +446,17 @@ assumption. At S2 the input switch is 8.18 kΩ·µm at a 5.00 V gate and
 7.04 kΩ·µm at 5.1375 V. Neither device screen establishes time-varying
 resistance or a worst case over P45. The worked estimates give:
 
+The OUT.1/OUT.2 entries below are sizing screens at fixed or prescribed
+bias. No fragment or model here grades the regulated rows. Those grades
+stay open until issue #3 runs the freely regulated output over P45.
+
 | Row | Requires | Worked point | Margin |
 |---|---|---|---|
 | OUT.1, OUT.2 low-line dropout at the sizing ceiling | 10.318 mA delivered at `V_DRV` ≤ 2.920 V | 9.767 mA at the rail limit with both parasitics | 0.550 mA short, required rail exceeds limit by 37.6 mV |
 | Same low-line screen as a clock floor | 21.764 MHz at 890 pF in the periodic RC model | stacked 19.2 MHz | 2.564 MHz short |
-| OUT.2 high line, 10 mA | `D` ≤ 0.75 V | 1.586 V at the 5.00 V gate SOA.2 permits with fixed wells (below) | **fails** in the fixed-bias model at 5.00 V |
+| OUT.2 high line, 10 mA | `D` ≤ 0.75 V | 1.586 V at the 5.00 V gate SOA.2 permits with fixed wells (below) | **misses the rail cap** in the fixed-bias model at 5.00 V |
 | OUT.2 stretch, 15 mA | same rail and edge limits | zero-parasitic, unclipped `D` = 0.812 V nominal, 1.043 V stacked | exceeds the rail cap even at N0 |
-| OUT.1, OUT.2 at N0, two-phase probe | 10.38 mA delivered | 10.11 mA with ideal gate drive (B.7) | **fails**, 2.6 % short |
+| OUT.1, OUT.2 at N0, two-phase probe | 10.38 mA delivered | 10.11 mA with ideal gate drive (B.7) | **misses the sizing target**, 2.6 % short |
 | OUT.3 ripple | ≤ 60 mVpp at 10 mA with 100 nF external | 40 mV hysteresis + 2.16 mV per required nominal packet, 2.69 mV per required stacked packet | measure skip bursts, including the first packet after a skip (A.3) |
 | EFF.1 at 5 / 10 mA | `P_fixed` ≤ 8.67 / 17.33 mW | 9.35 / 10.08 mW, η = 59.0 / 65.7 % | 0.68 mW short at 5 mA, 7.25 mW spare at 10 mA |
 | EFF.1 stretch | `P_fixed` ≤ 3.76 / 7.53 mW | same worked point | 5.58 / 2.55 mW short |
@@ -1001,8 +1017,11 @@ Results at 50 ps maximum step agree with 100 ps to within 0.1 mV.
 | 4.10 V held, 0 mA | 3.237 V | 4.100 V | −863.27 mV |
 | 5.00 V held, 0 mA | 3.237 V | 5.000 V | −1762.85 mV |
 
-Both nodes reach the D5 handoff window, and the gates are within
-0.1 mV of their wells at the sample. The loaded capacitor case exceeds the
+Both nodes are within 0.1 V of `VIN`, and the gates are within
+0.1 mV of their wells at the sample. The probe ties each well to `VOUT`.
+The unloaded capacitor case hands off 65 mV below its well and the loaded
+one level with it, so neither meets D5's junction margin of 70 mV plus
+sensing error. The held cases do. The loaded capacitor case exceeds the
 0 V criterion by 0.07 mV and passes the proposed +300 mV allowance.
 The make-up path and gate control
 are behavioral. Issue #3 must check their implementation, gain, slew
@@ -1046,10 +1065,10 @@ requests and `klt sim` reports. The netlists were rewritten from B.2–B.6.
 | Probe | Result | Against the criterion |
 |---|---|---|
 | Off state (B.3) | 1.26 nA at `VIN` = 0 V, 0.97 nA at 3.3 V | agrees with B.3 |
-| Two-phase staged delivery, N0, periodic (ideal gate sources, `VOUT` held at 5 V) | 421.1 pC per clock period, 210.6 pC per half-period: 10.11 mA at 24 MHz | **fails**: 10.38 mA required, 2.6 % short |
+| Two-phase staged delivery, N0, periodic (ideal gate sources, `VOUT` held at 5 V) | 421.1 pC per clock period, 210.6 pC per half-period: 10.11 mA at 24 MHz | **misses the sizing target**: 10.38 mA required, 2.6 % short; no OUT.1/OUT.2 grade |
 | same run, drain minus well | +143.4 mV both phases | **fails** SOA.2 |
 | Restart precharge, 10 mA (B.5) | +0.15 mV | **fails** SOA.2 |
-| Restart precharge, 0 mA; held output | −58 mV; −863 mV and below | passes SOA.2 |
+| Restart precharge, 0 mA; held output | −58 mV; −863 mV and below | the two output-PMOS drain junctions stay ≤ 0 V; other junctions not measured, so no SOA.2 grade |
 | Pre-charge well from the operating point, N0 (B.6) | +305.8 mV | **fails** SOA.2 |
 | Pre-charge well, imposed initial well voltage | +275.3 mV | **fails** SOA.2 |
 
@@ -1069,7 +1088,8 @@ Device screen, single corners (source at `VIN`, `VOUT` = 5.0 V gate):
 
 At a 5.00 V gate the screened ρ_N at S2 is 7.5 % above D6's 7.6 kΩ·µm
 estimate; at 5.1375 V it is 7.5 % below. The gate moves between these during
-a transfer, and the 4.7 mV low-line shortfall in D6 has not been recomputed
+a transfer, and D6's low-line rail shortfall (12.8 mV without plate
+parasitics, 37.6 mV with them) has not been recomputed
 with a time-varying resistance, so **low-line OUT.1/OUT.2 is not shown to
 pass**. The NMOS junction current is lower at 125 °C than at 27 °C in this
 model, which is not expected physically; do not rely on it. The P45 screens
@@ -1244,6 +1264,12 @@ charge-cost row uses external load only.
 | **`P_fixed`** (unrounded sum) | **9.346 mW** | **10.082 mW** | allowed 8.667 and 17.333 mW |
 | External charge cost | 33.000 mW | 66.000 mW | 2 × `VIN` × `I_LOAD` |
 | `P_OUT / P_IN` | **25 / 42.346 = 59.0 %** | **50 / 76.082 = 65.7 %** | external output power and input power at `VIN`, in mW |
+
+The 0.370 mA output-gate load multiplies a differential capacitance
+(1.542 fF/µm, read at 1.7 V) by the full 5 V swing. It is a
+constant-capacitance estimate, and so are the `P_fixed` and efficiency
+figures that include it. Issue #3 measures the actual charge per
+transition by integrating supply current.
 
 Report `VREF` power beside `P_IN` under EFF.1. At its proposed 20 µW
 allocation the combined input budget is 42.366 mW at 5 mA and 76.102 mW at
