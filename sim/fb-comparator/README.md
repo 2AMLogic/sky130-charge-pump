@@ -10,8 +10,10 @@ drives `VOUT` and `VREF` itself.
 | `fb-comparator-slow/` | Ramp-rate control: same netlist, ramp at 0.25 mV/us. |
 | `fb-comparator-fault/` | Negative control: same netlist with a planted divider ratio error. |
 
-Recorded results are under each directory's `records/`; the summary against
-the proposed limits is in [`RESULTS.md`](RESULTS.md).
+The clean and slow-ramp 45-corner records are under their `records/`; the
+summary against the proposed limits is in [`RESULTS.md`](RESULTS.md). The
+planted-fault bench has **no 45-corner record** (the fleet refused it for lack
+of capacity); it was run at one corner, in `fb-comparator-fault/probe/`.
 
 ## Circuit
 

@@ -16,6 +16,7 @@ SIM = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SIM))
 
 from harness import batch, charge_pump  # noqa: E402
+from harness.runner import parse_measurements  # noqa: E402
 from harness.testbench import load  # noqa: E402
 
 CLEAN, SLOW, FAULT = "fb-comparator", "fb-comparator-slow", "fb-comparator-fault"
@@ -59,10 +60,53 @@ def row(data, label, fn, scale, limit, lo_lim=None, hi_lim=None, digits=4):
             f"| {limit} | {verdict} |")
 
 
+def probe(slug):
+    """Measurements and SOA of the committed one-corner log of ``slug``."""
+    tb = load(SIM / slug)
+    pairs = charge_pump.soa_testbench(tb)
+    text = (SIM / FAULT / "probe" / f"{slug}.log").read_text()
+    m = parse_measurements(text)
+    missing = [name for name in tb.measure if name not in m]
+    if missing:
+        raise SystemExit(f"{slug} probe log lacks {missing}")
+    failed = [name for name, limits in tb.checks.items()
+              if ("min" in limits and m[name] < limits["min"])
+              or ("max" in limits and m[name] > limits["max"])]
+    return m, failed, pairs.score_measurements(m)
+
+
+def control():
+    clean, clean_failed, clean_soa = probe(CLEAN)
+    fault, fault_failed, fault_soa = probe(FAULT)
+    lines = [
+        "",
+        "## Negative control: kbot = 1.12 (+1.93 % on the bottom leg)",
+        "",
+        "**One corner only** (tt / 27 C / 3.30 V, local run; logs and decks in",
+        "`../fb-comparator-fault/probe/`). The 45-corner grid of the planted circuit",
+        "was refused for lack of fleet capacity and is not recorded.",
+        "",
+        "| Trip | Unplanted (V) | Planted (V) | Shift (mV) | Predicted (mV) |",
+        "|---|---|---|---|---|",
+    ]
+    for key, label, predicted in (("trip_rise", "Rising", -74), ("trip_fall", "Falling", -72),
+                                  ("trip_centre", "Centre", -73)):
+        lines.append(f"| {label} | {clean[key]:.4f} | {fault[key]:.4f} | "
+                     f"{(fault[key] - clean[key]) * 1e3:.1f} | {predicted} |")
+    lines += [
+        "",
+        f"Bench checks failed, unplanted: {', '.join(clean_failed) or 'none'}"
+        f" (SOA {'pass' if clean_soa.ok else 'FAIL'}).",
+        f"Bench checks failed, planted: {', '.join(fault_failed) or 'none'}"
+        f" (SOA {'pass' if fault_soa.ok else 'FAIL'}).",
+        "",
+    ]
+    return lines
+
+
 def main():
     clean_id, clean, clean_soa = latest(CLEAN)
     slow_id, slow, slow_soa = latest(SLOW)
-    fault_id, fault, fault_soa = latest(FAULT)
     head = "| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict |\n|---|---|---|---|---|"
 
     def both(key):
@@ -76,7 +120,8 @@ def main():
         "{2.97, 3.30, 3.63 V}. **No mismatch is covered**, so nothing here shows",
         "compliance with the +/- 12.5 mV divider or +/- 25 mV comparator allocations.",
         "",
-        f"Records: clean `{clean_id}`, slow ramp `{slow_id}`, planted fault `{fault_id}`.",
+        f"Records: clean `{clean_id}`, slow ramp `{slow_id}`. The planted-fault control is one",
+        "corner, not a 45-corner record (last section).",
         "",
         "## Trip points, VOUT ramped at 1 mV/us (V unless stated)",
         "",
@@ -127,7 +172,7 @@ def main():
         "| Bench | Metric | Worst (V) | Device, corner | Bound | Violations (45 corners) |",
         "|---|---|---|---|---|---|",
     ]
-    for name, soa in ((CLEAN, clean_soa), (SLOW, slow_soa), (FAULT, fault_soa)):
+    for name, soa in ((CLEAN, clean_soa), (SLOW, slow_soa)):
         for metric, bound in (("vgs", 5.5), ("vgd", 5.5), ("vds", 10.5)):
             value, device, corner = max(
                 (peaks[metric], device, corner) for corner, report in soa.items()
@@ -136,26 +181,7 @@ def main():
             lines.append(f"| `{name}` | {metric} | {value:.3f} | `{device}`, `{corner}` | {bound} | {count} |")
         others = sum(v.metric not in ("vgs", "vgd", "vds") for r in soa.values() for v in r.violations)
         lines.append(f"| `{name}` | junctions, device family | | | | {others} |")
-    lines += [
-        "",
-        "## Negative control: kbot = 1.12 (+1.93 % on the bottom leg)",
-        "",
-        "Shift = faulted minus clean, same corner (mV). Predicted from the ratio:",
-        "rising -74, falling -72.",
-        "",
-        "| Shift | Min (corner) | Max (corner) | Predicted |\n|---|---|---|---|",
-    ]
-    for key, label, predicted in (("trip_rise", "Rising trip", -74), ("trip_fall", "Falling trip", -72)):
-        shift = {c: {"d": fault[c][key] - clean[c][key]} for c in clean}
-        lo, at_lo, hi, at_hi = span(shift, lambda m: m["d"])
-        lines.append(f"| {label} | {lo * 1e3:.2f} (`{at_lo}`) | {hi * 1e3:.2f} (`{at_hi}`) | {predicted} |")
-    failed = lambda data: sum(not 4.975 <= m["trip_centre"] <= 5.025 for m in data.values())
-    lines += [
-        "",
-        f"Centre check (5.000 +/- 0.025 V): planted circuit fails at {failed(fault)} of 45 corners;",
-        f"unplanted circuit, same check, fails at {failed(clean)} of 45.",
-        "",
-    ]
+    lines += control()
     (Path(__file__).parent / "RESULTS.md").write_text("\n".join(lines))
     print("\n".join(lines))
 
