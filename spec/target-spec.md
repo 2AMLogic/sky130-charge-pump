@@ -250,7 +250,7 @@ goals are outside the grade.
 | IN.1 | Input supply `VIN` | 3.3 V ± 10 % (2.97–3.63 V) across −40 °C to 125 °C | 2.7–3.63 V | grid axis | RATIFIED |
 | IN.2 | Enable `EN` | 3.3 V CMOS: `VIH` ≥ 0.7·`VIN`, `VIL` ≤ 0.3·`VIN`; `EN` = 0 V is shutdown | — | input current ≤ 1 µA at either level | proposed |
 | IN.3 | Reference `VREF` | 1.200 V ± 1 % at the loaded pin, source impedance ≤ 1 kΩ | — | verify at the block pin (§2); the stretch needs ± 0.5 % there | RATIFIED |
-| OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0, 5 and 10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners with 100 pF on-die ∥ 100 nF external | ± 2.5 % | Grade steady-state `V̄OUT` at each load and each loaded reference voltage in §2 | RATIFIED (100 nF grade). The 1 nF grade, R/C skews and mismatch runs are proposed. |
+| OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0–10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners with 100 pF on-die ∥ 100 nF external | ± 2.5 % | At each P45 corner, verify enabled steady-state `V̄OUT` at 0, 5 and 10 mA for each loaded reference voltage in §2 | RATIFIED (100 nF grade). The 1 nF grade, R/C skews and mismatch runs are proposed. |
 | OUT.2 | Continuous load current `I_LOAD,max` | ≥ 10 mA across all PVT corners | ≥ 15 mA | The largest external load at which OUT.1 holds at each point. Verify at 10 mA. | RATIFIED |
 | OUT.3 | Output peak-to-peak voltage ripple | ≤ 60 mVpp at `I_LOAD` = 10 mA, on-die + 100 nF decoupling | ≤ 30 mVpp | every point; steady-state window | RATIFIED (R/C skews proposed) |
 | REG.1 **(proposed)** | Line regulation | `V̄OUT` moves ≤ ±0.5 % (25 mV) over `VIN` 2.97 → 3.63 V | — | at each load; N0 and S1; inside the OUT.1 envelope (§5) | proposed |
@@ -290,7 +290,7 @@ before the pin, equivalent to about 69 mV at the output. The external
 source must maintain the specified voltage at the loaded pin.
 
 **Peak above the mean.** SOA.5 gives an absolute ceiling of **5.20 V**
-for every passing trace, including all OUT.1 loads (0, 5 and 10 mA) with
+for every passing trace, including the OUT.1 verification loads (0, 5 and 10 mA) with
 either external capacitor (100 nF or 1 nF). At each point a passing trace
 therefore has `V_pk − V̄OUT ≤ 5.20 V − V̄OUT`. With 100 nF and 10 mA,
 OUT.3 adds the bound `V_pk − V̄OUT ≤ 60 mV` since the mean lies between

@@ -35,6 +35,11 @@ def test_nominal_column():
     assert VALIDATE["mim_area_mm2"]() == pytest.approx((0.50, 0.05))
 
 
+def test_nominal_rail_without_plate_parasitics():
+    rail, _, _ = VALIDATE["power"](10e-3, alpha_bp=0, alpha_fn=0)
+    assert rail == pytest.approx(2.248, abs=0.0005)  # Appendix C, equation 2
+
+
 @pytest.mark.parametrize(
     "alpha_bp,load_a,rail_v,fixed_mw,efficiency",
     [

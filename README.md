@@ -64,17 +64,17 @@ the complete converter.
 | Parameter | Target | Stretch |
 |---|---|---|
 | Input supply (`VIN`) | 3.3 V ± 10% (`2.97–3.63 V`) across `-40 °C` to `125 °C` | `2.7–3.63 V` |
-| Regulated output voltage (`VOUT`, `I_LOAD` = 0, 5 and 10 mA) | `5.00 V ± 4%` (`4.80–5.20 V`) across all 45 PVT corners | `±2.5%` |
+| Regulated output voltage (`VOUT`, `I_LOAD` = 0–10 mA) | `5.00 V ± 4%` (`4.80–5.20 V`) across all 45 PVT corners | `±2.5%` |
 | Continuous load current capability (`I_LOAD,max`) | `>= 10 mA` across all PVT corners | `>= 15 mA` |
 | Output peak-to-peak voltage ripple (`I_LOAD = 10 mA`, on-die + `100 nF` decoupling) | `<= 60 mVpp` | `<= 30 mVpp` |
 | Peak power conversion efficiency (`VIN = 3.3 V`, `I_LOAD` = 5 and 10 mA, `tt`, `27 °C`) | `>= 60%` at both loads | `>= 68%` |
 | Startup settling time (`EN` rising to `VOUT` within `±4%`, `C_OUT = 100 pF` on-die / `1 nF` test load) & inrush current | `t_start <= 50 µs` (`C_LOAD = 1 nF`), peak device `\|V_GS\|, \|V_GD\| <= 5.5 V` and `\|V_DS\| <= 10.5 V` | — |
 | Shutdown leakage (`EN = 0`, `27 °C`) & post-layout macro area | `I_Q,off <= 1 µA`; `Area <= 0.65 mm²` | `Area <= 0.45 mm²` |
 
-The output grade uses the time mean with 100 nF external decoupling. The
-instantaneous ceiling is 5.20 V. Start-up is graded at no load across all
-45 corners. Shutdown current is graded at 27 °C and 3.3 V across all five
-process sections.
+At each PVT corner, verify the steady-state mean output at 0, 5 and 10 mA
+with 100 nF external decoupling. The instantaneous ceiling is 5.20 V.
+Start-up is graded at no load across all 45 corners. Shutdown current is
+graded at 27 °C and 3.3 V across all five process sections.
 
 Issue #1 stays open for the proposed items. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned

@@ -32,7 +32,7 @@ is `unmet`.
 |---|---|---|---|
 | IN.1 | `VIN` 2.97–3.63 V, −40 to 125 °C | the P45 axes | — |
 | IN.3 | `VREF` 1.200 V ± 1 % at the loaded pin, source ≤ 1 kΩ | OUT.1 runs at the 1.188 V and 1.212 V pin endpoints as well as nominal | — |
-| OUT.1 | steady-window mean `VOUT` 4.80–5.20 V | all of P45 | 0, 5 and 10 mA; 100 pF on-die ∥ 100 nF external |
+| OUT.1 | steady-window mean `VOUT` 4.80–5.20 V throughout the 0–10 mA load range | all of P45 | verify at 0, 5 and 10 mA with 100 pF on-die ∥ 100 nF external |
 | OUT.2 | OUT.1 still holds at 10 mA | all of P45 | 10 mA; as OUT.1 |
 | OUT.3 | ripple ≤ 60 mVpp (maximum − minimum, steady window) | all of P45 | 10 mA; 100 pF ∥ 100 nF |
 | EFF.1 | η ≥ 60 % at **each** of 5 and 10 mA | `tt`, 27 °C, `VIN` = 3.30 V | 100 pF ∥ 100 nF |
@@ -54,9 +54,11 @@ adopts the stricter reading of each.
 
 - EFF.1's "peak efficiency, 5–10 mA" means both loads pass. A best-of-range
   reading would let 10 mA alone pass.
-- SD.1 names a temperature and a supply but no process section; all five count.
-- OUT.1 bounds the time mean. SOA.5 independently limits the instantaneous
-  output. The 0.30 V drain-rise allocation is a design budget. The peak
+- The README shutdown row specifies `EN` = 0 and 27 °C. The proposed SD.1
+  row at `1898abd` supplies `VIN` = 3.30 V. All five process sections count.
+- OUT.1 bounds the time mean. A mean outside the band between sampled loads
+  also fails OUT.1. SOA.5 independently limits the instantaneous output.
+  The 0.30 V drain-rise allocation is a design budget. The peak
   remains unverified until the free-output and device traces are available.
 
 IN.3, SOA.5 and SOA.1–3 are bounds beyond the README's seven rows (SOA.1 is
@@ -105,16 +107,19 @@ specification §4 are recorded as goals: they gate no pass or fail.
 | 7 | start-up under load | ST.1 ratified at no load; a loaded bound is deferred with ST.2 | record loaded start-up time |
 | 8 | off-die flying capacitors | not supported: AREA.1 counts on-die capacitors | on-die only |
 | 9 | 15 mA stretch | a goal only | does not gate |
-| 10 | high line and restart | open; OUT.1, OUT.2 and the SOA rows keep the full 3.63 V and every state | must show delivery and restart |
+| 10 | high line and restart | High-line delivery and restart remain open. OUT.1 and OUT.2 apply at 3.63 V in enabled steady state. The ratified SOA checks cover every D8 state, including restart and shutdown. | verify high-line regulation and delivery, and audit stress through restart and shutdown |
 
 ## Validation of the worked sizing
 
 `python3 sim/probes/spec-0001/sizing.py` reproduces the first packet and the
 low-line screen.
 [`python3 sim/probes/spec-0002/validate_sizing.py`](../../sim/probes/spec-0002/validate_sizing.py)
-re-derives the rest from D6's equations and A.1: x = 0.1068, y = 0.1283,
-`R_out` = 52.78 Ω, `I_del` = 10.380 mA, 9.346 / 10.082 mW of fixed power,
-59.04 / 65.72 % efficiency and 0.50 + 0.05 mm² of MiM. No arithmetic or unit
+reproduces the nominal zero-parasitic reference from equation 2. At 10 mA,
+x = 0.1068, y = 0.1283, `R_out` = 52.78 Ω and `I_del` = 10.380 mA give a
+required rail of 2.248 V. With 2 % bottom-plate and 1 % flying-node
+parasitics, the 5 and 10 mA points give 9.346 and 10.082 mW of fixed power
+and 59.04 % and 65.72 % efficiency, respectively. The flying and output
+MiM areas are 0.50 and 0.05 mm². No arithmetic or unit
 error was found. This validates the arithmetic, not the model's assumptions.
 
 Traceability of the sizing inputs:
@@ -125,7 +130,7 @@ Traceability of the sizing inputs:
 | MiM density | 2 fF/µm² | PDK model (specification §3.2) |
 | switch W / L | NMOS 1500 / 0.5 µm, PMOS 1000 / 0.5 µm | **chosen** W; L as characterized (B.8, `sim/device-char/`) |
 | PMOS on-resistance, N0 | 5.05 kΩ·µm | B.8; re-measured 5.053 in `sim/device-char/results/ron.csv` |
-| NMOS on-resistance, N0 | 9.59 kΩ·µm at `VGS` 1.7 V | B.8 |
+| NMOS on-resistance, N0 | 9.59 kΩ·µm at `VGS` 1.7 V | B.2 supplies D6's input. B.8 reports 9.58 kΩ·µm, and the [repeat measurement](../../sim/device-char/results/b8.csv) gives 9.58153 kΩ·µm. |
 | driver resistance | 10 Ω per leg | **assumed**; no driver W / L exists |
 | gate capacitance | 1.69 / 1.54 fF/µm | B.8 at 1.7 V |
 | handover, auxiliary and controller loads | 4 ns, 10 µA, 0.62 mW, 0.2 mA | **assumed** |

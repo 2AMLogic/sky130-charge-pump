@@ -19,11 +19,13 @@ lists the points that count for each ratified row. The
 [README table](README.md#target-specification) summarises the targets.
 
 Issue #3 characterises all 45 PVT corners and audits every device at every
-corner. Output regulation at 0, 5 and 10 mA, load capability, ripple at
-10 mA and no-load start-up are graded across all 45. Efficiency must pass
+corner. At each corner the regulation sweep samples 0, 5 and 10 mA within
+the required 0–10 mA range. Load capability, ripple at 10 mA and no-load
+start-up are also graded across all 45. Efficiency must pass
 at both 5 and 10 mA at `VIN` = 3.3 V, `tt`, 27 °C. Shutdown leakage is
-graded at 3.3 V and 27 °C across all five process sections. Other points
-are characterisation. Area is graded on the finished layout.
+graded at 3.3 V and 27 °C across all five process sections. Results outside
+a row's stated operating conditions are characterisation. Area is graded on
+the finished layout.
 
 Status as of 2026-12-29. This file orders the work. [CLAUDE.md](CLAUDE.md)
 sets the rules for changing the spec. Evidence lives under `sim/` and

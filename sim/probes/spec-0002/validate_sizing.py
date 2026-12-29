@@ -38,8 +38,15 @@ def gate_current():
 
 
 def delivered(rail_v, alpha_bp, alpha_fn):
-    """A.1 two-node periodic solution: current into the held output."""
+    """Periodic delivery current into the held output."""
     aperture = 0.5 / F_CLK - HANDOVER_S
+    if alpha_bp == alpha_fn == 0:
+        # With only the flying capacitor, equation 2 gives the packet directly.
+        packet = SIZING["zero_parasitic_packet"](
+            C_STAGE, R_DRV, R_N, R_P, VIN + rail_v - VOUT, aperture
+        )
+        return 2 * F_CLK * packet
+
     top, bottom = C_STAGE * (1 + alpha_fn), C_STAGE * (1 + alpha_bp)
 
     def phase(q, initial_top, top_v, bottom_v, switch):
@@ -87,6 +94,8 @@ if __name__ == "__main__":
     print(f"x {x:.4f}, y {y:.4f}, floor {floor:.2f} ohm, R_out {r_out:.2f} ohm")
     total = 10e-3 + gate_current() + I_AUX
     print(f"I_gate {gate_current() * 1e3:.4f} mA, I_del {total * 1e3:.4f} mA")
+    reference_rail, _, _ = power(10e-3, alpha_bp=0, alpha_fn=0)
+    print(f"Zero-parasitic nominal rail at 10 mA: {reference_rail:.5f} V")
     print("flying / output MiM mm2: %.3f / %.3f" % mim_area_mm2())
     for alpha_bp in (0.02, 0.015, 0.00931):
         for load in (5e-3, 10e-3):
