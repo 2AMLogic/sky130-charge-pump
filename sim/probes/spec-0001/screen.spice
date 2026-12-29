@@ -1,0 +1,19 @@
+* record 0001 probe: screen
+vvin vin 0 3.3
+vd_g500 d_g500 vin 0.05
+vg_g500 g_g500 0 5.0
+xn_g500 d_g500 g_g500 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5
+vd_g5138 d_g5138 vin 0.05
+vg_g5138 g_g5138 0 5.1375
+xn_g5138 d_g5138 g_g5138 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5
+vd_g530 d_g530 vin 0.05
+vg_g530 g_g530 0 5.3
+xn_g530 d_g530 g_g530 vin 0 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5
+vbn03 bn03 0 0.3
+xn03 0 0 0 bn03 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5
+vpf03 pf03 0 0.3
+xp03 pf03 pf03 0 0 sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5
+vbn05 bn05 0 0.5
+xn05 0 0 0 bn05 sky130_fd_pr__nfet_g5v0d10v5 w=100 l=0.5
+vpf05 pf05 0 0.5
+xp05 pf05 pf05 0 0 sky130_fd_pr__pfet_g5v0d10v5 w=100 l=0.5

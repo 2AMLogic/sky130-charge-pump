@@ -1,0 +1,53 @@
+{
+ "netlist": "precharge-well-op.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt",
+   "ss",
+   "ff",
+   "sf",
+   "fs"
+  ],
+  "temperature_c": [
+   -40,
+   27,
+   125
+  ],
+  "supply_v": {
+   "vvin": [
+    2.97,
+    3.3,
+    3.63
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "5n 20u 0 5n"
+ },
+ "measurements": [
+  {
+   "name": "pk_vout_minus_well_v",
+   "spice": ".meas tran pk_vout_minus_well_v max v(m)",
+   "unit": "SI"
+  },
+  {
+   "name": "well_start_v",
+   "spice": ".meas tran well_start_v find v(well) at=0",
+   "unit": "SI"
+  }
+ ],
+ "options": {
+  "ngspice_init": [
+   "set ngbehavior=hsa",
+   "set ng_nomodcheck",
+   "option klu",
+   "set numdgt=12",
+   "set measureprec=12"
+  ]
+ }
+}

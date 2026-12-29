@@ -1,0 +1,884 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/probes/spec-0001/screen-binned.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 2,
+  "passed": 2,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 2,
+    "sim__corner__passed_count": 2,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "request",
+      "lines": [
+        "set ngbehavior=hsa",
+        "set num_threads=1",
+        "option klu",
+        "set numdgt=12",
+        "set measureprec=12"
+      ],
+      "sha256": "sha256:cdc5ef5b25838322826381b8d849013f21857b1903254da50fb9b48f647846eb"
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "15e8a9a7c3da9f824014acb650a02caa5524c2d47db38d7f4f0ce6a3944d1a34",
+    "netlist_closure": [
+      {
+        "path": "sim/probes/spec-0001/screen-binned.spice",
+        "scope": "repo",
+        "sha256": "15e8a9a7c3da9f824014acb650a02caa5524c2d47db38d7f4f0ce6a3944d1a34"
+      }
+    ],
+    "netlist_identity": "sha256:20f3fd709a5bfb56a76bdec1d7af551de2f2c88f137216c08fb25006345ba322",
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "default",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 2,
+    "measurements_declared": 17,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"ss/2.970V/125C\",\"i_nbody_300_a\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"i_nbody_500_a\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"i_nbody_700_a\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"i_pwell_300_a\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"i_pwell_500_a\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"i_pwell_700_a\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"p_anode_minus_well_v\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"p_drop_36ma_v\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_n_g500_ohm_um\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_n_g5138_ohm_um\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_n_g515_ohm_um\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_n_g530_ohm_um\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_n_rail_ohm_um\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_p_cross_ohm_um\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_p_max_ohm_um\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_p_rail_ohm_um\"]/observation",
+      "measurement:[0,\"ss/2.970V/125C\",\"rho_p_ref_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"i_nbody_300_a\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"i_nbody_500_a\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"i_nbody_700_a\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"i_pwell_300_a\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"i_pwell_500_a\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"i_pwell_700_a\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"p_anode_minus_well_v\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"p_drop_36ma_v\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_n_g500_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_n_g5138_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_n_g515_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_n_g530_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_n_rail_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_p_cross_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_p_max_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_p_rail_ohm_um\"]/observation",
+      "measurement:[1,\"fs/2.970V/125C\",\"rho_p_ref_ohm_um\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"i_nbody_300_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"i_nbody_500_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"i_nbody_700_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"i_pwell_300_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"i_pwell_500_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"i_pwell_700_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"p_anode_minus_well_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"p_drop_36ma_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_n_g500_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_n_g5138_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_n_g515_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_n_g530_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_n_rail_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_p_cross_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_p_max_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_p_rail_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/2.970V/125C\",\"rho_p_ref_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"i_nbody_300_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"i_nbody_500_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"i_nbody_700_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"i_pwell_300_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"i_pwell_500_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"i_pwell_700_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"p_anode_minus_well_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"p_drop_36ma_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_n_g500_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_n_g5138_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_n_g515_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_n_g530_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_n_rail_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_p_cross_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_p_max_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_p_rail_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"fs/2.970V/125C\",\"rho_p_ref_ohm_um\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.9.3.dev1281+g33df0b128c61",
+    "klt_git_commit": "33df0b128c610f5093c5e10153ce9fc8251b74a2",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@33df0b128c610f5093c5e10153ce9fc8251b74a2",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "--pdk-root flag",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+    },
+    "deck": {
+      "name": "sky130.lib.spice",
+      "content_hash": "sha256:48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:15e8a9a7c3da9f824014acb650a02caa5524c2d47db38d7f4f0ce6a3944d1a34",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "rho_n_g500_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 7923.838211818,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 7923.838211818
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 8180.324005716
+      }
+    },
+    {
+      "name": "rho_n_g5138_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6880.182438835,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6880.182438835
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 7041.427533305
+      }
+    },
+    {
+      "name": "rho_n_g515_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6801.625247184,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6801.625247184
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 6956.596153375
+      }
+    },
+    {
+      "name": "rho_n_g530_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6009.157268168,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6009.157268168
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 6107.748470758
+      }
+    },
+    {
+      "name": "rho_n_rail_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 4242.819233264,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 4242.819233264
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 4260.185278637
+      }
+    },
+    {
+      "name": "rho_p_ref_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6514.489260006,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 6130.388958196
+      },
+      "max": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6514.489260006
+      }
+    },
+    {
+      "name": "rho_p_max_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6354.322283058,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 5994.194598913
+      },
+      "max": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6354.322283058
+      }
+    },
+    {
+      "name": "rho_p_cross_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 15093.88117594,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 12933.31312113
+      },
+      "max": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 15093.88117594
+      }
+    },
+    {
+      "name": "rho_p_rail_ohm_um",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 9804.165411011,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 8858.385871918
+      },
+      "max": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 9804.165411011
+      }
+    },
+    {
+      "name": "p_drop_36ma_v",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 0.2296688566775,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 0.2170780792392
+      },
+      "max": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 0.2296688566775
+      }
+    },
+    {
+      "name": "p_anode_minus_well_v",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": -0.0203311433225,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "fs/2.970V/125C",
+        "value": -0.0329219207608
+      },
+      "max": {
+        "corner_id": "ss/2.970V/125C",
+        "value": -0.0203311433225
+      }
+    },
+    {
+      "name": "i_nbody_300_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 1.351526460192e-10,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 1.351526460192e-10
+      },
+      "max": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 1.351526460192e-10
+      }
+    },
+    {
+      "name": "i_pwell_300_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 4.237569461996e-10,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 4.237569461996e-10
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 3.754680927281e-09
+      }
+    },
+    {
+      "name": "i_nbody_500_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 2.999990216662e-08,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 2.999990216662e-08
+      },
+      "max": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 2.999990216662e-08
+      }
+    },
+    {
+      "name": "i_pwell_500_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 5.548570103375e-09,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 5.548570103375e-09
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 2.889508907145e-08
+      }
+    },
+    {
+      "name": "i_nbody_700_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6.703805331614e-06,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 6.703805331614e-06
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 6.703805331628e-06
+      }
+    },
+    {
+      "name": "i_pwell_700_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 1.863751296627e-07,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/2.970V/125C",
+        "value": 1.863751296627e-07
+      },
+      "max": {
+        "corner_id": "fs/2.970V/125C",
+        "value": 3.882808611855e-07
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "ss/2.970V/125C",
+      "process": "ss",
+      "supply_v": {
+        "vvin": 2.97
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 5.281,
+      "peak_rss_bytes": 185249792,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "rho_n_g500_ohm_um",
+          "value": 7923.838211818,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_g5138_ohm_um",
+          "value": 6880.182438835,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_g515_ohm_um",
+          "value": 6801.625247184,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_g530_ohm_um",
+          "value": 6009.157268168,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_rail_ohm_um",
+          "value": 4242.819233264,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_p_ref_ohm_um",
+          "value": 6514.489260006,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_p_max_ohm_um",
+          "value": 6354.322283058,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_p_cross_ohm_um",
+          "value": 15093.88117594,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_p_rail_ohm_um",
+          "value": 9804.165411011,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "p_drop_36ma_v",
+          "value": 0.2296688566775,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "p_anode_minus_well_v",
+          "value": -0.0203311433225,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_nbody_300_a",
+          "value": 1.351526460192e-10,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_pwell_300_a",
+          "value": 4.237569461996e-10,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_nbody_500_a",
+          "value": 2.999990216662e-08,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_pwell_500_a",
+          "value": 5.548570103375e-09,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_nbody_700_a",
+          "value": 6.703805331614e-06,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_pwell_700_a",
+          "value": 1.863751296627e-07,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "fs/2.970V/125C",
+      "process": "fs",
+      "supply_v": {
+        "vvin": 2.97
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 5.482,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "rho_n_g500_ohm_um",
+          "value": 8180.324005716,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_g5138_ohm_um",
+          "value": 7041.427533305,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_g515_ohm_um",
+          "value": 6956.596153375,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_g530_ohm_um",
+          "value": 6107.748470758,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_n_rail_ohm_um",
+          "value": 4260.185278637,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_p_ref_ohm_um",
+          "value": 6130.388958196,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_p_max_ohm_um",
+          "value": 5994.194598913,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_p_cross_ohm_um",
+          "value": 12933.31312113,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rho_p_rail_ohm_um",
+          "value": 8858.385871918,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "p_drop_36ma_v",
+          "value": 0.2170780792392,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "p_anode_minus_well_v",
+          "value": -0.0329219207608,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_nbody_300_a",
+          "value": 1.351526460192e-10,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_pwell_300_a",
+          "value": 3.754680927281e-09,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_nbody_500_a",
+          "value": 2.999990216662e-08,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_pwell_500_a",
+          "value": 2.889508907145e-08,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_nbody_700_a",
+          "value": 6.703805331628e-06,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "i_pwell_700_a",
+          "value": 3.882808611855e-07,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ]
+}

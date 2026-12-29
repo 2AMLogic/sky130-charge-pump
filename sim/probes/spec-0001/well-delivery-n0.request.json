@@ -1,0 +1,130 @@
+{
+ "netlist": "well-delivery.spice",
+ "models": {
+  "pdk": "sky130A",
+  "lib": "libs.tech/combined/sky130.lib.spice"
+ },
+ "corners": {
+  "process": [
+   "tt"
+  ],
+  "temperature_c": [
+   27
+  ],
+  "supply_v": {
+   "vvin": [
+    3.3
+   ]
+  },
+  "params": {
+   "vwb": [
+    5.0,
+    5.45
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "5p 333.3333n 0 5p"
+ },
+ "measurements": [
+  {
+   "name": "q_period_c",
+   "spice": ".meas tran q_period_c integ i(vout) from=291.6667n to=333.3333n",
+   "unit": "SI"
+  },
+  {
+   "name": "q_prev_period_c",
+   "spice": ".meas tran q_prev_period_c integ i(vout) from=250.0000n to=291.6667n",
+   "unit": "SI"
+  },
+  {
+   "name": "pk_p_anode_minus_well_v",
+   "spice": ".meas tran pk_p_anode_minus_well_v max v(pf)",
+   "unit": "SI",
+   "limits": {
+    "max": 0
+   }
+  },
+  {
+   "name": "pk_n_anode_minus_body_v",
+   "spice": ".meas tran pk_n_anode_minus_body_v max v(nf)",
+   "unit": "SI",
+   "limits": {
+    "max": 0
+   }
+  },
+  {
+   "name": "pk_p_body_reverse_v",
+   "spice": ".meas tran pk_p_body_reverse_v max v(pr)",
+   "unit": "SI",
+   "limits": {
+    "max": 5.5
+   }
+  },
+  {
+   "name": "pk_n_body_reverse_v",
+   "spice": ".meas tran pk_n_body_reverse_v max v(nr)",
+   "unit": "SI",
+   "limits": {
+    "max": 5.5
+   }
+  },
+  {
+   "name": "pk_p_gate_v",
+   "spice": ".meas tran pk_p_gate_v max v(pox)",
+   "unit": "SI",
+   "limits": {
+    "max": 5.5
+   }
+  },
+  {
+   "name": "pk_n_gate_v",
+   "spice": ".meas tran pk_n_gate_v max v(nox)",
+   "unit": "SI",
+   "limits": {
+    "max": 5.5
+   }
+  },
+  {
+   "name": "pk_p_vds_v",
+   "spice": ".meas tran pk_p_vds_v max v(dsp)",
+   "unit": "SI",
+   "limits": {
+    "max": 10.5
+   }
+  },
+  {
+   "name": "pk_n_vds_v",
+   "spice": ".meas tran pk_n_vds_v max v(dsn)",
+   "unit": "SI",
+   "limits": {
+    "max": 10.5
+   }
+  },
+  {
+   "name": "pk_abs_well_current_a",
+   "spice": ".meas tran pk_abs_well_current_a max v(iwb)",
+   "unit": "SI"
+  },
+  {
+   "name": "pk_well_substrate_v",
+   "spice": ".meas tran pk_well_substrate_v max v(well)",
+   "unit": "SI"
+  },
+  {
+   "name": "min_well_substrate_v",
+   "spice": ".meas tran min_well_substrate_v min v(well)",
+   "unit": "SI"
+  }
+ ],
+ "options": {
+  "ngspice_init": [
+   "set ngbehavior=hsa",
+   "set num_threads=1",
+   "option klu",
+   "set numdgt=12",
+   "set measureprec=12"
+  ]
+ }
+}

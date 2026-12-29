@@ -1,0 +1,341 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/probes/spec-0001/well-precharge.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 1,
+  "passed": 1,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "request",
+      "lines": [
+        "set ngbehavior=hsa",
+        "set num_threads=1",
+        "option klu",
+        "set numdgt=12",
+        "set measureprec=12"
+      ],
+      "sha256": "sha256:cdc5ef5b25838322826381b8d849013f21857b1903254da50fb9b48f647846eb"
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "ff63c52b1aeace32446e8f7c903d0494e6e82628fbdefe754c30ee4651544a83",
+    "netlist_closure": [
+      {
+        "path": "sim/probes/spec-0001/well-precharge.spice",
+        "scope": "repo",
+        "sha256": "ff63c52b1aeace32446e8f7c903d0494e6e82628fbdefe754c30ee4651544a83"
+      }
+    ],
+    "netlist_identity": "sha256:3b310d70899ac84b20db779d364dfce19619fd87bac6663806deb2ea85e09403",
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "default",
+      "requested": "local"
+    },
+    "timeout_preflight_warning": "options.timeout_s (95s) looks implausible for a tran analysis with ~8e+03 timepoints (2.5n step, 20u window) -- even 50 timepoints/s (a generous floor, not a real engine-rate estimate) would need 160s per corner. This is only a coarse, advisory pre-grid heuristic -- it does not block the sweep, and a plausible-looking budget can still turn out to be too short in practice."
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 7,
+    "measurements_with_limits": 4,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"tt/3.300V/27C\",\"pk_p_anode_minus_well_v\",\"max\"]",
+      "limit:[0,\"tt/3.300V/27C\",\"pk_p_body_reverse_v\",\"max\"]",
+      "limit:[0,\"tt/3.300V/27C\",\"pk_p_gate_v\",\"max\"]",
+      "limit:[0,\"tt/3.300V/27C\",\"pk_p_vds_v\",\"max\"]",
+      "measurement:[0,\"tt/3.300V/27C\",\"min_well_substrate_v\"]/observation",
+      "measurement:[0,\"tt/3.300V/27C\",\"pk_abs_well_current_a\"]/observation",
+      "measurement:[0,\"tt/3.300V/27C\",\"pk_well_substrate_v\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"tt/3.300V/27C\",\"min_well_substrate_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/3.300V/27C\",\"pk_abs_well_current_a\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"tt/3.300V/27C\",\"pk_well_substrate_v\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.9.3.dev1281+g33df0b128c61",
+    "klt_git_commit": "33df0b128c610f5093c5e10153ce9fc8251b74a2",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@33df0b128c610f5093c5e10153ce9fc8251b74a2",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "sky130A",
+      "source": "--pdk-root flag",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7"
+    },
+    "deck": {
+      "name": "sky130.lib.spice",
+      "content_hash": "sha256:48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:ff63c52b1aeace32446e8f7c903d0494e6e82628fbdefe754c30ee4651544a83",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "pk_p_anode_minus_well_v",
+      "unit": "SI",
+      "limits": {
+        "max": 0
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": -0.2500025315114,
+        "margin": 0.2500025315114
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": -0.2500025315114
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": -0.2500025315114
+      }
+    },
+    {
+      "name": "pk_p_body_reverse_v",
+      "unit": "SI",
+      "limits": {
+        "max": 5.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.449999990243,
+        "margin": 0.05000000975700036
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.449999990243
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.449999990243
+      }
+    },
+    {
+      "name": "pk_p_gate_v",
+      "unit": "SI",
+      "limits": {
+        "max": 5.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 3.3,
+        "margin": 2.2
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 3.3
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 3.3
+      }
+    },
+    {
+      "name": "pk_p_vds_v",
+      "unit": "SI",
+      "limits": {
+        "max": 10.5
+      },
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 3.3,
+        "margin": 7.2
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 3.3
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 3.3
+      }
+    },
+    {
+      "name": "pk_abs_well_current_a",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.873820569376e-06,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.873820569376e-06
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 1.873820569376e-06
+      }
+    },
+    {
+      "name": "pk_well_substrate_v",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.450018738206,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.450018738206
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.450018738206
+      }
+    },
+    {
+      "name": "min_well_substrate_v",
+      "unit": "SI",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.449991284121,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.449991284121
+      },
+      "max": {
+        "corner_id": "tt/3.300V/27C",
+        "value": 5.449991284121
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "tt/3.300V/27C",
+      "process": "tt",
+      "supply_v": {
+        "vvin": 3.3
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 10.462,
+      "peak_rss_bytes": 184930304,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "pk_p_anode_minus_well_v",
+          "value": -0.2500025315114,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 0.2500025315114
+        },
+        {
+          "name": "pk_p_body_reverse_v",
+          "value": 5.449999990243,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 0.05000000975700036
+        },
+        {
+          "name": "pk_p_gate_v",
+          "value": 3.3,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 2.2
+        },
+        {
+          "name": "pk_p_vds_v",
+          "value": 3.3,
+          "unit": "SI",
+          "status": "pass",
+          "margin": 7.2
+        },
+        {
+          "name": "pk_abs_well_current_a",
+          "value": 1.873820569376e-06,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pk_well_substrate_v",
+          "value": 5.450018738206,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "min_well_substrate_v",
+          "value": 5.449991284121,
+          "unit": "SI",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": null,
+        "raw": null,
+        "waveform": null,
+        "deck": null
+      },
+      "monte_carlo": null
+    }
+  ]
+}
