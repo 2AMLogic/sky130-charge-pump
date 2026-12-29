@@ -45,6 +45,15 @@ netlist, with no plate parasitic).
 Not tried: a generated rail regulated against a reference (a comparator and
 feedback around a pump), which needs a schematic of its own.
 
+## Gaps
+
+- **`steady` has no record.** Its 45-corner job (`klt-sim-f09d203e7c44`, submitted
+  2026-12-29T21:03Z with all five candidates) had not finished when this was
+  written. Its testbench is committed; no steady-state figure is claimed.
+- **`restart` omits `pump`.** The ring oscillator makes a deck much slower, and
+  the fleet queue left no time for the full one. `pump` already fails both
+  bounds in the `startup` and `collapse` records.
+
 ## Waveforms
 
 Rails and flying nodes are ideal piecewise-linear and behavioural sources
