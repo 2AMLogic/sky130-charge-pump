@@ -3,7 +3,7 @@
     python3 fb-comparator/reduce.py          # from sim/
 
 Reads only committed evidence: each record bundle's ``report.json`` and the
-manifest and netlist frozen beside it. It grades nothing the records did not:
+manifest and netlist frozen beside it, which must still be the live ones. It grades nothing the records did not:
 limits are the manifests' own, all PROPOSED (PR #7, unratified) or bench
 validity.
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 SIM = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SIM))
 
-from harness import batch, charge_pump  # noqa: E402
+from harness import batch, charge_pump, report  # noqa: E402
 from harness.runner import parse_measurements  # noqa: E402
 from harness.testbench import load  # noqa: E402
 
@@ -30,15 +30,16 @@ def latest(slug):
     if len(reports) != 1:
         raise SystemExit(f"{bundle}: expected one report.json, found {len(reports)}")
     tb = load(SIM / slug)
-    frozen = (bundle / "frozen" / "netlist.spice").read_bytes()
-    if tb.captured_netlist() != frozen:
-        raise SystemExit(f"{slug}: the netlist changed since record {record}; rerun")
+    for name, live in (("netlist.spice", tb.captured_netlist()), ("tb.json", tb.captured_manifest())):
+        if live != (bundle / "frozen" / name).read_bytes():
+            raise SystemExit(f"{slug}: {name} changed since record {record}; rerun")
     pairs = charge_pump.soa_testbench(tb)
     points = charge_pump.build_pvt_grid()
     results = batch.results_from_report(tb, points, json.loads(reports[0].read_text()))
+    coverage = report.reconcile_results(points, results)
     bad = [r.point.corner_id for r in results if r.status != "ok"]
-    if bad or len(results) != len(points):
-        raise SystemExit(f"{slug}: {len(results)} of {len(points)} corners, failed: {bad}")
+    if bad or not coverage["complete"]:
+        raise SystemExit(f"{slug}: {'; '.join(coverage['problems'])} failed: {bad}")
     return (record, {r.point.corner_id: r.measurements for r in results},
             {r.point.corner_id: pairs.score_measurements(r.measurements) for r in results})
 
@@ -65,6 +66,11 @@ def probe(slug):
     tb = load(SIM / slug)
     pairs = charge_pump.soa_testbench(tb)
     text = (SIM / FAULT / "probe" / f"{slug}.log").read_text()
+    deck = (SIM / FAULT / "probe" / f"{slug}.spice").read_text()
+    wanted = [f".param {k}={v}" for k, v in tb.params.items()]
+    wanted += [f"let m_{k} = {v}" for k, v in tb.measure.items()]
+    if any(line not in (row.strip() for row in deck.splitlines()) for line in wanted):
+        raise SystemExit(f"{slug} probe deck does not match the manifest; rerun")
     m = parse_measurements(text)
     missing = [name for name in tb.measure if name not in m]
     if missing:
@@ -104,7 +110,7 @@ def control():
     return lines
 
 
-def main():
+def render():
     clean_id, clean, clean_soa = latest(CLEAN)
     slow_id, slow, slow_soa = latest(SLOW)
     head = "| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict |\n|---|---|---|---|---|"
@@ -147,25 +153,21 @@ def main():
     lines += [row(diff, "Rising trip", lambda m: m["rise"], 1e3, "none", digits=3),
               row(diff, "Falling trip", lambda m: m["fall"], 1e3, "none", digits=3)]
     worst = max(max(abs(d["rise"]), abs(d["fall"])) for d in diff.values()) * 1e3
-    delay = max(max(m["delay_rise"], m["delay_fall"]) for m in clean.values()) * 1e6
     lines += [
         "",
         f"The measured shift is at most {worst:.2f} mV between the two rates. Taken as lag",
         f"proportional to rate, the reported trips sit at most about {worst / 0.75:.2f} mV from",
-        f"their zero-rate values. Rate x step delay gives {delay:.2f} mV at 1 mV/us; a ramp",
-        "crosses with almost no overdrive, so it can lag more than a step does. On a",
-        "faster-moving VOUT the shift grows with the slope.",
+        f"their zero-rate values. On a faster-moving VOUT the shift grows with the slope.",
         "",
-        "## Delay (100 mV overdrive, 10 ns edge) and currents",
+        "## Delay and currents: withdrawn, not yet measured soundly",
         "",
-        head,
-        row(clean, "Delay, VOUT rising (ns)", lambda m: m["delay_rise"], 1e9, "none", digits=0),
-        row(clean, "Delay, VOUT falling (ns)", lambda m: m["delay_fall"], 1e9, "none", digits=0),
-        row(clean, "VIN current, static (uA)", both("ivin"), 1e6, "200 (whole controller)", hi_lim=2e-4, digits=2),
-        row(clean, "VIN current, switching peak (uA)", lambda m: m["ivin_peak"], 1e6, "none (limit is on bias)", digits=1),
-        row(clean, "Divider = VOUT current (uA)", both("idiv"), 1e6, "10 (I_aux)", hi_lim=1e-5, digits=3),
-        row(clean, "VREF current, static (nA)", both("ivref"), 1e9, "none", digits=4),
-        row(clean, "VREF current, switching peak (uA)", lambda m: m["ivref_peak"], 1e6, "none", digits=2),
+        f"The delay and current values of record `{clean_id}` are **not published**.",
+        "At its 50 ns maximum timestep, delays are quantised to the step, the VREF",
+        "current alternates sample to sample under trapezoidal integration, and the",
+        "switching peaks are under-resolved. The benches `fb-comparator-settle` (1 ns)",
+        "and `fb-comparator-settle-half` (0.5 ns) replace those measurements, but have",
+        "no 45-corner record yet: the batch fleet refused them for lack of capacity.",
+        "So no delay and no current limit is shown to be met by this summary.",
         "",
         "## SOA, this bench's devices",
         "",
@@ -182,8 +184,13 @@ def main():
         others = sum(v.metric not in ("vgs", "vgd", "vds") for r in soa.values() for v in r.violations)
         lines.append(f"| `{name}` | junctions, device family | | | | {others} |")
     lines += control()
-    (Path(__file__).parent / "RESULTS.md").write_text("\n".join(lines))
-    print("\n".join(lines))
+    return "\n".join(lines)
+
+
+def main():
+    text = render()
+    (Path(__file__).parent / "RESULTS.md").write_text(text)
+    print(text)
 
 
 if __name__ == "__main__":

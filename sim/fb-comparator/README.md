@@ -8,6 +8,8 @@ drives `VOUT` and `VREF` itself.
 |---|---|
 | `fb-comparator/` | The bench: 45 corners, `VOUT` ramped at 1 mV/us, then delay steps. |
 | `fb-comparator-slow/` | Ramp-rate control: same netlist, ramp at 0.25 mV/us. |
+| `fb-comparator-settle/` | Same circuit: static states and delay steps at a 1 ns maximum timestep. |
+| `fb-comparator-settle-half/` | Convergence control: the same at 0.5 ns. |
 | `fb-comparator-fault/` | Negative control: same netlist with a planted divider ratio error. |
 
 The clean and slow-ramp 45-corner records are under their `records/`; the
@@ -55,15 +57,22 @@ are ideal sources. `VREF`'s +/- 1 % is not swept.
 - **Chatter** is a time: last sample before the transition minus first sample
   after it. Positive means the output went back, and the corner fails. A
   missing trip reads 105 V (rising) or 0 V (falling) and fails.
-- **Delay** is from `VOUT` crossing the nominal threshold (5.02 V rising,
-  4.98 V falling) at the middle of a 10 ns, 200 mV step (100 mV overdrive) to
-  `pump_en` crossing `VIN`/2. The corner's own trip differs from nominal by a
-  few mV, which moves the crossing by well under 1 ns. A smaller overdrive is
-  slower.
-- **Currents** are read in the two static states (`_on`: `pump_en` high,
-  `VOUT` = 4.92 V; `_off`: low, 5.12 V). `ivin_peak` includes switching.
-  `VOUT` feeds only the divider, so `idiv` is both the divider current and
-  the whole current drawn from `VOUT`.
+- **No delay or current values are published yet**: the settle benches have
+  no 45-corner record (fleet capacity). The next two points define them.
+- **Delay** (settle benches) is from `VOUT` crossing the nominal threshold
+  (5.02 V rising, 4.98 V falling) at the middle of a 10 ns, 200 mV step (100 mV
+  overdrive) to the first sample with `pump_en` past `VIN`/2, so up to one
+  timestep late. A smaller overdrive is slower.
+- **Currents** (settle benches) are read in the two static states (`_on`:
+  `pump_en` high, `VOUT` = 4.92 V; `_off`: low, 5.12 V); `_ripple` checks that
+  max minus min over each window is negligible. `ivin_peak` covers the two
+  step edges, not the ramps. `VOUT` feeds only the divider, so `idiv` is both
+  the divider current and the whole current drawn from `VOUT`.
+- **Unsound measurements.** The delay and current values of the 50 ns clean
+  and slow records are not to be used (see `RESULTS.md`); the clean record's
+  trip points stand. The slow bench's delay expressions also reference a time
+  5 ns after the middle of its input edge; not yet corrected, because a
+  manifest change needs a new record.
 - **FET diffusion** `ad/as/pd/ps` is stated on every FET (0.29 um, single
   finger). Without it, internal nodes have no junction capacitance.
 
@@ -78,7 +87,7 @@ to 4.908 V) and -74 mV at the rising one (5.021 to 4.947 V). The same
 ## Running
 
 From `sim/`: `python3 -m harness.cli run fb-comparator --backend batch`
-(pass `--timeout-s 90` to keep the grid in one job).
+(likewise the other benches; `--timeout-s 90`).
 
 ## Not covered
 

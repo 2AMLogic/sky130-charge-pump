@@ -30,21 +30,17 @@ Shift = trip at 1 mV/us minus trip at 0.25 mV/us, same corner (mV).
 
 The measured shift is at most 0.66 mV between the two rates. Taken as lag
 proportional to rate, the reported trips sit at most about 0.88 mV from
-their zero-rate values. Rate x step delay gives 0.39 mV at 1 mV/us; a ramp
-crosses with almost no overdrive, so it can lag more than a step does. On a
-faster-moving VOUT the shift grows with the slope.
+their zero-rate values. On a faster-moving VOUT the shift grows with the slope.
 
-## Delay (100 mV overdrive, 10 ns edge) and currents
+## Delay and currents: withdrawn, not yet measured soundly
 
-| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict |
-|---|---|---|---|---|
-| Delay, VOUT rising (ns) | 344 (`tt_-40c_2.97v`) | 394 (`ff_125c_3.63v`) | none | no limit |
-| Delay, VOUT falling (ns) | 289 (`sf_-40c_3.63v`) | 344 (`tt_125c_2.97v`) | none | no limit |
-| VIN current, static (uA) | 22.33 (`sf_-40c_2.97v`) | 25.30 (`ss_125c_3.63v`) | 200 (whole controller) | inside |
-| VIN current, switching peak (uA) | 45.6 (`fs_125c_2.97v`) | 120.6 (`sf_-40c_3.63v`) | none (limit is on bias) | no limit |
-| Divider = VOUT current (uA) | 4.792 (`ff_125c_3.30v`) | 5.292 (`ss_-40c_3.63v`) | 10 (I_aux) | inside |
-| VREF current, static (nA) | 2.6734 (`ff_125c_3.63v`) | 79.7569 (`fs_-40c_3.63v`) | none | no limit |
-| VREF current, switching peak (uA) | 0.04 (`ff_125c_3.63v`) | 0.10 (`sf_-40c_3.63v`) | none | no limit |
+The delay and current values of record `20261229-213640-f39a72d` are **not published**.
+At its 50 ns maximum timestep, delays are quantised to the step, the VREF
+current alternates sample to sample under trapezoidal integration, and the
+switching peaks are under-resolved. The benches `fb-comparator-settle` (1 ns)
+and `fb-comparator-settle-half` (0.5 ns) replace those measurements, but have
+no 45-corner record yet: the batch fleet refused them for lack of capacity.
+So no delay and no current limit is shown to be met by this summary.
 
 ## SOA, this bench's devices
 
