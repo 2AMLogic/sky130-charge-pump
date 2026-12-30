@@ -98,12 +98,12 @@ def test_a_manifest_edited_after_the_record_is_refused(tmp_path):
 
 
 @pytest.mark.parametrize("slug", [SETTLE, HALF])
-def test_a_netlist_edited_after_a_historical_record_is_refused(tmp_path, slug):
+def test_a_netlist_edited_after_a_settle_record_is_refused(tmp_path, slug):
     reducer = _reducer()
     netlist = _copy(tmp_path, reducer, slug) / "testbench" / "netlist.spice"
     netlist.write_bytes(netlist.read_bytes() + b"* edited\n")
     with pytest.raises(SystemExit, match="netlist.spice changed"):
-        reducer.latest(slug, historical=reducer.TRAPEZOIDAL_RECORDS[slug])
+        reducer.latest(slug)
 
 
 @pytest.mark.parametrize("corner_check", ["rise_prior_high", "fall_prior_low"])
@@ -141,10 +141,8 @@ def test_settle_table_withholds_currents_for_invalid_states_and_transitions(
     nominal = dict.fromkeys(manifest["measure"], 0.0)
     nominal.update(en_before_rise_step=1.0, delay_rise=3e-7, delay_fall=3e-7)
     corner = "tt_27c_3.30v"
-    monkeypatch.setattr(reducer, "latest_id", lambda slug: "20270101-000000-future")
     for bad_slug in (SETTLE, HALF):
-        def read(slug, *, historical=None):
-            assert historical is None
+        def read(slug):
             measurements = {**nominal, failed_check: value} if slug == bad_slug else nominal
             return "record", {corner: measurements}, {}, manifest["checks"]
 
@@ -153,15 +151,6 @@ def test_settle_table_withholds_currents_for_invalid_states_and_transitions(
         assert {line.split("|")[1].strip() for line in lines
                 if "| **not shown** |" in line} == withheld
         assert any(f"`{bad_slug}`: {failed_check} failed at 1 of 1 corners." in line for line in lines)
-
-
-def test_settle_table_waits_for_both_gear_records(monkeypatch):
-    reducer = _reducer()
-    monkeypatch.setattr(reducer, "latest_id", lambda slug: "20270101-000000-future"
-                        if slug == SETTLE else reducer.TRAPEZOIDAL_RECORDS[HALF])
-    lines, _ = reducer.delay_and_currents()
-    assert any(line.startswith("Historical trapezoidal records:") for line in lines)
-    assert all("20270101-000000-future" not in line for line in lines)
 
 
 def test_vref_upper_bound_uses_both_timesteps_and_signed_means():

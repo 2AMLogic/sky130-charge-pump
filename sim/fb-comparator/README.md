@@ -75,17 +75,11 @@ are ideal sources. `VREF`'s +/- 1 % is not swept.
   trigger sat 5 ns off the input midpoint, is superseded by
   `20261230-001955-c97ea6f`.
 - **Gear integration** damps timestep-to-timestep alternation in the
-  off-state VIN current. At tt / −40 C / 3.63 V the archived 1 ns trapezoidal
-  record had 78.51 nA peak-to-peak against the 10 nA check. A Gear probe at
-  1 ns and 0.5 ns yielded 15.4879 uA with less than 1 fA ripple at both steps.
-  The report uses the archived trapezoidal pair until both Gear records
-  are available. To collect the replacement records from `sim/`:
-
-  ```sh
-  python3 -m harness.cli run fb-comparator-settle --backend batch --timeout-s 60 --supersedes 20261230-001547-c97ea6f
-  python3 -m harness.cli run fb-comparator-settle-half --backend batch --timeout-s 60 --supersedes 20261230-001850-c97ea6f
-  python3 fb-comparator/reduce.py
-  ```
+  off-state VIN current. At tt / −40 C / 3.63 V the 1 ns trapezoidal record
+  `20261230-001547-c97ea6f` had 78.51 nA peak-to-peak against the 10 nA
+  check. The Gear records `20261230-114237-1156ce4` (1 ns) and
+  `20261230-114205-1156ce4` (0.5 ns) supersede it and its 0.5 ns twin
+  `20261230-001850-c97ea6f`, and pass that check at all 45 corners.
 - **FET diffusion** `ad/as/pd/ps` is stated on every FET (0.29 um, single
   finger). Without it, internal nodes have no junction capacitance.
 

@@ -35,7 +35,7 @@ their zero-rate values. On a faster-moving VOUT the shift grows with the slope.
 
 ## Delay and currents
 
-Historical trapezoidal records: 1 ns maximum timestep `20261230-001547-c97ea6f`, 0.5 ns `20261230-001850-c97ea6f`.
+Records (Gear integration): 1 ns maximum timestep `20261230-114237-1156ce4`, 0.5 ns `20261230-114205-1156ce4`.
 Values use the 0.5 ns record. The last column gives the largest
 same-corner timestep difference.
 
@@ -46,28 +46,23 @@ They must pass the matching output-state and signed ripple checks at
 all corners and both timesteps. Switching peaks require both valid transitions.
 Divider current is the whole current drawn from `VOUT` in this bench.
 
-The archived static measurements are sample extrema. The VREF static
-rows require signed time averages from both Gear reruns. The archived
-1 ns record also fails the off-state VIN settling check at some corners.
+Static currents are signed time averages. The VREF bounds use both
+records and round the largest |mean| plus peak-to-peak ripple up to
+whole fA to include the numerical ripple in the simulated current.
+Peak measurements cover 20–30 us and 60–70 us.
 
 | Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict | 1 ns vs 0.5 ns, max |
 |---|---|---|---|---|---|
 | Delay, VOUT rising (ns) | 316.7500 (`fs_-40c_2.97v`) | 363.7500 (`sf_125c_3.63v`) | none | no limit | 0.7500 |
-| Delay, VOUT falling (ns) | 288.2500 (`sf_-40c_3.63v`) | 311.2500 (`fs_125c_2.97v`) | none | no limit | 0.7500 |
+| Delay, VOUT falling (ns) | 288.5117 (`sf_-40c_3.63v`) | 311.2500 (`fs_125c_2.97v`) | none | no limit | 0.7500 |
 | VIN current, static on (uA) | 22.3335 (`sf_-40c_2.97v`) | 25.3045 (`ss_125c_3.63v`) | 200 | inside | 0.0000 |
-| VIN current, static off (uA) | not published | not published | 200 | **not shown** | |
+| VIN current, static off (uA) | 14.8850 (`sf_-40c_2.97v`) | 16.2773 (`ss_125c_3.63v`) | 200 | inside | 0.0000 |
 | Divider current, on (uA) | 4.6165 (`ff_125c_2.97v`) | 5.0982 (`ss_-40c_3.63v`) | 10 (all of I_aux) | inside | 0.0000 |
 | Divider current, off (uA) | 4.7921 (`ff_125c_2.97v`) | 5.2920 (`ss_-40c_2.97v`) | 10 (all of I_aux) | inside | 0.0000 |
-| VREF magnitude bound, static on (fA) | not published | not published | none | **not shown** | |
-| VREF magnitude bound, static off (fA) | not published | not published | none | **not shown** | |
-| VIN current, peak (uA) | 91.3176 (`ss_125c_2.97v`) | 169.9186 (`ff_-40c_3.63v`) | none for peaks | no limit | 4.0839 |
-| VREF current, peak (uA) | 0.0843 (`fs_125c_2.97v`) | 0.1235 (`fs_-40c_3.63v`) | none | no limit | 0.0170 |
-
-Not published:
-
-- VIN current, static off (uA) in `fb-comparator-settle`: ivin_off_ripple failed at 30 of 45 corners.
-- VREF magnitude bound, static on (fA): the archived records hold sample extrema, not the signed time average; needs both Gear reruns.
-- VREF magnitude bound, static off (fA): the archived records hold sample extrema, not the signed time average; needs both Gear reruns.
+| VREF magnitude bound, static on (fA) | — | ≤ 1 (`fs_-40c_3.63v`) | none | no limit | 0.0001 |
+| VREF magnitude bound, static off (fA) | — | ≤ 1 (`ss_125c_3.63v`) | none | no limit | 0.0001 |
+| VIN current, peak (uA) | 91.2609 (`ss_125c_2.97v`) | 168.4799 (`ff_-40c_3.63v`) | none for peaks | no limit | 3.6030 |
+| VREF current, peak (uA) | 0.0830 (`fs_125c_2.97v`) | 0.1148 (`fs_27c_3.63v`) | none | no limit | 0.0173 |
 
 ## Superseded measurements
 
@@ -88,9 +83,9 @@ there is not published. Their trip, hysteresis and chatter values stand.
 | `fb-comparator-slow` | vgd | 3.883 | `xhsw.xsw`, `sf_-40c_3.63v` | 5.5 | 0 |
 | `fb-comparator-slow` | vds | 3.883 | `xcomp.xi1n`, `sf_-40c_3.63v` | 10.5 | 0 |
 | `fb-comparator-slow` | junctions, device family | | | | 0 |
-| `fb-comparator-settle` | vgs | 3.633 | `xhsw.xsw`, `ss_-40c_3.63v` | 5.5 | 0 |
-| `fb-comparator-settle` | vgd | 3.633 | `xhsw.xsw`, `ss_-40c_3.63v` | 5.5 | 0 |
-| `fb-comparator-settle` | vds | 3.633 | `xcomp.xi1n`, `ss_-40c_3.63v` | 10.5 | 0 |
+| `fb-comparator-settle` | vgs | 3.636 | `xhsw.xsw`, `ff_-40c_3.63v` | 5.5 | 0 |
+| `fb-comparator-settle` | vgd | 3.636 | `xhsw.xsw`, `ff_-40c_3.63v` | 5.5 | 0 |
+| `fb-comparator-settle` | vds | 3.636 | `xcomp.xi1n`, `ff_-40c_3.63v` | 10.5 | 0 |
 | `fb-comparator-settle` | junctions, device family | | | | 0 |
 | `fb-comparator-settle-half` | vgs | 3.633 | `xhsw.xsw`, `ss_-40c_3.63v` | 5.5 | 0 |
 | `fb-comparator-settle-half` | vgd | 3.633 | `xhsw.xsw`, `ss_-40c_3.63v` | 5.5 | 0 |

@@ -3,11 +3,8 @@
     python3 fb-comparator/reduce.py          # from sim/
 
 Reads the committed report, manifest and netlist for each record. Each
-record's netlist must match the live one, and so must its manifest, except
-for the historical trapezoidal settle pair: its manifest predates the Gear
-method, so it is replayed with its frozen manifest while the Gear reruns are
-pending. All limits are proposed (PR #7, unratified) or bench
-validity checks.
+record's netlist and manifest must match the live ones. All limits are
+proposed (PR #7, unratified) or bench validity checks.
 """
 
 import json
@@ -24,7 +21,6 @@ from harness.testbench import load  # noqa: E402
 
 CLEAN, SLOW, FAULT = "fb-comparator", "fb-comparator-slow", "fb-comparator-fault"
 SETTLE, HALF = "fb-comparator-settle", "fb-comparator-settle-half"
-TRAPEZOIDAL_RECORDS = {SETTLE: "20261230-001547-c97ea6f", HALF: "20261230-001850-c97ea6f"}
 #: Manifest checks that say a ramp trip was really measured: both transitions
 #: present, from the right starting state, once each.
 TRANSITION = ("trip_rise", "trip_fall", "rise_prior_high", "fall_prior_low",
@@ -45,26 +41,19 @@ def validity(key):
     return (state, key + "_ripple")
 
 
-def latest_id(slug):
-    return max((SIM / slug / "records").glob("*.md")).stem
-
-
-def latest(slug, *, historical=None):
+def latest(slug):
     """Return the record id, per-corner measurements and SOA, and manifest checks."""
-    record = historical or latest_id(slug)
+    record = max((SIM / slug / "records").glob("*.md")).stem
     bundle = SIM / slug / "corners" / record
     reports = list(bundle.rglob("report.json"))
     if len(reports) != 1:
         raise SystemExit(f"{bundle}: expected one report.json, found {len(reports)}")
     frozen = bundle / "frozen"
-    live = load(SIM / slug)
-    inputs = [("netlist.spice", live.captured_netlist())]
-    if not historical:
-        inputs.append(("tb.json", live.captured_manifest()))
-    for name, content in inputs:
+    tb = load(SIM / slug)
+    for name, content in (("netlist.spice", tb.captured_netlist()),
+                          ("tb.json", tb.captured_manifest())):
         if content != (frozen / name).read_bytes():
             raise SystemExit(f"{slug}: {name} changed since record {record}; rerun")
-    tb = load(frozen) if historical else live
     pairs = charge_pump.soa_testbench(tb)
     points = charge_pump.build_pvt_grid()
     results = batch.results_from_report(tb, points, json.loads(reports[0].read_text()))
@@ -116,17 +105,13 @@ def vref_bound(key, coarse, fine):
 
 def delay_and_currents():
     """Tables from the two settle records, and their SOA reports."""
-    # Compare only a pair measured with the same method and definitions.
-    gear = all(latest_id(slug) > record for slug, record in TRAPEZOIDAL_RECORDS.items())
-    historical = {} if gear else TRAPEZOIDAL_RECORDS
-    one_id, one, one_soa, one_checks = latest(SETTLE, historical=historical.get(SETTLE))
-    half_id, half, half_soa, half_checks = latest(HALF, historical=historical.get(HALF))
-    method = "Gear" if gear else "Historical trapezoidal"
+    one_id, one, one_soa, one_checks = latest(SETTLE)
+    half_id, half, half_soa, half_checks = latest(HALF)
     lines = [
         "",
         "## Delay and currents",
         "",
-        f"{method} records: 1 ns maximum timestep `{one_id}`, 0.5 ns `{half_id}`.",
+        f"Records (Gear integration): 1 ns maximum timestep `{one_id}`, 0.5 ns `{half_id}`.",
         "Values use the 0.5 ns record. The last column gives the largest",
         "same-corner timestep difference.",
         "",
@@ -138,19 +123,12 @@ def delay_and_currents():
         "Divider current is the whole current drawn from `VOUT` in this bench.",
         "",
     ]
-    if gear:
-        lines += [
-            "Static currents are signed time averages. The VREF bounds use both",
-            "records and round the largest |mean| plus peak-to-peak ripple up to",
-            "whole fA to include the numerical ripple in the simulated current.",
-            "Peak measurements cover 20–30 us and 60–70 us.",
-        ]
-    else:
-        lines += [
-            "The archived static measurements are sample extrema. The VREF static",
-            "rows require signed time averages from both Gear reruns. The archived",
-            "1 ns record also fails the off-state VIN settling check at some corners.",
-        ]
+    lines += [
+        "Static currents are signed time averages. The VREF bounds use both",
+        "records and round the largest |mean| plus peak-to-peak ripple up to",
+        "whole fA to include the numerical ripple in the simulated current.",
+        "Peak measurements cover 20–30 us and 60–70 us.",
+    ]
     lines += [
         "",
         "| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict | 1 ns vs 0.5 ns, max |",
@@ -168,15 +146,10 @@ def delay_and_currents():
             ("ivref_off", "VREF magnitude bound, static off (fA)", 1e15, "none", None),
             ("ivin_peak", "VIN current, peak (uA)", 1e6, "none for peaks", None),
             ("ivref_peak", "VREF current, peak (uA)", 1e6, "none", None)):
-        is_vref_bound = key in {"ivref_on", "ivref_off"}
         bad = [(slug, invalid(checks, data, validity(key))) for slug, data, checks in
                ((SETTLE, one, one_checks), (HALF, half, half_checks))]
-        needs_average = is_vref_bound and not gear
-        if needs_average or any(failed for _, failed in bad):
+        if any(failed for _, failed in bad):
             lines.append(f"| {label} | not published | not published | {limit} | **not shown** | |")
-            if needs_average:
-                withheld.append(f"- {label}: the archived records hold sample extrema, not the "
-                                "signed time average; needs both Gear reruns.")
             for slug, failed in bad:
                 if failed:
                     checks = ", ".join(sorted({check for names in failed.values() for check in names}))
@@ -184,7 +157,7 @@ def delay_and_currents():
                         f"- {label} in `{slug}`: {checks} failed at {len(failed)} of {len(half)} corners.")
             continue
         apart = max(abs(one[c][key] - half[c][key]) for c in half) * scale
-        if is_vref_bound:
+        if key in {"ivref_on", "ivref_off"}:
             bound, corner = vref_bound(key, one, half)
             lines.append(f"| {label} | — | ≤ {bound} (`{corner}`) | {limit} | no limit | {apart:.4f} |")
         else:

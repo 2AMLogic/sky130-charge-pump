@@ -1,0 +1,277 @@
+* klt sim -- generated corner deck, do not edit
+.lib /opt/pdk/sky130A/libs.tech/combined/sky130.lib.spice ff
+.include /home/ubuntu/GitHub/sky130-charge-pump/.loom/worktrees/pr-39/sim/fb-comparator-settle-half/_build/batch-20261230T113000Z-o5cba42s/circuit.spice
+.temp 125.0
+.control
+alterparam temp_c=125
+alterparam vdd_val=2.97
+reset
+save all
+tran 0.5n 80u 0 0.5n
+echo klt_expr_begin m_delay_rise
+let m_delay_rise = vecmin(time+(1-(time gt 20u)*(v(pump_en) lt 0.5*v(vin))))-20.005u
+print m_delay_rise
+echo klt_expr_end
+echo klt_expr_begin m_delay_fall
+let m_delay_fall = vecmin(time+(1-(time gt 60u)*(v(pump_en) gt 0.5*v(vin))))-60.005u
+print m_delay_fall
+echo klt_expr_end
+echo klt_expr_begin m_en_before_rise_step
+let m_en_before_rise_step = vecmin(v(pump_en)/v(vin)+10*(1-(time gt 10u)*(time lt 19u)))
+print m_en_before_rise_step
+echo klt_expr_end
+echo klt_expr_begin m_en_before_fall_step
+let m_en_before_fall_step = vecmax(v(pump_en)/v(vin)*(time gt 30u)*(time lt 39u))
+print m_en_before_fall_step
+echo klt_expr_end
+echo klt_expr_begin m_ivin_on
+let m_ivin_on = integ(-i(vin)*(time gt 10u)*(time lt 19u))[length(time)-1]/integ((time gt 10u)*(time lt 19u))[length(time)-1]
+print m_ivin_on
+echo klt_expr_end
+echo klt_expr_begin m_ivin_on_ripple
+let m_ivin_on_ripple = vecmax((-i(vin))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((-i(vin))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))
+print m_ivin_on_ripple
+echo klt_expr_end
+echo klt_expr_begin m_ivin_off
+let m_ivin_off = integ(-i(vin)*(time gt 30u)*(time lt 39u))[length(time)-1]/integ((time gt 30u)*(time lt 39u))[length(time)-1]
+print m_ivin_off
+echo klt_expr_end
+echo klt_expr_begin m_ivin_off_ripple
+let m_ivin_off_ripple = vecmax((-i(vin))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((-i(vin))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))
+print m_ivin_off_ripple
+echo klt_expr_end
+echo klt_expr_begin m_idiv_on
+let m_idiv_on = integ(-i(vvo)*(time gt 10u)*(time lt 19u))[length(time)-1]/integ((time gt 10u)*(time lt 19u))[length(time)-1]
+print m_idiv_on
+echo klt_expr_end
+echo klt_expr_begin m_idiv_on_ripple
+let m_idiv_on_ripple = vecmax((-i(vvo))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((-i(vvo))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))
+print m_idiv_on_ripple
+echo klt_expr_end
+echo klt_expr_begin m_idiv_off
+let m_idiv_off = integ(-i(vvo)*(time gt 30u)*(time lt 39u))[length(time)-1]/integ((time gt 30u)*(time lt 39u))[length(time)-1]
+print m_idiv_off
+echo klt_expr_end
+echo klt_expr_begin m_idiv_off_ripple
+let m_idiv_off_ripple = vecmax((-i(vvo))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((-i(vvo))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))
+print m_idiv_off_ripple
+echo klt_expr_end
+echo klt_expr_begin m_ivref_on
+let m_ivref_on = integ(-i(vvref)*(time gt 10u)*(time lt 19u))[length(time)-1]/integ((time gt 10u)*(time lt 19u))[length(time)-1]
+print m_ivref_on
+echo klt_expr_end
+echo klt_expr_begin m_ivref_on_ripple
+let m_ivref_on_ripple = vecmax((i(vvref))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((i(vvref))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))
+print m_ivref_on_ripple
+echo klt_expr_end
+echo klt_expr_begin m_ivref_off
+let m_ivref_off = integ(-i(vvref)*(time gt 30u)*(time lt 39u))[length(time)-1]/integ((time gt 30u)*(time lt 39u))[length(time)-1]
+print m_ivref_off
+echo klt_expr_end
+echo klt_expr_begin m_ivref_off_ripple
+let m_ivref_off_ripple = vecmax((i(vvref))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((i(vvref))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))
+print m_ivref_off_ripple
+echo klt_expr_end
+echo klt_expr_begin m_ivin_peak
+let m_ivin_peak = vecmax(-i(vin)*((time ge 20u)*(time le 30u)+(time ge 60u)*(time le 70u)))
+print m_ivin_peak
+echo klt_expr_end
+echo klt_expr_begin m_ivref_peak
+let m_ivref_peak = vecmax(abs(i(vvref))*((time ge 20u)*(time le 30u)+(time ge 60u)*(time le 70u)))
+print m_ivref_peak
+echo klt_expr_end
+echo klt_expr_begin m_soa_p0_min
+let m_soa_p0_min = vecmin(0 - v(pump_en))
+print m_soa_p0_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p0_max
+let m_soa_p0_max = vecmax(0 - v(pump_en))
+print m_soa_p0_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p1_min
+let m_soa_p1_min = vecmin(0 - v(sw))
+print m_soa_p1_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p1_max
+let m_soa_p1_max = vecmax(0 - v(sw))
+print m_soa_p1_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p2_min
+let m_soa_p2_min = vecmin(0 - v(vin))
+print m_soa_p2_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p2_max
+let m_soa_p2_max = vecmax(0 - v(vin))
+print m_soa_p2_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p3_min
+let m_soa_p3_min = vecmin(0 - v(xcomp.n1))
+print m_soa_p3_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p3_max
+let m_soa_p3_max = vecmax(0 - v(xcomp.n1))
+print m_soa_p3_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p4_min
+let m_soa_p4_min = vecmin(0 - v(xcomp.n2))
+print m_soa_p4_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p4_max
+let m_soa_p4_max = vecmax(0 - v(xcomp.n2))
+print m_soa_p4_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p5_min
+let m_soa_p5_min = vecmin(0 - v(xcomp.nd))
+print m_soa_p5_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p5_max
+let m_soa_p5_max = vecmax(0 - v(xcomp.nd))
+print m_soa_p5_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p6_min
+let m_soa_p6_min = vecmin(v(fb) - v(xcomp.n1))
+print m_soa_p6_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p6_max
+let m_soa_p6_max = vecmax(v(fb) - v(xcomp.n1))
+print m_soa_p6_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p7_min
+let m_soa_p7_min = vecmin(v(fb) - v(xcomp.tail))
+print m_soa_p7_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p7_max
+let m_soa_p7_max = vecmax(v(fb) - v(xcomp.tail))
+print m_soa_p7_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p8_min
+let m_soa_p8_min = vecmin(v(nbias) - v(vin))
+print m_soa_p8_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p8_max
+let m_soa_p8_max = vecmax(v(nbias) - v(vin))
+print m_soa_p8_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p9_min
+let m_soa_p9_min = vecmin(v(nbias) - v(xcomp.n2))
+print m_soa_p9_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p9_max
+let m_soa_p9_max = vecmax(v(nbias) - v(xcomp.n2))
+print m_soa_p9_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p10_min
+let m_soa_p10_min = vecmin(v(nbias) - v(xcomp.tail))
+print m_soa_p10_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p10_max
+let m_soa_p10_max = vecmax(v(nbias) - v(xcomp.tail))
+print m_soa_p10_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p11_min
+let m_soa_p11_min = vecmin(v(pump_en) - v(sw))
+print m_soa_p11_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p11_max
+let m_soa_p11_max = vecmax(v(pump_en) - v(sw))
+print m_soa_p11_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p12_min
+let m_soa_p12_min = vecmin(v(pump_en) - v(vin))
+print m_soa_p12_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p12_max
+let m_soa_p12_max = vecmax(v(pump_en) - v(vin))
+print m_soa_p12_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p13_min
+let m_soa_p13_min = vecmin(v(pump_en) - v(xcomp.n2))
+print m_soa_p13_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p13_max
+let m_soa_p13_max = vecmax(v(pump_en) - v(xcomp.n2))
+print m_soa_p13_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p14_min
+let m_soa_p14_min = vecmin(v(vin) - v(xcomp.n1))
+print m_soa_p14_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p14_max
+let m_soa_p14_max = vecmax(v(vin) - v(xcomp.n1))
+print m_soa_p14_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p15_min
+let m_soa_p15_min = vecmin(v(vin) - v(xcomp.n2))
+print m_soa_p15_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p15_max
+let m_soa_p15_max = vecmax(v(vin) - v(xcomp.n2))
+print m_soa_p15_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p16_min
+let m_soa_p16_min = vecmin(v(vin) - v(xcomp.nd))
+print m_soa_p16_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p16_max
+let m_soa_p16_max = vecmax(v(vin) - v(xcomp.nd))
+print m_soa_p16_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p17_min
+let m_soa_p17_min = vecmin(v(vin) - v(xcomp.tail))
+print m_soa_p17_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p17_max
+let m_soa_p17_max = vecmax(v(vin) - v(xcomp.tail))
+print m_soa_p17_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p18_min
+let m_soa_p18_min = vecmin(v(vref) - v(xcomp.nd))
+print m_soa_p18_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p18_max
+let m_soa_p18_max = vecmax(v(vref) - v(xcomp.nd))
+print m_soa_p18_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p19_min
+let m_soa_p19_min = vecmin(v(vref) - v(xcomp.tail))
+print m_soa_p19_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p19_max
+let m_soa_p19_max = vecmax(v(vref) - v(xcomp.tail))
+print m_soa_p19_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p20_min
+let m_soa_p20_min = vecmin(v(xcomp.n1) - v(xcomp.n2))
+print m_soa_p20_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p20_max
+let m_soa_p20_max = vecmax(v(xcomp.n1) - v(xcomp.n2))
+print m_soa_p20_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p21_min
+let m_soa_p21_min = vecmin(v(xcomp.n1) - v(xcomp.nd))
+print m_soa_p21_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p21_max
+let m_soa_p21_max = vecmax(v(xcomp.n1) - v(xcomp.nd))
+print m_soa_p21_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p22_min
+let m_soa_p22_min = vecmin(v(xcomp.n1) - v(xcomp.tail))
+print m_soa_p22_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p22_max
+let m_soa_p22_max = vecmax(v(xcomp.n1) - v(xcomp.tail))
+print m_soa_p22_max
+echo klt_expr_end
+echo klt_expr_begin m_soa_p23_min
+let m_soa_p23_min = vecmin(v(xcomp.nd) - v(xcomp.tail))
+print m_soa_p23_min
+echo klt_expr_end
+echo klt_expr_begin m_soa_p23_max
+let m_soa_p23_max = vecmax(v(xcomp.nd) - v(xcomp.tail))
+print m_soa_p23_max
+echo klt_expr_end
+quit
+.endc
+.end
