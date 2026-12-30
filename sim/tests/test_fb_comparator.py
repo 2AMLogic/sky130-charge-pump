@@ -7,6 +7,7 @@ they differ from the clean bench in exactly the thing they name.
 import importlib.util
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -93,3 +94,31 @@ def test_a_manifest_edited_after_the_record_is_refused(tmp_path):
     manifest.write_text(manifest.read_text().replace('"kbot": "1"', '"kbot": "1.12"'))
     with pytest.raises(SystemExit, match="tb.json changed"):
         reducer.latest(CLEAN)
+
+
+@pytest.mark.parametrize("corner_check", ["rise_prior_high", "fall_prior_low"])
+def test_a_transition_from_the_wrong_side_is_counted(tmp_path, corner_check):
+    reducer = _reducer()
+    bench = _copy(tmp_path, reducer)
+    (path,) = (bench / "corners").rglob("report.json")
+    data = json.loads(path.read_text())
+    wrong = {"rise_prior_high": 0.0, "fall_prior_low": 105.0}[corner_check]
+    (hit,) = [m for m in data["corners"][0]["measurements"] if m["name"].endswith(corner_check)]
+    hit["value"] = wrong
+    path.write_text(json.dumps(data))
+    _, results, _ = reducer.latest(CLEAN)
+    failed = reducer.invalid(CLEAN, results, reducer.TRANSITION)
+    assert list(failed.values()) == [[corner_check]]
+
+
+@pytest.mark.skipif(shutil.which("ngspice") is None, reason="needs ngspice")
+def test_settling_ripple_sees_an_alternating_current(tmp_path):
+    expr = _manifest(SETTLE)["measure"]["ivref_on_ripple"]
+    deck = tmp_path / "ripple.spice"
+    deck.write_text(
+        "ripple\nv1 a 0 pulse(-60n 60n 0 1n 1n 1u 2u)\nvvref a b 0\nr1 b 0 1g\n"
+        ".control\ntran 0.1u 40u\n"
+        f"let m = {expr.replace('i(vvref)', 'v(a)')}\nprint m\n.endc\n.end\n")
+    out = subprocess.run(["ngspice", "-b", str(deck)], capture_output=True, text=True).stdout
+    (line,) = [row for row in out.splitlines() if row.startswith("m = ")]
+    assert float(line.split("=")[1]) == pytest.approx(120e-9, rel=0.01)

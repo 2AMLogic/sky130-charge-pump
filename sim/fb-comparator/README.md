@@ -12,10 +12,11 @@ drives `VOUT` and `VREF` itself.
 | `fb-comparator-settle-half/` | Convergence control: the same at 0.5 ns. |
 | `fb-comparator-fault/` | Negative control: same netlist with a planted divider ratio error. |
 
-The clean and slow-ramp 45-corner records are under their `records/`; the
-summary against the proposed limits is in [`RESULTS.md`](RESULTS.md). The
-planted-fault bench has **no 45-corner record** (the fleet refused it for lack
-of capacity); it was run at one corner, in `fb-comparator-fault/probe/`.
+The clean, slow-ramp and both settle 45-corner records are under their
+`records/`; the summary against the proposed limits is in
+[`RESULTS.md`](RESULTS.md). The planted-fault bench has **no 45-corner record**
+(the fleet refused it for lack of capacity); it was run at one corner, in
+`fb-comparator-fault/probe/`.
 
 ## Circuit
 
@@ -57,8 +58,6 @@ are ideal sources. `VREF`'s +/- 1 % is not swept.
 - **Chatter** is a time: last sample before the transition minus first sample
   after it. Positive means the output went back, and the corner fails. A
   missing trip reads 105 V (rising) or 0 V (falling) and fails.
-- **No delay or current values are published yet**: the settle benches have
-  no 45-corner record (fleet capacity). The next two points define them.
 - **Delay** (settle benches) is from `VOUT` crossing the nominal threshold
   (5.02 V rising, 4.98 V falling) at the middle of a 10 ns, 200 mV step (100 mV
   overdrive) to the first sample with `pump_en` past `VIN`/2, so up to one
@@ -68,11 +67,17 @@ are ideal sources. `VREF`'s +/- 1 % is not swept.
   max minus min over each window is negligible. `ivin_peak` covers the two
   step edges, not the ramps. `VOUT` feeds only the divider, so `idiv` is both
   the divider current and the whole current drawn from `VOUT`.
-- **Unsound measurements.** The delay and current values of the 50 ns clean
-  and slow records are not to be used (see `RESULTS.md`); the clean record's
-  trip points stand. The slow bench's delay expressions also reference a time
-  5 ns after the middle of its input edge; not yet corrected, because a
-  manifest change needs a new record.
+- **Superseded measurements.** The delay and current values of the 50 ns clean
+  and slow records are not to be used; the settle records replace them. Their
+  trip points stand. Slow record `20261229-211314-f39a72d`, whose delay
+  trigger sat 5 ns off the input midpoint, is superseded by
+  `20261230-001955-c97ea6f`.
+- **Off-state VIN current is not published.** In the 1 ns record its window
+  alternates from one timestep to the next (up to 79 nA on about 15 uA), over
+  the 10 nA settling check, at 30 of 45 corners; the 0.5 ns record passes at
+  all 45. A one-corner probe (tt / -40 C / 3.63 V) showed a constant 1 us
+  average (15.488 uA) under the alternation, as trapezoidal integration
+  produces. Publishing it needs a bench that damps it, and new records.
 - **FET diffusion** `ad/as/pd/ps` is stated on every FET (0.29 um, single
   finger). Without it, internal nodes have no junction capacitance.
 

@@ -20,6 +20,18 @@ from harness.runner import parse_measurements  # noqa: E402
 from harness.testbench import load  # noqa: E402
 
 CLEAN, SLOW, FAULT = "fb-comparator", "fb-comparator-slow", "fb-comparator-fault"
+SETTLE, HALF = "fb-comparator-settle", "fb-comparator-settle-half"
+#: Manifest checks that say a ramp trip was really measured: both transitions
+#: present, from the right starting state, once each.
+TRANSITION = ("trip_rise", "trip_fall", "rise_prior_high", "fall_prior_low",
+              "chatter_rise", "chatter_fall")
+
+
+def validity(key):
+    """Manifest checks a settle-bench quantity needs before it is published."""
+    if key.startswith("delay_"):
+        return (key, "en_before_" + key.removeprefix("delay_") + "_step")
+    return () if key.endswith("_peak") else (key + "_ripple",)
 
 
 def latest(slug):
@@ -59,6 +71,71 @@ def row(data, label, fn, scale, limit, lo_lim=None, hi_lim=None, digits=4):
         verdict = f"**OUTSIDE at {len(out)} of {len(data)}**" if out else "inside"
     return (f"| {label} | {lo * scale:.{digits}f} (`{at_lo}`) | {hi * scale:.{digits}f} (`{at_hi}`) "
             f"| {limit} | {verdict} |")
+
+
+def invalid(slug, data, keys):
+    """``{corner: [failed checks]}`` for the manifest's ``keys`` checks."""
+    checks = load(SIM / slug).checks
+    failed = {c: [k for k in keys
+                  if ("min" in checks[k] and m[k] < checks[k]["min"])
+                  or ("max" in checks[k] and m[k] > checks[k]["max"])]
+              for c, m in data.items()}
+    return {c: names for c, names in failed.items() if names}
+
+
+def listed(failed):
+    return "".join(f" `{c}` ({', '.join(names)})." for c, names in sorted(failed.items()))
+
+
+def delay_and_currents():
+    """Tables from the two settle records, and their SOA reports."""
+    one_id, one, one_soa = latest(SETTLE)
+    half_id, half, half_soa = latest(HALF)
+    lines = [
+        "",
+        "## Delay and currents",
+        "",
+        f"Records: 1 ns maximum timestep `{one_id}`, 0.5 ns `{half_id}`. Values are",
+        "from the 0.5 ns record; the last column is the largest same-corner",
+        "difference from the 1 ns record.",
+        "",
+        "Delay is from the middle of a 10 ns, 200 mV `VOUT` step (100 mV past the",
+        "nominal threshold) to the first sample with `pump_en` past `VIN`/2.",
+        "Currents are read in the static states (`on`: `pump_en` high), except the",
+        "peaks, which cover the two steps and not the ramps. `idiv` is the whole",
+        "current drawn from `VOUT`. A quantity whose validity check (switched,",
+        "settled) fails at any corner of either record is not published.",
+        "The last column is the timestep sensitivity: the peak currents still move",
+        "when the step is halved, so read them no more finely than that.",
+        "",
+        "| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict | 1 ns vs 0.5 ns, max |",
+        "|---|---|---|---|---|---|",
+    ]
+    withheld = []
+    for key, label, scale, limit, hi_lim in (
+            ("delay_rise", "Delay, VOUT rising (ns)", 1e9, "none", None),
+            ("delay_fall", "Delay, VOUT falling (ns)", 1e9, "none", None),
+            ("ivin_on", "VIN current, static on (uA)", 1e6, "200", 2e-4),
+            ("ivin_off", "VIN current, static off (uA)", 1e6, "200", 2e-4),
+            ("idiv_on", "Divider current, on (uA)", 1e6, "10 (all of I_aux)", 1e-5),
+            ("idiv_off", "Divider current, off (uA)", 1e6, "10 (all of I_aux)", 1e-5),
+            ("ivref_on", "VREF current magnitude, on (nA)", 1e9, "none", None),
+            ("ivref_off", "VREF current magnitude, off (nA)", 1e9, "none", None),
+            ("ivin_peak", "VIN current, peak (uA)", 1e6, "none for peaks", None),
+            ("ivref_peak", "VREF current, peak (uA)", 1e6, "none", None)):
+        bad = [(slug, invalid(slug, data, validity(key)))
+               for slug, data in ((SETTLE, one), (HALF, half))]
+        if any(failed for _, failed in bad):
+            counts = ", ".join(f"{len(failed)} of {len(half)} in `{slug}`" for slug, failed in bad)
+            lines.append(f"| {label} | not published | not published | {limit} | **not shown** | |")
+            withheld.append(f"- {label}: `{'`, `'.join(validity(key))}` fails at {counts}.")
+            continue
+        apart = max(abs(one[c][key] - half[c][key]) for c in half) * scale
+        lines.append(row(half, label, lambda m: m[key], scale, limit, hi_lim=hi_lim)
+                     + f" {apart:.4f} |")
+    if withheld:
+        lines += ["", "Not published:", "", *withheld]
+    return lines, ((SETTLE, one_soa), (HALF, half_soa))
 
 
 def probe(slug):
@@ -113,10 +190,9 @@ def control():
 def render():
     clean_id, clean, clean_soa = latest(CLEAN)
     slow_id, slow, slow_soa = latest(SLOW)
+    bad_clean, bad_slow = invalid(CLEAN, clean, TRANSITION), invalid(SLOW, slow, TRANSITION)
+    settle_lines, settle_soa = delay_and_currents()
     head = "| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict |\n|---|---|---|---|---|"
-
-    def both(key):
-        return lambda m: max(m[key + "_on"], m[key + "_off"])
 
     lines = [
         "# fb-comparator results",
@@ -137,10 +213,10 @@ def render():
         row(clean, "Centre", lambda m: m["trip_centre"], 1, "5.000 +/- 0.025", 4.975, 5.025),
         row(clean, "Hysteresis (mV)", lambda m: m["hyst"], 1e3, "40 nominal, no tolerance", digits=2),
         "",
-        "Chatter or missing trip (re-toggle time positive, or no transition): "
-        + str(sum(m["chatter_rise"] > 0 or m["chatter_fall"] > 0
-                  or not (4.8 <= m["trip_rise"] <= 5.2 and 4.8 <= m["trip_fall"] <= 5.2)
-                  for m in clean.values())) + f" of {len(clean)} corners.",
+        f"Chatter or missing transition, 1 mV/us: {len(bad_clean)} of {len(clean)} corners."
+        + listed(bad_clean),
+        f"Chatter or missing transition, 0.25 mV/us: {len(bad_slow)} of {len(slow)} corners."
+        + listed(bad_slow),
         "",
         "## Effect of ramp rate and comparator delay",
         "",
@@ -158,23 +234,21 @@ def render():
         f"The measured shift is at most {worst:.2f} mV between the two rates. Taken as lag",
         f"proportional to rate, the reported trips sit at most about {worst / 0.75:.2f} mV from",
         f"their zero-rate values. On a faster-moving VOUT the shift grows with the slope.",
+        *settle_lines,
         "",
-        "## Delay and currents: withdrawn, not yet measured soundly",
+        "## Superseded measurements",
         "",
-        f"The delay and current values of record `{clean_id}` are **not published**.",
-        "At its 50 ns maximum timestep, delays are quantised to the step, the VREF",
-        "current alternates sample to sample under trapezoidal integration, and the",
-        "switching peaks are under-resolved. The benches `fb-comparator-settle` (1 ns)",
-        "and `fb-comparator-settle-half` (0.5 ns) replace those measurements, but have",
-        "no 45-corner record yet: the batch fleet refused them for lack of capacity.",
-        "So no delay and no current limit is shown to be met by this summary.",
+        f"The `delay_*`, `ivin_*`, `idiv_*` and `ivref_*` values of records `{clean_id}`",
+        f"(50 ns timestep) and `{slow_id}` (same timestep), and of any earlier slow-ramp",
+        "record, are superseded by the settle records above, including where a value",
+        "there is not published. Their trip, hysteresis and chatter values stand.",
         "",
         "## SOA, this bench's devices",
         "",
         "| Bench | Metric | Worst (V) | Device, corner | Bound | Violations (45 corners) |",
         "|---|---|---|---|---|---|",
     ]
-    for name, soa in ((CLEAN, clean_soa), (SLOW, slow_soa)):
+    for name, soa in ((CLEAN, clean_soa), (SLOW, slow_soa), *settle_soa):
         for metric, bound in (("vgs", 5.5), ("vgd", 5.5), ("vds", 10.5)):
             value, device, corner = max(
                 (peaks[metric], device, corner) for corner, report in soa.items()

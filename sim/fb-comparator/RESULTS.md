@@ -5,7 +5,7 @@ unratified). 45 corners: {tt, ff, ss, fs, sf} x {-40, 27, 125 C} x VIN
 {2.97, 3.30, 3.63 V}. **No mismatch is covered**, so nothing here shows
 compliance with the +/- 12.5 mV divider or +/- 25 mV comparator allocations.
 
-Records: clean `20261229-213640-f39a72d`, slow ramp `20261229-211314-f39a72d`. The planted-fault control is one
+Records: clean `20261229-213640-f39a72d`, slow ramp `20261230-001955-c97ea6f`. The planted-fault control is one
 corner, not a 45-corner record (last section).
 
 ## Trip points, VOUT ramped at 1 mV/us (V unless stated)
@@ -17,7 +17,8 @@ corner, not a 45-corner record (last section).
 | Centre | 4.9997 (`ss_125c_2.97v`) | 5.0000 (`fs_-40c_3.63v`) | 5.000 +/- 0.025 | inside |
 | Hysteresis (mV) | 41.21 (`ss_125c_2.97v`) | 42.09 (`sf_-40c_3.63v`) | 40 nominal, no tolerance | no limit |
 
-Chatter or missing trip (re-toggle time positive, or no transition): 0 of 45 corners.
+Chatter or missing transition, 1 mV/us: 0 of 45 corners.
+Chatter or missing transition, 0.25 mV/us: 0 of 45 corners.
 
 ## Effect of ramp rate and comparator delay
 
@@ -32,15 +33,44 @@ The measured shift is at most 0.66 mV between the two rates. Taken as lag
 proportional to rate, the reported trips sit at most about 0.88 mV from
 their zero-rate values. On a faster-moving VOUT the shift grows with the slope.
 
-## Delay and currents: withdrawn, not yet measured soundly
+## Delay and currents
 
-The delay and current values of record `20261229-213640-f39a72d` are **not published**.
-At its 50 ns maximum timestep, delays are quantised to the step, the VREF
-current alternates sample to sample under trapezoidal integration, and the
-switching peaks are under-resolved. The benches `fb-comparator-settle` (1 ns)
-and `fb-comparator-settle-half` (0.5 ns) replace those measurements, but have
-no 45-corner record yet: the batch fleet refused them for lack of capacity.
-So no delay and no current limit is shown to be met by this summary.
+Records: 1 ns maximum timestep `20261230-001547-c97ea6f`, 0.5 ns `20261230-001850-c97ea6f`. Values are
+from the 0.5 ns record; the last column is the largest same-corner
+difference from the 1 ns record.
+
+Delay is from the middle of a 10 ns, 200 mV `VOUT` step (100 mV past the
+nominal threshold) to the first sample with `pump_en` past `VIN`/2.
+Currents are read in the static states (`on`: `pump_en` high), except the
+peaks, which cover the two steps and not the ramps. `idiv` is the whole
+current drawn from `VOUT`. A quantity whose validity check (switched,
+settled) fails at any corner of either record is not published.
+The last column is the timestep sensitivity: the peak currents still move
+when the step is halved, so read them no more finely than that.
+
+| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict | 1 ns vs 0.5 ns, max |
+|---|---|---|---|---|---|
+| Delay, VOUT rising (ns) | 316.7500 (`fs_-40c_2.97v`) | 363.7500 (`sf_125c_3.63v`) | none | no limit | 0.7500 |
+| Delay, VOUT falling (ns) | 288.2500 (`sf_-40c_3.63v`) | 311.2500 (`fs_125c_2.97v`) | none | no limit | 0.7500 |
+| VIN current, static on (uA) | 22.3335 (`sf_-40c_2.97v`) | 25.3045 (`ss_125c_3.63v`) | 200 | inside | 0.0000 |
+| VIN current, static off (uA) | not published | not published | 200 | **not shown** | |
+| Divider current, on (uA) | 4.6165 (`ff_125c_2.97v`) | 5.0982 (`ss_-40c_3.63v`) | 10 (all of I_aux) | inside | 0.0000 |
+| Divider current, off (uA) | 4.7921 (`ff_125c_2.97v`) | 5.2920 (`ss_-40c_2.97v`) | 10 (all of I_aux) | inside | 0.0000 |
+| VREF current magnitude, on (nA) | 0.0000 (`ff_125c_2.97v`) | 0.0000 (`sf_27c_3.63v`) | none | no limit | 0.0000 |
+| VREF current magnitude, off (nA) | 0.0000 (`ff_125c_2.97v`) | 0.0012 (`fs_-40c_3.63v`) | none | no limit | 0.0079 |
+| VIN current, peak (uA) | 91.3176 (`ss_125c_2.97v`) | 169.9186 (`ff_-40c_3.63v`) | none for peaks | no limit | 4.0839 |
+| VREF current, peak (uA) | 0.0843 (`fs_125c_2.97v`) | 0.1235 (`fs_-40c_3.63v`) | none | no limit | 0.0170 |
+
+Not published:
+
+- VIN current, static off (uA): `ivin_off_ripple` fails at 30 of 45 in `fb-comparator-settle`, 0 of 45 in `fb-comparator-settle-half`.
+
+## Superseded measurements
+
+The `delay_*`, `ivin_*`, `idiv_*` and `ivref_*` values of records `20261229-213640-f39a72d`
+(50 ns timestep) and `20261230-001955-c97ea6f` (same timestep), and of any earlier slow-ramp
+record, are superseded by the settle records above, including where a value
+there is not published. Their trip, hysteresis and chatter values stand.
 
 ## SOA, this bench's devices
 
@@ -54,6 +84,14 @@ So no delay and no current limit is shown to be met by this summary.
 | `fb-comparator-slow` | vgd | 3.883 | `xhsw.xsw`, `sf_-40c_3.63v` | 5.5 | 0 |
 | `fb-comparator-slow` | vds | 3.883 | `xcomp.xi1n`, `sf_-40c_3.63v` | 10.5 | 0 |
 | `fb-comparator-slow` | junctions, device family | | | | 0 |
+| `fb-comparator-settle` | vgs | 3.633 | `xhsw.xsw`, `ss_-40c_3.63v` | 5.5 | 0 |
+| `fb-comparator-settle` | vgd | 3.633 | `xhsw.xsw`, `ss_-40c_3.63v` | 5.5 | 0 |
+| `fb-comparator-settle` | vds | 3.633 | `xcomp.xi1n`, `ss_-40c_3.63v` | 10.5 | 0 |
+| `fb-comparator-settle` | junctions, device family | | | | 0 |
+| `fb-comparator-settle-half` | vgs | 3.633 | `xhsw.xsw`, `ss_-40c_3.63v` | 5.5 | 0 |
+| `fb-comparator-settle-half` | vgd | 3.633 | `xhsw.xsw`, `ss_-40c_3.63v` | 5.5 | 0 |
+| `fb-comparator-settle-half` | vds | 3.633 | `xcomp.xi1n`, `ss_-40c_3.63v` | 10.5 | 0 |
+| `fb-comparator-settle-half` | junctions, device family | | | | 0 |
 
 ## Negative control: kbot = 1.12 (+1.93 % on the bottom leg)
 

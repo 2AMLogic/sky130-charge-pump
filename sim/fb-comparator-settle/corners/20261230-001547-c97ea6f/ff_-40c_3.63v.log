@@ -1,0 +1,224 @@
+
+Note: Compatibility modes selected: hs a
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Reset re-loads circuit * klt sim -- generated corner deck, do not edit
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+option SCALE: Scale is set to 1e-06 for instance and model parameters
+Doing analysis at TEMP = -40.000000 and TNOM = 27.000000
+
+Using KLU as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+Note: Dynamic gmin stepping completed
+
+No. of Data Rows : 80027
+klt_expr_begin m_delay_rise
+m_delay_rise = 3.3550000000e-07
+klt_expr_end
+klt_expr_begin m_delay_fall
+m_delay_fall = 2.9250000000e-07
+klt_expr_end
+klt_expr_begin m_en_before_rise_step
+m_en_before_rise_step = 9.9999999501e-01
+klt_expr_end
+klt_expr_begin m_en_before_fall_step
+m_en_before_fall_step = 3.7156880758e-08
+klt_expr_end
+klt_expr_begin m_ivin_on
+m_ivin_on = 2.3064603877e-05
+klt_expr_end
+klt_expr_begin m_ivin_on_ripple
+m_ivin_on_ripple = 7.9103390505e-16
+klt_expr_end
+klt_expr_begin m_ivin_off
+m_ivin_off = 1.5439515628e-05
+klt_expr_end
+klt_expr_begin m_ivin_off_ripple
+m_ivin_off_ripple = 2.6393303446e-08
+klt_expr_end
+klt_expr_begin m_idiv_on
+m_idiv_on = 5.0424078507e-06
+klt_expr_end
+klt_expr_begin m_idiv_on_ripple
+m_idiv_on_ripple = 0.0000000000e+00
+klt_expr_end
+klt_expr_begin m_idiv_off
+m_idiv_off = 5.2340478426e-06
+klt_expr_end
+klt_expr_begin m_idiv_off_ripple
+m_idiv_off_ripple = 5.6898930012e-16
+klt_expr_end
+klt_expr_begin m_ivref_on
+m_ivref_on = 1.1319070681e-16
+klt_expr_end
+klt_expr_begin m_ivref_on_ripple
+m_ivref_on_ripple = 2.2182776449e-16
+klt_expr_end
+klt_expr_begin m_ivref_off
+m_ivref_off = 2.7868978826e-12
+klt_expr_end
+klt_expr_begin m_ivref_off_ripple
+m_ivref_off_ripple = 5.5725860124e-12
+klt_expr_end
+klt_expr_begin m_ivin_peak
+m_ivin_peak = 1.6583461519e-04
+klt_expr_end
+klt_expr_begin m_ivref_peak
+m_ivref_peak = 9.8615046222e-08
+klt_expr_end
+klt_expr_begin m_soa_p0_min
+m_soa_p0_min = -3.632862455e+00
+klt_expr_end
+klt_expr_begin m_soa_p0_max
+m_soa_p0_max = 1.3069895920e-03
+klt_expr_end
+klt_expr_begin m_soa_p1_min
+m_soa_p1_min = -4.315430446e-02
+klt_expr_end
+klt_expr_begin m_soa_p1_max
+m_soa_p1_max = 3.2272093592e-02
+klt_expr_end
+klt_expr_begin m_soa_p2_min
+m_soa_p2_min = -3.630000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p2_max
+m_soa_p2_max = -3.630000000e+00
+klt_expr_end
+klt_expr_begin m_soa_p3_min
+m_soa_p3_min = -2.563777091e+00
+klt_expr_end
+klt_expr_begin m_soa_p3_max
+m_soa_p3_max = -6.707555475e-02
+klt_expr_end
+klt_expr_begin m_soa_p4_min
+m_soa_p4_min = -3.630741443e+00
+klt_expr_end
+klt_expr_begin m_soa_p4_max
+m_soa_p4_max = -1.090293140e-02
+klt_expr_end
+klt_expr_begin m_soa_p5_min
+m_soa_p5_min = -1.060762878e+00
+klt_expr_end
+klt_expr_begin m_soa_p5_max
+m_soa_p5_max = -1.000272176e+00
+klt_expr_end
+klt_expr_begin m_soa_p6_min
+m_soa_p6_min = -1.397292569e+00
+klt_expr_end
+klt_expr_begin m_soa_p6_max
+m_soa_p6_max = 1.1666788732e+00
+klt_expr_end
+klt_expr_begin m_soa_p7_min
+m_soa_p7_min = -1.451355636e+00
+klt_expr_end
+klt_expr_begin m_soa_p7_max
+m_soa_p7_max = -1.395067969e+00
+klt_expr_end
+klt_expr_begin m_soa_p8_min
+m_soa_p8_min = -1.297751649e+00
+klt_expr_end
+klt_expr_begin m_soa_p8_max
+m_soa_p8_max = -1.230702888e+00
+klt_expr_end
+klt_expr_begin m_soa_p9_min
+m_soa_p9_min = -1.266860508e+00
+klt_expr_end
+klt_expr_begin m_soa_p9_max
+m_soa_p9_max = 2.3529694708e+00
+klt_expr_end
+klt_expr_begin m_soa_p10_min
+m_soa_p10_min = -2.964495527e-01
+klt_expr_end
+klt_expr_begin m_soa_p10_max
+m_soa_p10_max = -2.054847249e-01
+klt_expr_end
+klt_expr_begin m_soa_p11_min
+m_soa_p11_min = -1.408417350e-02
+klt_expr_end
+klt_expr_begin m_soa_p11_max
+m_soa_p11_max = 3.6327010166e+00
+klt_expr_end
+klt_expr_begin m_soa_p12_min
+m_soa_p12_min = -3.631306990e+00
+klt_expr_end
+klt_expr_begin m_soa_p12_max
+m_soa_p12_max = 2.8624554440e-03
+klt_expr_end
+klt_expr_begin m_soa_p13_min
+m_soa_p13_min = -3.630741460e+00
+klt_expr_end
+klt_expr_begin m_soa_p13_max
+m_soa_p13_max = 3.6190968165e+00
+klt_expr_end
+klt_expr_begin m_soa_p14_min
+m_soa_p14_min = 1.0662229092e+00
+klt_expr_end
+klt_expr_begin m_soa_p14_max
+m_soa_p14_max = 3.5629244452e+00
+klt_expr_end
+klt_expr_begin m_soa_p15_min
+m_soa_p15_min = -7.414432166e-04
+klt_expr_end
+klt_expr_begin m_soa_p15_max
+m_soa_p15_max = 3.6190970686e+00
+klt_expr_end
+klt_expr_begin m_soa_p16_min
+m_soa_p16_min = 2.5692371221e+00
+klt_expr_end
+klt_expr_begin m_soa_p16_max
+m_soa_p16_max = 2.6297278235e+00
+klt_expr_end
+klt_expr_begin m_soa_p17_min
+m_soa_p17_min = 1.0011772424e+00
+klt_expr_end
+klt_expr_begin m_soa_p17_max
+m_soa_p17_max = 1.0252181634e+00
+klt_expr_end
+klt_expr_begin m_soa_p18_min
+m_soa_p18_min = 1.3923712001e-01
+klt_expr_end
+klt_expr_begin m_soa_p18_max
+m_soa_p18_max = 1.9976134016e-01
+klt_expr_end
+klt_expr_begin m_soa_p19_min
+m_soa_p19_min = -1.428822755e+00
+klt_expr_end
+klt_expr_begin m_soa_p19_max
+m_soa_p19_max = -1.404795334e+00
+klt_expr_end
+klt_expr_begin m_soa_p20_min
+m_soa_p20_min = -3.562924923e+00
+klt_expr_end
+klt_expr_begin m_soa_p20_max
+m_soa_p20_max = 2.5528726098e+00
+klt_expr_end
+klt_expr_begin m_soa_p21_min
+m_soa_p21_min = -9.936870252e-01
+klt_expr_end
+klt_expr_begin m_soa_p21_max
+m_soa_p21_max = 1.5322301553e+00
+klt_expr_end
+klt_expr_begin m_soa_p22_min
+m_soa_p22_min = -2.561746937e+00
+klt_expr_end
+klt_expr_begin m_soa_p22_max
+m_soa_p22_max = -5.406305409e-02
+klt_expr_end
+klt_expr_begin m_soa_p23_min
+m_soa_p23_min = -1.605489221e+00
+klt_expr_end
+klt_expr_begin m_soa_p23_max
+m_soa_p23_max = -1.568059874e+00
+klt_expr_end
+ngspice-47 done
