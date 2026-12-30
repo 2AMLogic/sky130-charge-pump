@@ -10,6 +10,13 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #7**: docs: draft proposed target spec and topology/SOA decision record
+- **PR #38**: sim: well-bias selector bench; no candidate meets 0 V (steady record pending)
+- **PR #37**: sim: 5 V switch on-resistance and gate/drain charge per micron at 45 corners
+- **Issue #35** (closed): Measure on-resistance and gate charge of the 5 V switches at all 45 corners
+
 ### 2026-12-28
 
 - **PR #22**: Add T1 signoff manifest and attest item 10 (owner merge required)
