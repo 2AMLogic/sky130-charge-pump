@@ -71,10 +71,16 @@ DRAIN_MAX_V: float = 10.5
 #: Harness default pending the spec decision record (issue #1): a junction
 #: forward-biased beyond this is a fault.
 JUNCTION_FORWARD_MAX_V: float = 0.3
-#: Reverse bound of every MOSFET body junction (source- and drain-to-body): the
-#: |V_BS| range over which the 5 V models are valid. No gate-oxide bound covers
-#: it, because neither terminal pair includes the gate.
+#: Reverse bound of the source-to-body junction: the |V_BS| range over which the
+#: 5 V models are valid. No gate-oxide bound covers it, because the pair does
+#: not include the gate.
 BODY_REVERSE_MAX_V: float = 5.5
+#: Reverse bound of the drain-to-body junction: the drain class of the device.
+#: With the body at the source it is V_DS, so it equals :data:`DRAIN_MAX_V`.
+#: "Source" and "drain" are the netlist terminals here. The spec's rule (SOA.6)
+#: takes the diffusion with less reverse bias as the source, so this screen can
+#: over-report a swapped device but never passes one that breaks the rule.
+DRAIN_BODY_REVERSE_MAX_V: float = DRAIN_MAX_V
 
 #: Reverse-voltage rating a ``sky130_fd_pr__diode_*`` model carries in its
 #: own name; a diode naming none is refused by :func:`inventory`.
@@ -385,9 +391,11 @@ class Limits:
     mim_plate_v: float | None = None
     junction_reverse_v: float = BODY_REVERSE_MAX_V
     allowed_mos: tuple[str, ...] = THICK_OXIDE_MOS
+    drain_junction_reverse_v: float = DRAIN_BODY_REVERSE_MAX_V
 
     def __post_init__(self) -> None:
-        for field in ("gate_oxide_v", "drain_v", "junction_forward_v", "junction_reverse_v"):
+        for field in ("gate_oxide_v", "drain_v", "junction_forward_v", "junction_reverse_v",
+                      "drain_junction_reverse_v"):
             _positive(getattr(self, field), field)
         if self.mim_plate_v is not None:
             _positive(self.mim_plate_v, "mim_plate_v")
@@ -397,6 +405,10 @@ class Limits:
         object.__setattr__(self, "allowed_mos", allowed)
         if self.junction_reverse_v > BODY_REVERSE_MAX_V:
             raise SoaError(f"junction_reverse_v may be tightened, never relaxed: at most {BODY_REVERSE_MAX_V} V")
+        if self.drain_junction_reverse_v > DRAIN_BODY_REVERSE_MAX_V:
+            raise SoaError(
+                f"drain_junction_reverse_v may be tightened, never relaxed: at most {DRAIN_BODY_REVERSE_MAX_V} V"
+            )
         if self.gate_oxide_v > GATE_OXIDE_MAX_V or self.drain_v > DRAIN_MAX_V:
             raise SoaError(
                 "the SOA limits may be tightened, never relaxed: the gate-oxide bound is at most "
@@ -522,8 +534,8 @@ def score(inventory: Inventory, extrema: Mapping[tuple[str, str], tuple[float, f
         for metric in ("vbs_forward", "vbd_forward", "well_forward"):
             if metric in metrics:
                 over(device, metric, metrics[metric], limits.junction_forward_v)
-        for metric in ("vbs_reverse", "vbd_reverse"):
-            over(device, metric, metrics[metric], limits.junction_reverse_v)
+        over(device, "vbs_reverse", metrics["vbs_reverse"], limits.junction_reverse_v)
+        over(device, "vbd_reverse", metrics["vbd_reverse"], limits.drain_junction_reverse_v)
 
     for device in inventory.diodes.values():
         anode, cathode = device.nets

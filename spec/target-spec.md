@@ -221,11 +221,17 @@ B.8 identifies the narrower set rerun with these devices.
 | SOA.3 | any MOSFET in the block | `nfet_g5v0d10v5` or `pfet_g5v0d10v5` only | CLAUDE.md; the checker's `device_family` rule covers the controller too (§3.2) | RATIFIED |
 | SOA.4 | every MiM plate pair | ≤ 5.5 V | proposed; nothing is published (§3.1) | proposed |
 | SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving 0.30 V of drain rise leaves 5.50 − 0.30 = 5.20 V under SOA.1. This allocation sets a target. Measure the actual peak and each device's gate-to-terminal voltages on the same trace (record 0001, D8). | RATIFIED |
-| SOA.6 | reverse bias of every MOSFET body junction, source- and drain-to-body | ≤ 5.5 V | the `VBS` model-validity range of §3.2. SOA.1 does not cover these pairs: an input NMOS drain at `VOUT` + `V_sd` = 5.20 + 0.29 = 5.490 V above the substrate leaves 10 mV. The n-well-to-substrate reverse voltage has no published bound here; the hand-written well-precharge probe reports it, the harness checker does not. It stays outside SOA.6 and is proposed. | RATIFIED |
+| SOA.6 | reverse bias of every MOSFET body junction, at every instant. The source is the diffusion with the smaller reverse bias, the drain the other | source-to-body ≤ 5.5 V; drain-to-body ≤ 10.5 V | source: the `VBS` model-validity range of §3.2. Drain: with the body at the source, drain-to-body is `VDS`, so it takes SOA.1's 10.5 V drain class. The n-well-to-substrate reverse voltage has no published bound here; the hand-written well-precharge probe reports it, the harness checker does not. It stays outside SOA.6 and is proposed. | RATIFIED |
 
 For an NMOS junction the p-substrate is the anode and the source or drain
 is the cathode. For a PMOS the p+ source and drain are anodes against the
 n-well, which is also the cathode of the well-to-substrate junction.
+The harness checker takes source and drain from netlist terminal order
+and compares each with its SOA.6 bound. A pass from it satisfies SOA.6.
+A netlist-source peak between 5.5 and 10.5 V is inconclusive, because the
+two diffusions may have exchanged roles; settle it from both voltages on
+the same trace.
+
 Keep each SOA.2 signed peak with its associated current. The 0 V bound
 prevents operating the body or well junction in the injection direction
 under the specified states. Injected carriers can disturb neighboring

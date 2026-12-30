@@ -230,8 +230,9 @@ both p+ terminals can carry current through the channel while keeping both
 junctions reverse-biased. B.8 and B.9 probe a 5.45 V auxiliary rail. Issue #3
 would have to generate that bias from `VIN`, establish it before enabling
 transfer, and hold it through startup, restart and shutdown, including
-`VIN` loss with external output pre-bias. At 0 V on a body terminal, a
-5.45 V well leaves only 50 mV to SOA.6. At the full 5.490 V drain envelope
+`VIN` loss with external output pre-bias. SOA.6 allows one diffusion of a
+5.45 V well to reach 0 V while the other stays within 5.5 V of the well;
+with both at 0 V only 50 mV remains. At the full 5.490 V drain envelope
 a 5.45 V rail is already too low for SOA.2. The useful well-voltage window
 is a function of both terminals, process, swing and rail droop. Include the
 rail's quiescent and switching power in the budget. The separate source in
@@ -580,7 +581,9 @@ every `*_g5v0d10v5`, `vr` by a diode's name, `device_family` against the
 5 V pair and `plate` ≤ 5.5 V (proposed). Report the signed peaks of
 `vbs_forward`, `vbd_forward`, `well_forward` and `vf_forward` wherever
 applicable. Compare those peaks against SOA.2's 0 V. Score `vbs_reverse` and
-`vbd_reverse` ≤ 5.5 V on every MOSFET (SOA.6; the harness reports them). The current harness accepts only
+`vbd_reverse` on every MOSFET against SOA.6: 5.5 V on the source and 10.5 V on
+the drain (the harness screens these by netlist terminal; see specification
+§3.4). The current harness accepts only
 positive values for `junction_forward_v`, so Issue #3 compares the
 reported signed peaks directly with zero. Record the phase and time of each peak as well as the
 worst value across states and PVT.

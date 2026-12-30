@@ -12,7 +12,7 @@ efficiency, inrush or regulation result, and it chooses no topology.
 |---|---|
 | `gen.py` | The one source of the circuits, waveforms and measurements. It writes `sim/well-{startup,steady,restart,collapse}/testbench/`; do not edit those. |
 | `report.py` | Grades the newest record of each scenario and writes `results/`. |
-| `results/<scenario>.csv` | One row per corner per candidate: every junction on the well (`j_<device>_<s or d>`, `j_substrate_well`), well maximum, body reverse bias, SOA.1 voltages, well feed currents, supply currents. Volts and amperes. |
+| `results/<scenario>.csv` | One row per corner per candidate: every junction on the well (`j_<device>_<s or d>`, `j_substrate_well`), well maximum, body reverse bias (all, netlist source, netlist drain), SOA.1 voltages, well feed currents, supply currents. Volts and amperes. |
 
 ## What is on every well
 

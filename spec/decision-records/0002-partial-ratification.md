@@ -43,7 +43,7 @@ is `unmet`.
 | SOA.2 | signed anode − cathode ≤ 0 V on every body, well and diode junction | as SOA.1 | — |
 | SOA.3 | `g5v0d10v5` devices only | every MOSFET | — |
 | SOA.5 | instantaneous `VOUT` ≤ 5.20 V | every transient, P45 | — |
-| SOA.6 | source- and drain-to-body reverse bias ≤ 5.5 V on every MOSFET | as SOA.1 | — |
+| SOA.6 | at every instant, source-to-body reverse bias ≤ 5.5 V and drain-to-body ≤ 10.5 V on every MOSFET; the source is the less reverse-biased diffusion | as SOA.1 | — |
 
 `P45`, the evaluation definitions, the model pin and the input, enable and
 reference sources are those of specification §2, except the points listed
@@ -172,7 +172,7 @@ These supersede nothing in record 0001; its evidence stands as written.
 | SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.5–B.7); B.9 control +149.2 mV | circuit-fragment probes |
 | Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
 | EFF.1 with routing under the plates | 53.76 % at 5 mA with α_bp = 4.616 % | analytical model at a test-plate ratio |
-| SOA.6 | 7.281 V against 5.5 V for the `pump` selector at start-up (`ff`, 125 °C, 3.63 V), 0/45; collapse also fails, 7.237 V | circuit-fragment probes |
+| SOA.6 attribution | the `pump` selector shows 7.281 V on the netlist source of a cross-coupled NMOS (start-up, `ff`, 125 °C, 3.63 V; collapse 7.237 V) and 7.111 V on a netlist drain. The other diffusion's voltage at those instants was not recorded, so neither an SOA.6 violation nor a pass is established. `pump` still fails SOA.2 and SOA.1 | circuit-fragment probes |
 | `VREF` power | excluded from EFF.1 under a 20 µW budget that no ratified row bounds | definition |
 | AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
 | 15 mA stretch | needs 0.812 / 1.043 V of transfer drive, cap 0.75 V | analytical model |
@@ -181,7 +181,18 @@ SOA.2 remains **unmet**. The operator must review the recorded failures
 before ratification. Any positive peak fails the 0 V criterion. Changing
 the bound needs a new record and both reviews.
 
+## SOA.6 limits
+
+An earlier head of this record's pull request applied 5.5 V to both
+diffusions. That contradicted SOA.1: with source and body together, a
+10 V `VDS` is a 10 V drain-to-body reverse bias. The 5.5 V basis is the
+`VBS` range, which covers the source only.
+
 ## Consequences
+
+- SOA.5's 5.20 V rests on the output PMOS gate low of 0 V and a 0.30 V
+  drain-rise allocation, which D2 and D3 control. A change there that
+  moves either figure reopens ratified SOA.5 by a new record.
 
 - On merge, issue #3 can grade IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1,
   SOA.1–3, SOA.5 and SOA.6 on the schematic using the evidence in specification
