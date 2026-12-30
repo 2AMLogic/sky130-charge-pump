@@ -1,0 +1,317 @@
+{
+  "netlist": "circuit.spice",
+  "engine": "ngspice",
+  "backend": "batch",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/combined/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt",
+      "ff",
+      "ss",
+      "fs",
+      "sf"
+    ],
+    "temperature_c": [
+      -40.0,
+      27.0,
+      125.0
+    ],
+    "temperature_param": "temp_c",
+    "params": {
+      "vdd_val": [
+        2.97,
+        3.3,
+        3.63
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "0.5n 80u 0 0.5n"
+  },
+  "measurements": [
+    {
+      "name": "m_delay_rise",
+      "expr": "vecmin(time+(1-(time gt 20u)*(v(pump_en) lt 0.5*v(vin))))-20.005u"
+    },
+    {
+      "name": "m_delay_fall",
+      "expr": "vecmin(time+(1-(time gt 60u)*(v(pump_en) gt 0.5*v(vin))))-60.005u"
+    },
+    {
+      "name": "m_en_before_rise_step",
+      "expr": "vecmin(v(pump_en)/v(vin)+10*(1-(time gt 10u)*(time lt 19u)))"
+    },
+    {
+      "name": "m_en_before_fall_step",
+      "expr": "vecmax(v(pump_en)/v(vin)*(time gt 30u)*(time lt 39u))"
+    },
+    {
+      "name": "m_ivin_on",
+      "expr": "vecmax((-i(vin))*(time gt 10u)*(time lt 19u))"
+    },
+    {
+      "name": "m_ivin_on_ripple",
+      "expr": "vecmax((-i(vin))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((-i(vin))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))"
+    },
+    {
+      "name": "m_ivin_off",
+      "expr": "vecmax((-i(vin))*(time gt 30u)*(time lt 39u))"
+    },
+    {
+      "name": "m_ivin_off_ripple",
+      "expr": "vecmax((-i(vin))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((-i(vin))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))"
+    },
+    {
+      "name": "m_idiv_on",
+      "expr": "vecmax((-i(vvo))*(time gt 10u)*(time lt 19u))"
+    },
+    {
+      "name": "m_idiv_on_ripple",
+      "expr": "vecmax((-i(vvo))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((-i(vvo))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))"
+    },
+    {
+      "name": "m_idiv_off",
+      "expr": "vecmax((-i(vvo))*(time gt 30u)*(time lt 39u))"
+    },
+    {
+      "name": "m_idiv_off_ripple",
+      "expr": "vecmax((-i(vvo))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((-i(vvo))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))"
+    },
+    {
+      "name": "m_ivref_on",
+      "expr": "vecmax((abs(i(vvref)))*(time gt 10u)*(time lt 19u))"
+    },
+    {
+      "name": "m_ivref_on_ripple",
+      "expr": "vecmax((i(vvref))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((i(vvref))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))"
+    },
+    {
+      "name": "m_ivref_off",
+      "expr": "vecmax((abs(i(vvref)))*(time gt 30u)*(time lt 39u))"
+    },
+    {
+      "name": "m_ivref_off_ripple",
+      "expr": "vecmax((i(vvref))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((i(vvref))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))"
+    },
+    {
+      "name": "m_ivin_peak",
+      "expr": "vecmax(-i(vin))"
+    },
+    {
+      "name": "m_ivref_peak",
+      "expr": "vecmax(abs(i(vvref)))"
+    },
+    {
+      "name": "m_soa_p0_min",
+      "expr": "vecmin(0 - v(pump_en))"
+    },
+    {
+      "name": "m_soa_p0_max",
+      "expr": "vecmax(0 - v(pump_en))"
+    },
+    {
+      "name": "m_soa_p1_min",
+      "expr": "vecmin(0 - v(sw))"
+    },
+    {
+      "name": "m_soa_p1_max",
+      "expr": "vecmax(0 - v(sw))"
+    },
+    {
+      "name": "m_soa_p2_min",
+      "expr": "vecmin(0 - v(vin))"
+    },
+    {
+      "name": "m_soa_p2_max",
+      "expr": "vecmax(0 - v(vin))"
+    },
+    {
+      "name": "m_soa_p3_min",
+      "expr": "vecmin(0 - v(xcomp.n1))"
+    },
+    {
+      "name": "m_soa_p3_max",
+      "expr": "vecmax(0 - v(xcomp.n1))"
+    },
+    {
+      "name": "m_soa_p4_min",
+      "expr": "vecmin(0 - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p4_max",
+      "expr": "vecmax(0 - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p5_min",
+      "expr": "vecmin(0 - v(xcomp.nd))"
+    },
+    {
+      "name": "m_soa_p5_max",
+      "expr": "vecmax(0 - v(xcomp.nd))"
+    },
+    {
+      "name": "m_soa_p6_min",
+      "expr": "vecmin(v(fb) - v(xcomp.n1))"
+    },
+    {
+      "name": "m_soa_p6_max",
+      "expr": "vecmax(v(fb) - v(xcomp.n1))"
+    },
+    {
+      "name": "m_soa_p7_min",
+      "expr": "vecmin(v(fb) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p7_max",
+      "expr": "vecmax(v(fb) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p8_min",
+      "expr": "vecmin(v(nbias) - v(vin))"
+    },
+    {
+      "name": "m_soa_p8_max",
+      "expr": "vecmax(v(nbias) - v(vin))"
+    },
+    {
+      "name": "m_soa_p9_min",
+      "expr": "vecmin(v(nbias) - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p9_max",
+      "expr": "vecmax(v(nbias) - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p10_min",
+      "expr": "vecmin(v(nbias) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p10_max",
+      "expr": "vecmax(v(nbias) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p11_min",
+      "expr": "vecmin(v(pump_en) - v(sw))"
+    },
+    {
+      "name": "m_soa_p11_max",
+      "expr": "vecmax(v(pump_en) - v(sw))"
+    },
+    {
+      "name": "m_soa_p12_min",
+      "expr": "vecmin(v(pump_en) - v(vin))"
+    },
+    {
+      "name": "m_soa_p12_max",
+      "expr": "vecmax(v(pump_en) - v(vin))"
+    },
+    {
+      "name": "m_soa_p13_min",
+      "expr": "vecmin(v(pump_en) - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p13_max",
+      "expr": "vecmax(v(pump_en) - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p14_min",
+      "expr": "vecmin(v(vin) - v(xcomp.n1))"
+    },
+    {
+      "name": "m_soa_p14_max",
+      "expr": "vecmax(v(vin) - v(xcomp.n1))"
+    },
+    {
+      "name": "m_soa_p15_min",
+      "expr": "vecmin(v(vin) - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p15_max",
+      "expr": "vecmax(v(vin) - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p16_min",
+      "expr": "vecmin(v(vin) - v(xcomp.nd))"
+    },
+    {
+      "name": "m_soa_p16_max",
+      "expr": "vecmax(v(vin) - v(xcomp.nd))"
+    },
+    {
+      "name": "m_soa_p17_min",
+      "expr": "vecmin(v(vin) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p17_max",
+      "expr": "vecmax(v(vin) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p18_min",
+      "expr": "vecmin(v(vref) - v(xcomp.nd))"
+    },
+    {
+      "name": "m_soa_p18_max",
+      "expr": "vecmax(v(vref) - v(xcomp.nd))"
+    },
+    {
+      "name": "m_soa_p19_min",
+      "expr": "vecmin(v(vref) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p19_max",
+      "expr": "vecmax(v(vref) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p20_min",
+      "expr": "vecmin(v(xcomp.n1) - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p20_max",
+      "expr": "vecmax(v(xcomp.n1) - v(xcomp.n2))"
+    },
+    {
+      "name": "m_soa_p21_min",
+      "expr": "vecmin(v(xcomp.n1) - v(xcomp.nd))"
+    },
+    {
+      "name": "m_soa_p21_max",
+      "expr": "vecmax(v(xcomp.n1) - v(xcomp.nd))"
+    },
+    {
+      "name": "m_soa_p22_min",
+      "expr": "vecmin(v(xcomp.n1) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p22_max",
+      "expr": "vecmax(v(xcomp.n1) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p23_min",
+      "expr": "vecmin(v(xcomp.nd) - v(xcomp.tail))"
+    },
+    {
+      "name": "m_soa_p23_max",
+      "expr": "vecmax(v(xcomp.nd) - v(xcomp.tail))"
+    }
+  ],
+  "options": {
+    "ngspice_init": [
+      "set ngbehavior=hsa",
+      "set ng_nomodcheck",
+      "option noinit",
+      "option klu",
+      "set numdgt=10"
+    ],
+    "timeout_s": 90,
+    "keep_artifacts": true,
+    "threads_per_worker": 1
+  },
+  "batch": {
+    "capacity_wait_s": 600,
+    "job_ceiling_check": "split"
+  }
+}
