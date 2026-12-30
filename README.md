@@ -72,7 +72,9 @@ the complete converter.
 | Shutdown leakage (`EN = 0`, `27 °C`) & post-layout macro area | `I_Q,off <= 1 µA`; `Area <= 0.65 mm²` | `Area <= 0.45 mm²` |
 
 At each PVT corner, verify the steady-state mean output at 0, 5 and 10 mA
-with 100 nF external decoupling. The instantaneous ceiling is 5.20 V.
+with 100 nF external decoupling. A full 0–10 mA pass also needs the loads
+between those samples covered, as specification §4 states. The instantaneous
+ceiling is 5.20 V.
 Start-up is graded at no load across all 45 corners. Shutdown current is
 graded at 27 °C and 3.3 V across all five process sections.
 

@@ -76,7 +76,8 @@ JUNCTION_FORWARD_MAX_V: float = 0.3
 #: not include the gate.
 BODY_REVERSE_MAX_V: float = 5.5
 #: Reverse bound of the drain-to-body junction: the drain class of the device.
-#: With the body at the source it is V_DS, so it equals :data:`DRAIN_MAX_V`.
+#: An imposed design screen, not a qualified junction limit: it reuses
+#: :data:`DRAIN_MAX_V`, which V_DB equals only at V_SB = 0.
 #: "Source" and "drain" are the netlist terminals here. The spec's rule (SOA.6)
 #: takes the diffusion with less reverse bias as the source, so this screen can
 #: over-report a swapped device but never passes one that breaks the rule.

@@ -58,7 +58,11 @@ adopts the stricter reading of each.
 - The README shutdown row specifies `EN` = 0 and 27 °C. The proposed SD.1
   row at `1898abd` supplies `VIN` = 3.30 V. All five process sections count.
 - OUT.1 bounds the time mean. A mean outside the band between sampled loads
-  also fails OUT.1. SOA.5 independently limits the instantaneous output.
+  also fails OUT.1. Passing at 0, 5 and 10 mA alone is reported as a pass at
+  the sampled loads. Reporting OUT.1 met also needs evidence for the loads
+  between them: a 0–10 mA swept or finely stepped run that covers the loads
+  where the regulator changes its pulse-skipping pattern, or an argument
+  that bounds the mean there. SOA.5 independently limits the instantaneous output.
   The 0.30 V drain-rise allocation is a design budget. The peak
   remains unverified until the free-output and device traces are available.
 
@@ -145,8 +149,8 @@ Traceability of the sizing inputs:
   [`20261225-101332-a798840b`](../../layout/mim_parasitics/reports/20261225-101332-a798840b/findings.md)
   gives 0.931 % bottom-plate for a bare 30 µm plate, nominal interconnect
   corner, not silicon. The same record gives 4.616 % for a 50 µm test plate
-  over grounded met2. At that ratio, and α_fn held at 1 %, the same
-  analytical model gives 61.5 / 67.4 % and still misses the low-line rail
+  over grounded met2. At the bare-plate α_bp = 0.931 %, with α_fn held at
+  1 %, the same analytical model gives 61.5 / 67.4 % and still misses the low-line rail
   limit (required 2.956 V against 2.920 V). At α_bp = 1.5 % the 5 mA figure
   is 60.16 %, a margin of 0.16 point. At α_bp = 4.616 % the model gives
   53.76 % and 61.89 % at 5 and 10 mA; this is a sensitivity example. The
@@ -188,6 +192,13 @@ An earlier head of this record's pull request applied 5.5 V to both
 diffusions. That contradicted SOA.1: with source and body together, a
 10 V `VDS` is a 10 V drain-to-body reverse bias. The 5.5 V basis is the
 `VBS` range, which covers the source only.
+
+The 10.5 V drain bound is an imposed design screen, not a qualified junction
+limit. The specification §3.2 ranges cover `VDS`, `VGS` and `VBS` only. In
+magnitude `V_DB` = `V_DS` + `V_SB`, so SOA.1's `VDS` figure carries over
+exactly only at `V_SB` = 0, and at independent body bias nothing published
+here rates the drain-body junction. A pass shows the screen was met, not
+that the junction is rated.
 
 ## Superseded text of record 0001
 
