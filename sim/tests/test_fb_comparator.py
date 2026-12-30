@@ -97,6 +97,15 @@ def test_a_manifest_edited_after_the_record_is_refused(tmp_path):
         reducer.latest(CLEAN)
 
 
+@pytest.mark.parametrize("slug", [SETTLE, HALF])
+def test_a_netlist_edited_after_a_historical_record_is_refused(tmp_path, slug):
+    reducer = _reducer()
+    netlist = _copy(tmp_path, reducer, slug) / "testbench" / "netlist.spice"
+    netlist.write_bytes(netlist.read_bytes() + b"* edited\n")
+    with pytest.raises(SystemExit, match="netlist.spice changed"):
+        reducer.latest(slug, historical=reducer.TRAPEZOIDAL_RECORDS[slug])
+
+
 @pytest.mark.parametrize("corner_check", ["rise_prior_high", "fall_prior_low"])
 def test_a_transition_from_the_wrong_side_is_counted(tmp_path, corner_check):
     reducer = _reducer()

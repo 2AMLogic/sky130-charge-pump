@@ -2,10 +2,11 @@
 
     python3 fb-comparator/reduce.py          # from sim/
 
-Reads the committed report, manifest and netlist for each record. The
-current records must match the live inputs. The historical trapezoidal
-settle pair can still be replayed from its frozen inputs while the Gear
-reruns are pending. All limits are proposed (PR #7, unratified) or bench
+Reads the committed report, manifest and netlist for each record. Each
+record's netlist must match the live one, and so must its manifest, except
+for the historical trapezoidal settle pair: its manifest predates the Gear
+method, so it is replayed with its frozen manifest while the Gear reruns are
+pending. All limits are proposed (PR #7, unratified) or bench
 validity checks.
 """
 
@@ -56,11 +57,14 @@ def latest(slug, *, historical=None):
     if len(reports) != 1:
         raise SystemExit(f"{bundle}: expected one report.json, found {len(reports)}")
     frozen = bundle / "frozen"
-    tb = load(frozen if historical else SIM / slug)
+    live = load(SIM / slug)
+    inputs = [("netlist.spice", live.captured_netlist())]
     if not historical:
-        for name, live in (("netlist.spice", tb.captured_netlist()), ("tb.json", tb.captured_manifest())):
-            if live != (frozen / name).read_bytes():
-                raise SystemExit(f"{slug}: {name} changed since record {record}; rerun")
+        inputs.append(("tb.json", live.captured_manifest()))
+    for name, content in inputs:
+        if content != (frozen / name).read_bytes():
+            raise SystemExit(f"{slug}: {name} changed since record {record}; rerun")
+    tb = load(frozen) if historical else live
     pairs = charge_pump.soa_testbench(tb)
     points = charge_pump.build_pvt_grid()
     results = batch.results_from_report(tb, points, json.loads(reports[0].read_text()))
@@ -167,8 +171,12 @@ def delay_and_currents():
         is_vref_bound = key in {"ivref_on", "ivref_off"}
         bad = [(slug, invalid(checks, data, validity(key))) for slug, data, checks in
                ((SETTLE, one, one_checks), (HALF, half, half_checks))]
-        if (is_vref_bound and not gear) or any(failed for _, failed in bad):
+        needs_average = is_vref_bound and not gear
+        if needs_average or any(failed for _, failed in bad):
             lines.append(f"| {label} | not published | not published | {limit} | **not shown** | |")
+            if needs_average:
+                withheld.append(f"- {label}: the archived records hold sample extrema, not the "
+                                "signed time average; needs both Gear reruns.")
             for slug, failed in bad:
                 if failed:
                     checks = ", ".join(sorted({check for names in failed.values() for check in names}))

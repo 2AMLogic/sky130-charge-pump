@@ -66,6 +66,8 @@ rows require signed time averages from both Gear reruns. The archived
 Not published:
 
 - VIN current, static off (uA) in `fb-comparator-settle`: ivin_off_ripple failed at 30 of 45 corners.
+- VREF magnitude bound, static on (fA): the archived records hold sample extrema, not the signed time average; needs both Gear reruns.
+- VREF magnitude bound, static off (fA): the archived records hold sample extrema, not the signed time average; needs both Gear reruns.
 
 ## Superseded measurements
 
