@@ -1,0 +1,118 @@
+{
+  "name": "fb-comparator-slow",
+  "netlist": "netlist.spice",
+  "netlist_provenance": "schematic (hand-written netlist, not an xschem export)",
+  "description": "Ramp-rate control: the same circuit with VOUT ramped at 0.25 mV/us.",
+  "claim": "Comparator trip points, delay and currents against limits PROPOSED in PR #7 (unratified). No mismatch is covered.",
+  "nominal_supply_v": 3.3,
+  "supply_tolerance": 0.1,
+  "temperatures_c": [
+    -40.0,
+    27.0,
+    125.0
+  ],
+  "corners": [
+    "mos"
+  ],
+  "analyses": [
+    "tran 50n 2560u 0 50n"
+  ],
+  "measure": {
+    "trip_rise": "vecmin(v(vout)+100*(1-(time gt 20u)*(time lt 1230u)*(v(pump_en) lt 0.5*v(vin))))",
+    "trip_fall": "vecmax(v(vout)*(time gt 1240u)*(time lt 2450u)*(v(pump_en) gt 0.5*v(vin)))",
+    "trip_centre": "0.5*(vecmin(v(vout)+100*(1-(time gt 20u)*(time lt 1230u)*(v(pump_en) lt 0.5*v(vin))))+vecmax(v(vout)*(time gt 1240u)*(time lt 2450u)*(v(pump_en) gt 0.5*v(vin))))",
+    "hyst": "vecmin(v(vout)+100*(1-(time gt 20u)*(time lt 1230u)*(v(pump_en) lt 0.5*v(vin))))-vecmax(v(vout)*(time gt 1240u)*(time lt 2450u)*(v(pump_en) gt 0.5*v(vin)))",
+    "rise_prior_high": "vecmax(v(vout)*(time gt 20u)*(time lt 1230u)*(v(pump_en) gt 0.5*v(vin)))",
+    "fall_prior_low": "vecmin(v(vout)+100*(1-(time gt 1240u)*(time lt 2450u)*(v(pump_en) lt 0.5*v(vin))))",
+    "chatter_rise": "vecmax(time*(time gt 20u)*(time lt 1230u)*(v(pump_en) gt 0.5*v(vin)))-vecmin(time+(1-(time gt 20u)*(time lt 1230u)*(v(pump_en) lt 0.5*v(vin))))",
+    "chatter_fall": "vecmax(time*(time gt 1240u)*(time lt 2450u)*(v(pump_en) lt 0.5*v(vin)))-vecmin(time+(1-(time gt 1240u)*(time lt 2450u)*(v(pump_en) gt 0.5*v(vin))))",
+    "delay_rise": "vecmin(time+(1-(time gt 2500u)*(v(pump_en) lt 0.5*v(vin))))-2500.01u",
+    "delay_fall": "vecmin(time+(1-(time gt 2540u)*(v(pump_en) gt 0.5*v(vin))))-2540.01u",
+    "en_before_rise_step": "vecmin(v(pump_en)/v(vin)+10*(1-(time gt 2480u)*(time lt 2499u)))",
+    "en_before_fall_step": "vecmax(v(pump_en)/v(vin)*(time gt 2510u)*(time lt 2519u))",
+    "ivin_on": "vecmax((-i(vin))*(time gt 2480u)*(time lt 2499u))",
+    "ivin_off": "vecmax((-i(vin))*(time gt 2510u)*(time lt 2519u))",
+    "idiv_on": "vecmax((-i(vvo))*(time gt 2480u)*(time lt 2499u))",
+    "idiv_off": "vecmax((-i(vvo))*(time gt 2510u)*(time lt 2519u))",
+    "ivref_on": "vecmax(abs(i(vvref))*(time gt 2480u)*(time lt 2499u))",
+    "ivref_off": "vecmax(abs(i(vvref))*(time gt 2510u)*(time lt 2519u))",
+    "ivin_peak": "vecmax(-i(vin))",
+    "ivref_peak": "vecmax(abs(i(vvref)))"
+  },
+  "params": {
+    "tramp": "1200u",
+    "kbot": "1",
+    "ibias": "2u"
+  },
+  "checks": {
+    "trip_centre": {
+      "min": 4.975,
+      "max": 5.025,
+      "description": "PROPOSED, PR #7 (unratified): 5.00 V +/- 25 mV comparator offset and hysteresis centre"
+    },
+    "trip_rise": {
+      "min": 4.8,
+      "max": 5.2,
+      "description": "PROPOSED, PR #7 (unratified): OUT.1 band 4.80-5.20 V; no trip reads 105 V"
+    },
+    "trip_fall": {
+      "min": 4.8,
+      "max": 5.2,
+      "description": "PROPOSED, PR #7 (unratified): OUT.1 band 4.80-5.20 V; no trip reads 0 V"
+    },
+    "hyst": {
+      "min": 0.001,
+      "description": "bench validity, not a spec limit: rising trip above falling trip (proposed nominal 40 mV, no tolerance stated)"
+    },
+    "rise_prior_high": {
+      "min": 4.8,
+      "description": "bench validity: pump_en was high before the rising trip"
+    },
+    "fall_prior_low": {
+      "max": 5.2,
+      "description": "bench validity: pump_en was low before the falling trip"
+    },
+    "chatter_rise": {
+      "max": 0.0,
+      "description": "bench validity: single output transition on the rising ramp (s; positive = re-toggle)"
+    },
+    "chatter_fall": {
+      "max": 0.0,
+      "description": "bench validity: single output transition on the falling ramp (s; positive = re-toggle)"
+    },
+    "delay_rise": {
+      "min": 0,
+      "max": 1e-05,
+      "description": "bench validity (the output switched); no delay limit is proposed"
+    },
+    "delay_fall": {
+      "min": 0,
+      "max": 1e-05,
+      "description": "bench validity (the output switched); no delay limit is proposed"
+    },
+    "en_before_rise_step": {
+      "min": 0.9,
+      "description": "bench validity: pump_en high before the rising step"
+    },
+    "en_before_fall_step": {
+      "max": 0.1,
+      "description": "bench validity: pump_en low before the falling step"
+    },
+    "idiv_on": {
+      "max": 1e-05,
+      "description": "PROPOSED, PR #7 (unratified): 10 uA I_aux for divider and other auxiliaries together"
+    },
+    "idiv_off": {
+      "max": 1e-05,
+      "description": "PROPOSED, PR #7 (unratified): 10 uA I_aux for divider and other auxiliaries together"
+    },
+    "ivin_on": {
+      "max": 0.0002,
+      "description": "PROPOSED, PR #7 (unratified): 0.2 mA VIN-domain bias for the whole controller"
+    },
+    "ivin_off": {
+      "max": 0.0002,
+      "description": "PROPOSED, PR #7 (unratified): 0.2 mA VIN-domain bias for the whole controller"
+    }
+  }
+}

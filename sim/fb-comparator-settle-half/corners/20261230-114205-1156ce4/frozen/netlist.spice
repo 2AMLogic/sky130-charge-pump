@@ -1,0 +1,89 @@
+* Feedback divider and hysteretic comparator (issue #36), transistor level.
+* Hand-written schematic netlist. FET drain/source areas and perimeters are the single-finger 0.29 um
+* diffusion, as an xschem export would state them. Devices: sky130_fd_pr__res_high_po and
+* sky130_fd_pr__{n,p}fet_g5v0d10v5 only. Geometry in micrometres.
+*
+* pump_en is high while VOUT is below threshold. Hysteresis is made by
+* shorting a small segment at the bottom of the divider with an NFET driven
+* by pump_en. The comparator input stays hard-wired to the tap, so it never
+* floats, and the NFET has its source at ground and the full VIN as gate
+* drive. Its on-resistance (32 to 65 ohm at 5 uA, W = 50 um) is in series
+* with the bottom leg; the tt / 27 C / 3.3 V value, 45 ohm, is taken out of
+* the trim segment. Segment lengths are solved from the model,
+* R = 200.7 + 162.33*l ohm at w = 2 um (tt, 27 C):
+*   top     19 units of 40 kohm (l = 245.17)
+*   trim    0.967 unit (l = 237.15 x kbot), then 5 units
+*   thyst   2.57 kohm (l = 14.61), shorted while pump_en is high
+* Ratios: 1.2/5.02 with the NFET on (rising trip), 1.2/4.98 off (falling).
+* kbot scales the one trim segment of the bottom leg; 1 in the clean bench.
+
+.subckt fb_unit a b
+x1 a b 0 sky130_fd_pr__res_high_po w=2 l=245.17
+.ends fb_unit
+
+.subckt fb_divider vout fb sw kbot=1
+xt1 vout m1 fb_unit
+xt2 m1 m2 fb_unit
+xt3 m2 m3 fb_unit
+xt4 m3 m4 fb_unit
+xt5 m4 m5 fb_unit
+xt6 m5 m6 fb_unit
+xt7 m6 m7 fb_unit
+xt8 m7 m8 fb_unit
+xt9 m8 m9 fb_unit
+xt10 m9 m10 fb_unit
+xt11 m10 m11 fb_unit
+xt12 m11 m12 fb_unit
+xt13 m12 m13 fb_unit
+xt14 m13 m14 fb_unit
+xt15 m14 m15 fb_unit
+xt16 m15 m16 fb_unit
+xt17 m16 m17 fb_unit
+xt18 m17 m18 fb_unit
+xt19 m18 fb fb_unit
+xtrim fb b0 0 sky130_fd_pr__res_high_po w=2 l={237.15*kbot}
+xb1 b0 b1 fb_unit
+xb2 b1 b2 fb_unit
+xb3 b2 b3 fb_unit
+xb4 b3 b4 fb_unit
+xb5 b4 sw fb_unit
+xhys sw 0 0 sky130_fd_pr__res_high_po w=2 l=14.61
+.ends fb_divider
+
+* PMOS-input pair (the 1.2 V input common mode leaves no room for an NMOS
+* pair), mirror load, common-source second stage sized to the same current
+* density as the mirror, and one output inverter. nbias is the gate of the bias diode.
+.subckt fb_comp vdd inp inn pump_en ibias
+xmpb ibias ibias vdd vdd sky130_fd_pr__pfet_g5v0d10v5 w=4 l=2 ad=1.16 as=1.16 pd=8.58 ps=8.58
+xmpt tail ibias vdd vdd sky130_fd_pr__pfet_g5v0d10v5 w=32 l=2 ad=9.28 as=9.28 pd=64.58 ps=64.58
+xm1 n1 inp tail vdd sky130_fd_pr__pfet_g5v0d10v5 w=40 l=1 ad=11.6 as=11.6 pd=80.58 ps=80.58
+xm2 nd inn tail vdd sky130_fd_pr__pfet_g5v0d10v5 w=40 l=1 ad=11.6 as=11.6 pd=80.58 ps=80.58
+xm3 n1 nd 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=5 l=2 ad=1.45 as=1.45 pd=10.58 ps=10.58
+xm4 nd nd 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=5 l=2 ad=1.45 as=1.45 pd=10.58 ps=10.58
+xm5 n2 n1 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=5 l=2 ad=1.45 as=1.45 pd=10.58 ps=10.58
+xm6 n2 ibias vdd vdd sky130_fd_pr__pfet_g5v0d10v5 w=16 l=2 ad=4.64 as=4.64 pd=32.58 ps=32.58
+xi1p pump_en n2 vdd vdd sky130_fd_pr__pfet_g5v0d10v5 w=2 l=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+xi1n pump_en n2 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=1 l=1 ad=0.29 as=0.29 pd=2.58 ps=2.58
+.ends fb_comp
+
+* Hysteresis switch across the divider's bottom segment.
+.subckt fb_hyst sw pump_en
+xsw sw pump_en 0 0 sky130_fd_pr__nfet_g5v0d10v5 w=50 l=0.5 ad=14.5 as=14.5 pd=100.58 ps=100.58
+.ends fb_hyst
+
+* ---- bench: supplies, reference and stimulus ------------------------------
+vin vin 0 {vdd_val}
+vvref vrefsrc 0 1.2
+rvref vrefsrc vref 1k
+* VOUT stimulus: two static states and two 10 ns, 200 mV steps (100 mV
+* overdrive): 4.92->5.12 centred on 20.005u, 5.08->4.88 centred on 60.005u.
+vvo vout 0 pwl(0 4.92 20u 4.92 20.01u 5.12 40u 5.12 41u 5.08 60u 5.08 60.01u 4.88 80u 4.88)
+* ---- ideal element that is not supply, VREF or stimulus -------------------
+* comparator bias current: 2 uA sunk from the bias diode (no bias generator yet)
+ibias nbias 0 {ibias}
+* ---- circuit ---------------------------------------------------------------
+xdiv vout fb sw fb_divider kbot={kbot}
+xhsw sw pump_en fb_hyst
+xcomp vin fb vref pump_en nbias fb_comp
+* stand-in for the clock gate's input capacitance
+cload pump_en 0 100f

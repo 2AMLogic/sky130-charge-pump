@@ -1,0 +1,104 @@
+{
+  "name": "fb-comparator-settle-half",
+  "netlist": "netlist.spice",
+  "netlist_provenance": "schematic (hand-written netlist, not an xschem export)",
+  "description": "Delay steps and static/switching currents at a 0.5ns maximum timestep.",
+  "claim": "Comparator delay and currents, currents against limits PROPOSED in PR #7 (unratified). No mismatch is covered.",
+  "nominal_supply_v": 3.3,
+  "supply_tolerance": 0.1,
+  "temperatures_c": [
+    -40.0,
+    27.0,
+    125.0
+  ],
+  "corners": [
+    "mos"
+  ],
+  "analyses": [
+    "tran 0.5n 80u 0 0.5n"
+  ],
+  "measure": {
+    "delay_rise": "vecmin(time+(1-(time gt 20u)*(v(pump_en) lt 0.5*v(vin))))-20.005u",
+    "delay_fall": "vecmin(time+(1-(time gt 60u)*(v(pump_en) gt 0.5*v(vin))))-60.005u",
+    "en_before_rise_step": "vecmin(v(pump_en)/v(vin)+10*(1-(time gt 10u)*(time lt 19u)))",
+    "en_before_fall_step": "vecmax(v(pump_en)/v(vin)*(time gt 30u)*(time lt 39u))",
+    "ivin_on": "vecmax((-i(vin))*(time gt 10u)*(time lt 19u))",
+    "ivin_on_ripple": "vecmax((-i(vin))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((-i(vin))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))",
+    "ivin_off": "vecmax((-i(vin))*(time gt 30u)*(time lt 39u))",
+    "ivin_off_ripple": "vecmax((-i(vin))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((-i(vin))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))",
+    "idiv_on": "vecmax((-i(vvo))*(time gt 10u)*(time lt 19u))",
+    "idiv_on_ripple": "vecmax((-i(vvo))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((-i(vvo))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))",
+    "idiv_off": "vecmax((-i(vvo))*(time gt 30u)*(time lt 39u))",
+    "idiv_off_ripple": "vecmax((-i(vvo))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((-i(vvo))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))",
+    "ivref_on": "vecmax((abs(i(vvref)))*(time gt 10u)*(time lt 19u))",
+    "ivref_on_ripple": "vecmax((i(vvref))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((i(vvref))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))",
+    "ivref_off": "vecmax((abs(i(vvref)))*(time gt 30u)*(time lt 39u))",
+    "ivref_off_ripple": "vecmax((i(vvref))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((i(vvref))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))",
+    "ivin_peak": "vecmax(-i(vin))",
+    "ivref_peak": "vecmax(abs(i(vvref)))"
+  },
+  "params": {
+    "kbot": "1",
+    "ibias": "2u"
+  },
+  "checks": {
+    "delay_rise": {
+      "min": 0,
+      "max": 1e-05,
+      "description": "bench validity (the output switched); no delay limit is proposed"
+    },
+    "delay_fall": {
+      "min": 0,
+      "max": 1e-05,
+      "description": "bench validity (the output switched); no delay limit is proposed"
+    },
+    "en_before_rise_step": {
+      "min": 0.9,
+      "description": "bench validity: pump_en high before the rising step"
+    },
+    "en_before_fall_step": {
+      "max": 0.1,
+      "description": "bench validity: pump_en low before the falling step"
+    },
+    "ivin_on": {
+      "max": 0.0002,
+      "description": "PROPOSED, PR #7 (unratified): 0.2 mA VIN-domain bias for the whole controller"
+    },
+    "ivin_off": {
+      "max": 0.0002,
+      "description": "PROPOSED, PR #7 (unratified): 0.2 mA VIN-domain bias for the whole controller"
+    },
+    "idiv_on": {
+      "max": 1e-05,
+      "description": "PROPOSED, PR #7 (unratified): 10 uA I_aux for divider and other auxiliaries together"
+    },
+    "idiv_off": {
+      "max": 1e-05,
+      "description": "PROPOSED, PR #7 (unratified): 10 uA I_aux for divider and other auxiliaries together"
+    },
+    "ivin_on_ripple": {
+      "max": 1e-08,
+      "description": "bench validity: static window is settled (max minus min, A)"
+    },
+    "ivin_off_ripple": {
+      "max": 1e-08,
+      "description": "bench validity: static window is settled (max minus min, A)"
+    },
+    "idiv_on_ripple": {
+      "max": 1e-09,
+      "description": "bench validity: static window is settled (max minus min, A)"
+    },
+    "idiv_off_ripple": {
+      "max": 1e-09,
+      "description": "bench validity: static window is settled (max minus min, A)"
+    },
+    "ivref_on_ripple": {
+      "max": 1e-10,
+      "description": "bench validity: static window is settled (max minus min, A)"
+    },
+    "ivref_off_ripple": {
+      "max": 1e-10,
+      "description": "bench validity: static window is settled (max minus min, A)"
+    }
+  }
+}

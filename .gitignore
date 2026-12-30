@@ -8,6 +8,8 @@ __pycache__/
 # sim/ harness: per-corner ngspice logs under corners/ are committed evidence
 # (append-only record trail), so they escape the *.log rule.
 !sim/*/corners/**/*.log
+# one-corner probe logs that reduce.py replays into RESULTS.md
+!sim/fb-comparator-fault/probe/*.log
 sim/build/
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/
