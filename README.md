@@ -22,7 +22,7 @@ Design stage: spec
      Area (measured, post-layout): the as-built area of a DRC-clean,
      LVS-matched layout, as a number with units (e.g. 1.059 mm²), taken from
      this repo's own committed measurement. Never a target, a plan, or an
-     estimate — the ratified bound is the AREA row of the target-specification
+     estimate — the proposed bound is the AREA row of the target-specification
      table below. Until a layout exists, the literal "not yet measured".
 
      Design stage: exactly one token, from this ladder, in order —
@@ -55,28 +55,30 @@ using sky130, not just this repo.
 
 ## Target specification (RATIFIED in part 2026-12-29, see issue #1 and record 0002)
 
-**Partially ratified** under [record 0002](spec/decision-records/0002-partial-ratification.md).
-The targets bind on merge under the conditions in
-[`spec/target-spec.md`](spec/target-spec.md). Stretch goals and proposed bounds
-are outside the grade. Every row remains **unmet** pending verification of
-the complete converter.
+Record 0002 submits the input supply and reference conditions (IN.1, IN.3)
+and device screens (SOA.1–3, SOA.6) for ratification. They bind on merge.
+Output, efficiency, settling, shutdown, peak-output and area targets remain
+proposed. Every block compliance grade remains **unmet**.
+[Ratification scope](spec/decision-records/0002-partial-ratification.md) ·
+[Target specification](spec/target-spec.md)
 
 | Parameter | Target | Stretch |
 |---|---|---|
 | Input supply (`VIN`) | 3.3 V ± 10% (`2.97–3.63 V`) across `-40 °C` to `125 °C` | `2.7–3.63 V` |
 | Regulated output voltage (`VOUT`, `I_LOAD` = 0–10 mA) | `5.00 V ± 4%` (`4.80–5.20 V`) across all 45 PVT corners | `±2.5%` |
 | Continuous load current capability (`I_LOAD,max`) | `>= 10 mA` across all PVT corners | `>= 15 mA` |
-| Output peak-to-peak voltage ripple (`I_LOAD = 10 mA`, on-die + `100 nF` decoupling) | `<= 60 mVpp` | `<= 30 mVpp` |
+| Output peak-to-peak voltage ripple (`I_LOAD = 10 mA`, `100 pF` on-die ∥ `100 nF` external) | `<= 60 mVpp` | `<= 30 mVpp` |
 | Peak power conversion efficiency (`VIN = 3.3 V`, `I_LOAD` = 5 and 10 mA, `tt`, `27 °C`) | `>= 60%` at both loads | `>= 68%` |
 | Startup settling time (`EN` rising to `VOUT` within `±4%`, `C_OUT = 100 pF` on-die / `1 nF` test load) & inrush current | `t_start <= 50 µs` (`C_LOAD = 1 nF`), peak device `abs(V_GS), abs(V_GD) <= 5.5 V` and `abs(V_DS) <= 10.5 V` | — |
 | Shutdown leakage (`EN = 0`, `27 °C`) & post-layout macro area | `I_Q,off <= 1 µA`; `Area <= 0.65 mm²` | `Area <= 0.45 mm²` |
 
 At each PVT corner, verify the steady-state mean output at 0, 5 and 10 mA
 with 100 nF external decoupling. A full 0–10 mA pass also needs the loads
-between those samples covered, as specification §4 states. The instantaneous
-ceiling is 5.20 V.
-Start-up is graded at no load across all 45 corners. Shutdown current is
-graded at 27 °C and 3.3 V across all five process sections.
+between those samples covered, as specification §4 states. The proposed
+instantaneous ceiling is 5.20 V. The 50 µs start-up target covers no load
+and 1 nF external across all 45 corners. Settling with the 100 nF operating
+capacitor remains unbounded. The 1 µA shutdown target covers 27 °C and
+3.3 V across all five process sections. The separate 125 °C target is 5 µA.
 
 Issue #1 stays open for the proposed items. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned

@@ -19,12 +19,13 @@ def test_ratification_scope_matches_the_specification():
     row_id = r"^\| ([A-Z]+\.\d+) \|"
     ratified = set(re.findall(row_id, rows, re.MULTILINE))
     marked = set(re.findall(row_id + r".*\| RATIFIED\b", spec, re.MULTILINE))
-    assert marked == ratified
+    assert marked == ratified == {"IN.1", "IN.3", "SOA.1", "SOA.2", "SOA.3", "SOA.6"}
 
-    # §7 item 6 may name proposed conditions of a partially ratified row.
+    # §7 item 6 lists rows and extra conditions that still need evidence.
     proposed = spec.split("\n6. **Proposed rows and conditions", 1)[1].split("\n7. ", 1)[0]
     mentioned = set(re.findall(r"\b[A-Z]+\.\d+\b", proposed))
-    assert ratified & mentioned == {"OUT.1", "SD.1"}
+    assert {"OUT.1", "SD.1", "SOA.5", "AREA.1"} <= mentioned
+    assert ratified.isdisjoint(mentioned)
 
 
 def test_nominal_column():

@@ -1,9 +1,10 @@
 # spec
 
 The target specification and its decision records. The specification is
-**partially ratified**: only the rows marked `RATIFIED` in it, with the scope
-record 0002 states, are limits. The rest is `proposed`. Ratification follows
-`CLAUDE.md`.
+**partially ratified** on merge under `CLAUDE.md`. Record 0002 covers the
+input conditions IN.1 and IN.3 and device screens SOA.1–3 and SOA.6.
+Converter performance, peak output and area remain proposed pending the
+measurements listed in the target specification.
 
 | File | What it is |
 |---|---|

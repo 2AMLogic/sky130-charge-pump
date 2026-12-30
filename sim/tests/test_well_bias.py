@@ -12,6 +12,7 @@ sys.path.insert(0, str(SIM))
 sys.path.insert(0, str(SIM / "well-bias"))
 
 import gen  # noqa: E402
+import report  # noqa: E402
 from harness import charge_pump, soa  # noqa: E402
 from harness.testbench import load  # noqa: E402
 
@@ -52,30 +53,70 @@ def test_pump_node_names_do_not_collide_with_the_body_node(scenario):
     assert on_body == {"xsw1_pump", "xsw2_pump", "xpre_pump"}
 
 
-def test_soa6_bound_needs_both_diffusions_over_at_one_instant():
-    import report
+@pytest.mark.parametrize("model", [soa.NMOS_5V, soa.PMOS_5V])
+@pytest.mark.parametrize("diffusions,expected,counts", [
+    ([(7.0, 5.75), (4.0, 5.0)], (5.75, 5.75, 7.0), ("0/1", "1/1", "0/1")),
+    ([(7.0, 3.0), (3.0, 7.0)], (3.0, 7.0, 7.0), ("0/1", "0/1", "1/1")),
+    ([(7.0, 3.0), (3.0, 7.0), (6.0, 6.0)], (3.0, 7.0, 7.0), ("0/1", "0/1", "1/1")),
+    ([(5.5, 10.5)], (5.5, 5.5, 10.5), ("1/1", "0/1", "0/1")),
+    ([(10.6, 4.0)], (4.0, 4.0, 10.6), ("0/1", "1/1", "0/1")),
+    ([(10.6, 5.75)], (5.75, 5.75, 10.6), ("0/1", "1/1", "0/1")),
+    ([(10.500001, 5.500001)], (5.500001, 5.500001, 10.500001), ("0/1", "1/1", "0/1")),
+], ids=["source-fail", "alternating-peaks", "same-extrema-with-overlap", "at-limits",
+        "drain-only-fail", "both-limits-fail", "small-violations"])
+def test_soa6_from_simultaneous_voltages(model, diffusions, expected, counts):
+    inventory = soa.inventory(f"x1 d g s b {model}\n")
+    # Translate reverse biases into simultaneous terminal voltages, reversing
+    # polarity at the well of a PMOS. All pair extrema come from this trace.
+    body, sign = (0.0, 1.0) if model == soa.NMOS_5V else (11.0, -1.0)
+    samples = [{"0": 0.0, "b": body, "d": body + sign * d, "s": body + sign * s,
+                "g": body + sign * 5.3} for d, s in diffusions]
+    extrema = {}
+    for a, b in soa.TerminalPairs.of(inventory).pairs:
+        differences = [sample[a] - sample[b] for sample in samples]
+        extrema[a, b] = (min(differences), max(differences))
 
-    inventory = soa.inventory(f"xn d g s 0 {soa.NMOS_5V}\n")
-    def bounds(d_max, d_minus_s):
-        extrema = {("0", "d"): (-d_max, 0.0), ("0", "s"): (-3.0, 0.0), ("d", "s"): d_minus_s}
-        extrema.update({("d", "g"): (0.0, 0.0), ("g", "s"): (0.0, 0.0)})
-        return report.soa6_bounds(inventory, extrema)["xn"]
+    bias = report.soa6_bounds(inventory, extrema)["x1"]
+    assert (bias.source_lower, bias.source_upper, bias.drain_peak) == pytest.approx(expected)
+    device, passed, failed, unresolved, source, drain = report.soa6_row("x1", {"corner": bias})
+    assert device == "x1"
+    assert (passed, failed, unresolved) == counts
+    if expected[0] > 5.5:
+        low, high = source.removeprefix("1 (").removesuffix(" V, worst at corner)").split("–")
+        assert 5.5 < float(low) <= float(high)
+        assert float(high) == pytest.approx(expected[0], abs=1e-8)
+    else:
+        assert source == "—"
+    if expected[2] > 10.5:
+        peak = float(drain.removeprefix("1 (").removesuffix(" V at corner)"))
+        assert peak > 10.5
+        assert peak == pytest.approx(expected[2], abs=1e-8)
+    else:
+        assert drain == "—"
 
-    proven, peak = bounds(7.0, (-1.0, 1.25))
-    assert (proven, peak) == (5.75, 7.0)  # source is at least 7.0 - 1.25
-    proven, peak = bounds(7.0, (0.0, 4.0))
-    assert (proven, peak) == (3.0, 7.0)  # unresolved
 
-
-@pytest.mark.parametrize("scenario,device,failures", [
-    ("startup", "xcl0_pump", 15), ("startup", "xsw1_pump", 37),
-    ("collapse", "xsw1_pump", 45), ("collapse", "xsw2_pump", 37),
+@pytest.mark.parametrize("scenario,record,grades", [
+    ("startup", "20261229-202408-07effcc",
+     {"xpc2_pump": (45, 0, 0), "xcl0_pump": (30, 15, 0),
+      "xsw1_pump": (7, 37, 1), "xsw2_pump": (7, 37, 1)}),
+    ("collapse", "20261229-201800-07effcc",
+     {"xpc2_pump": (45, 0, 0), "xcl0_pump": (30, 15, 0),
+      "xsw1_pump": (0, 45, 0), "xsw2_pump": (0, 37, 8)}),
 ])
-def test_recorded_soa6_failures_are_attributed_per_device(scenario, device, failures):
-    import report
+def test_recorded_soa6_attribution(scenario, record, grades):
+    rows = report.soa6_table(scenario, record)
+    for device, (passed, failed, unresolved) in grades.items():
+        prefix = f"| {device} | {passed}/45 | {failed}/45 | {unresolved}/45 |"
+        assert any(row.startswith(prefix) for row in rows), device
 
-    lines = report.soa6_table(scenario, report.latest_record(scenario))
-    assert any(line.startswith(f"| {device} | {failures}/45 |") for line in lines)
+
+@pytest.mark.parametrize("metric", ["served_vgs_vgd_max", "served_vds_max"])
+def test_soa1_includes_served_devices(metric):
+    values = {"junction_worst": 0, "well_max": 0, "body_reverse_max": 0, "sel_vgs": 0,
+              "sel_vgd": 0, "sel_vds": 0, "served_vgs_vgd_max": 5.5, "served_vds_max": 10.5}
+    assert report.bounds(values)["soa1"]
+    values[metric] += 0.01
+    assert not report.bounds(values)["soa1"]
 
 
 def test_stated_job_bound_reaches_the_batch_request():

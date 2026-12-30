@@ -15,17 +15,17 @@ gap it hits in klayout-tools is filed against the tool
 
 The [target specification](spec/target-spec.md) defines the limits in §3.4
 and §4. [Record 0002](spec/decision-records/0002-partial-ratification.md)
-lists the points that count for each ratified row. The
+lists the ratified input conditions and device screens, and the evidence
+needed before the proposed converter targets return for ratification. The
 [README table](README.md#target-specification-ratified-in-part-2026-12-29-see-issue-1-and-record-0002) summarises the targets.
 
 Issue #3 characterises all 45 PVT corners and audits every device at every
 corner. At each corner the regulation sweep samples 0, 5 and 10 mA within
-the required 0–10 mA range. Load capability, ripple at 10 mA and no-load
-start-up are also graded across all 45. Efficiency must pass
-at both 5 and 10 mA at `VIN` = 3.3 V, `tt`, 27 °C. Shutdown leakage is
-graded at 3.3 V and 27 °C across all five process sections. Results outside
-a row's stated operating conditions are characterisation. Area is graded on
-the finished layout.
+proposed 0–10 mA range. Measure load capability, ripple at 10 mA and no-load
+start-up across all 45. Measure efficiency at both 5 and 10 mA at
+`VIN` = 3.3 V, `tt`, 27 °C. The 1 µA shutdown target covers 3.3 V and
+27 °C across all five process sections. Record hot leakage separately.
+AREA.1 awaits the routed, DRC-clean, LVS-matched layout.
 
 Status as of 2026-12-29. This file orders the work. [CLAUDE.md](CLAUDE.md)
 sets the rules for changing the spec. Evidence lives under `sim/` and
@@ -61,9 +61,9 @@ Done and evidenced on `main`:
 
 Not done:
 
-- **Spec only partly ratified.** Record 0002 covers the seven README rows,
-  IN.3, SOA.1–3, SOA.5 and SOA.6. The remaining bounds, sizing and well bias stay
-  proposed under #1.
+- **Spec only partly ratified.** Record 0002 covers IN.1, IN.3, SOA.1–3
+  and SOA.6. The performance and area targets, the SOA.5 output ceiling,
+  sizing and well bias stay proposed under #1.
 - **No schematic** ([design/](design/README.md)). The harness builds the
   45-corner grid, but the full converter still needs a simulation record
   ([sim/README.md](sim/README.md)).
@@ -120,11 +120,11 @@ issue yet.
 
 ## Blocked and waiting
 
-- **#3** can grade the ratified rows once PR #40 merges. Use D2–D6 as a
-  starting design while #1 remains open. Schematic verification covers
-  IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1, SOA.1–3, SOA.5 and SOA.6. AREA.1
-  awaits the layout. SOA.2 remains unmet until a self-powered well circuit
-  passes the signed junction check across P45.
+- **#3** can use IN.1 and IN.3 and grade SOA.1–3 and SOA.6 once PR #40
+  merges. Use D2–D6 as a starting design and measure OUT.1–3, EFF.1, ST.1,
+  SD.1 and SOA.5 on the complete schematic for #1. AREA.1 awaits layout.
+  SOA.2 remains unmet until a self-powered well circuit passes the signed
+  junction check across P45.
 - **DRC sign-off for the block's devices** waits on a decision, not on the
   tool: which checks have to cover the thick-oxide and MiM rules before a
   layout of this block counts as signed off (open question 2).

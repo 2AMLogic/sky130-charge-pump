@@ -17,12 +17,10 @@ record. The operator's ruling there was that nothing was ratified, no limit
 was relaxed, each failed row stays `unmet`, and a later ratification needs
 both reviews at its own head
 ([PR #7 comment](https://github.com/2AMLogic/sky130-charge-pump/pull/7#issuecomment-8198306124)).
-This is that later ratification, and it is partial: the limits can be fixed
-now; the circuit that meets them cannot yet be shown.
-
-Ratifying a row fixes what is measured and the bound it is measured against.
-It does not say the block meets it. No schematic exists, and every row below
-is `unmet`.
+This record submits the two input conditions and four device screens for
+ratification. Device and fragment probes establish how to exercise those
+screens. Block performance and area remain proposed pending evidence from
+the complete converter. Every block compliance grade remains `unmet`.
 
 ## Ratified
 
@@ -32,43 +30,15 @@ is `unmet`.
 |---|---|---|---|
 | IN.1 | `VIN` 2.97–3.63 V, −40 to 125 °C | the P45 axes | — |
 | IN.3 | `VREF` 1.200 V ± 1 % at the loaded pin, source ≤ 1 kΩ | OUT.1 runs at the 1.188 V and 1.212 V pin endpoints as well as nominal | — |
-| OUT.1 | steady-window mean `VOUT` 4.80–5.20 V throughout the 0–10 mA load range | all of P45 | verify at 0, 5 and 10 mA with 100 pF on-die ∥ 100 nF external |
-| OUT.2 | OUT.1 still holds at 10 mA | all of P45 | 10 mA; as OUT.1 |
-| OUT.3 | ripple ≤ 60 mVpp (maximum − minimum, steady window) | all of P45 | 10 mA; 100 pF ∥ 100 nF |
-| EFF.1 | η ≥ 60 % at **each** of 5 and 10 mA | `tt`, 27 °C, `VIN` = 3.30 V | 100 pF ∥ 100 nF |
-| ST.1 | `t_start` ≤ 50 µs, SOA held | all of P45 | **no load**; from 0 V and from each output pre-bias of §2; 100 pF ∥ 1 nF |
-| SD.1 | `I_Q,off` ≤ 1 µA | 27 °C, `VIN` = 3.30 V, all five process sections | `EN` = 0, no load, 100 pF ∥ 100 nF |
-| AREA.1 | ≤ 0.65 mm² | the finished DRC-clean, LVS-matched layout | flying capacitors on-die, inside the area |
 | SOA.1 | `\|VGS\|`, `\|VGD\|` ≤ 5.5 V, `\|VDS\|` ≤ 10.5 V | every device, P45, every state of specification §6 | — |
 | SOA.2 | signed anode − cathode ≤ 0 V on every body, well and diode junction | as SOA.1 | — |
 | SOA.3 | `g5v0d10v5` devices only | every MOSFET | — |
-| SOA.5 | instantaneous `VOUT` ≤ 5.20 V | every transient, P45 | — |
 | SOA.6 | at every instant, source-to-body reverse bias ≤ 5.5 V and drain-to-body ≤ 10.5 V on every MOSFET; the source is the less reverse-biased diffusion | as SOA.1 | — |
 
 `P45`, the evaluation definitions, the model pin and the input, enable and
 reference sources are those of specification §2, except the points listed
 as still proposed below (R/C skews, mismatch Monte Carlo, the 1 nF OUT.1
 grade).
-
-The README table at `cc7d112` left three readings open. Record 0002
-adopts the stricter reading of each.
-
-- EFF.1's "peak efficiency, 5–10 mA" means both loads pass. A best-of-range
-  reading would let 10 mA alone pass.
-- The README shutdown row specifies `EN` = 0 and 27 °C. The proposed SD.1
-  row at `1898abd` supplies `VIN` = 3.30 V. All five process sections count.
-- OUT.1 bounds the time mean. A mean outside the band between sampled loads
-  also fails OUT.1. Passing at 0, 5 and 10 mA alone is reported as a pass at
-  the sampled loads. Reporting OUT.1 met also needs evidence for the loads
-  between them: a 0–10 mA swept or finely stepped run that covers the loads
-  where the regulator changes its pulse-skipping pattern, or an argument
-  that bounds the mean there. SOA.5 independently limits the instantaneous output.
-  The 0.30 V drain-rise allocation is a design budget. The peak
-  remains unverified until the free-output and device traces are available.
-
-IN.3, SOA.1–3, SOA.5 and SOA.6 are bounds beyond the README's seven rows (SOA.1 is
-restated inside the README's start-up row). The stretch values in
-specification §4 are recorded as goals: they gate no pass or fail.
 
 ### Decisions of record 0001
 
@@ -84,13 +54,48 @@ specification §4 are recorded as goals: they gate no pass or fail.
 
 ## Still proposed
 
+The following targets retain their numerical bounds and test conditions.
+Issue #3 must record the closed-loop, self-supplied converter measurements
+in [specification §8](../target-spec.md#8-commercial-context) before these
+schematic targets return for ratification. AREA.1 requires the bounding box
+of the routed, DRC-clean, LVS-matched macro.
+
+| Row | Proposed bound | Verification points | Load and capacitance |
+|---|---|---|---|
+| OUT.1 | steady-window mean `VOUT` 4.80–5.20 V throughout the 0–10 mA load range | all of P45 | verify at 0, 5 and 10 mA with 100 pF on-die ∥ 100 nF external |
+| OUT.2 | OUT.1 still holds at 10 mA | all of P45 | 10 mA; 100 pF ∥ 100 nF |
+| OUT.3 | ripple ≤ 60 mVpp (maximum − minimum, steady window) | all of P45 | 10 mA; 100 pF ∥ 100 nF |
+| EFF.1 | η ≥ 60 % at **each** of 5 and 10 mA | `tt`, 27 °C, `VIN` = 3.30 V | 100 pF ∥ 100 nF |
+| ST.1 | `t_start` ≤ 50 µs, SOA held | all of P45 | **no load**, from 0 V and each §2 pre-bias with 100 pF ∥ 1 nF. Start-up with 100 nF external has no time bound |
+| SD.1 | `I_Q,off` ≤ 1 µA | 27 °C, `VIN` = 3.30 V, all five process sections | `EN` = 0, no load, 100 pF ∥ 100 nF |
+| AREA.1 | ≤ 0.65 mm² | the finished DRC-clean, LVS-matched layout | flying capacitors on-die, inside the area |
+| SOA.5 | instantaneous `VOUT` ≤ 5.20 V | every transient, P45 | — |
+
+The README table at `cc7d112` left three readings open. Record 0002
+adopts the stricter reading of each.
+
+- EFF.1's "peak efficiency, 5–10 mA" means both loads pass. A best-of-range
+  reading would let 10 mA alone pass.
+- The README shutdown row specifies `EN` = 0 and 27 °C. The proposed SD.1
+  row at `1898abd` supplies `VIN` = 3.30 V. All five process sections count.
+- OUT.1 bounds the time mean. A mean outside the band between sampled loads
+  also fails OUT.1. Passing at 0, 5 and 10 mA alone is reported as a pass at
+  the sampled loads. Reporting OUT.1 met also needs evidence for the loads
+  between them: a 0–10 mA swept or finely stepped run that covers the loads
+  where the regulator changes its pulse-skipping pattern, or an argument
+  that bounds the mean there. The proposed SOA.5 screen uses the instantaneous output.
+  The 0.30 V drain-rise allocation is a design budget. The peak
+  remains unverified until the free-output and device traces are available.
+
+The stretch values in specification §4 are design goals.
+
 | Item | Why not now | Effect on issue #3 |
 |---|---|---|
 | IN.2 enable levels | no README row; not needed to grade one | record measured values |
-| REG.1–REG.3 | loop not designed | record measured values; OUT.1 still grades |
+| REG.1–REG.3 | loop not designed | record measured values alongside the proposed OUT.1 sweep |
 | EFF.2 no-load current | controller not designed | record it |
 | ST.2 inrush, overshoot, pre-biased restart | restart path open (D5) | record it; SOA rows still grade during restart |
-| SD.1 at 125 °C | hot leakage not measured | record it |
+| SD.1 at 125 °C | hot leakage not measured | record it separately from the 27 °C target |
 | SD.2 hold-up leakage and discharge | circuit not designed | record it; SOA rows still grade in shutdown |
 | SOA.4 MiM plates ≤ 5.5 V | no published basis | report plate voltage |
 | n-well-to-substrate reverse voltage | no published bound here; SOA.6 does not cover it | report it |
@@ -105,13 +110,13 @@ specification §4 are recorded as goals: they gate no pass or fail.
 
 | § 7 | Item | Disposition | Effect on issue #3 |
 |---|---|---|---|
-| 1 | 5 mA efficiency | EFF.1 ratified unchanged at both loads; the layout lever stays unproven | must measure; a miss is `unmet` |
+| 1 | 5 mA efficiency | proposed at 60 % at each load pending converter energy measurements | must measure; a miss is `unmet` |
 | 2 | reference source | the pin condition (IN.3) is ratified; choosing a source is deferred | grade with an ideal source behind ≤ 1 kΩ |
 | 3 | clock range | deferred (D6) | measure the loaded crossing before fixing an oscillator |
 | 4 | output-switch drive | deferred (D2) | free to choose |
 | 5 | junction polarity | SOA.2 ratified at ≤ 0 V; D3 deferred (#34) | cannot pass SOA.2 until a well circuit exists |
-| 6 | proposed rows | IN.3, SOA.5 and SOA.6 ratified; the other additions in §7 item 6 stay proposed | as the table above |
-| 7 | start-up under load | ST.1 ratified at no load; a loaded bound is deferred with ST.2 | record loaded start-up time |
+| 6 | proposed rows | IN.3 and SOA.6 ratified. SOA.5 awaits simultaneous output and terminal traces. The other additions stay proposed | as the table above |
+| 7 | start-up under load | 50 µs proposed at no load with 1 nF external. Loaded and 100 nF operating-capacitance starts have no settling bound | record loaded start-up time |
 | 8 | off-die flying capacitors | not supported: AREA.1 counts on-die capacitors | on-die only |
 | 9 | 15 mA stretch | a goal only | does not gate |
 | 10 | high line and restart | High-line delivery and restart remain open. OUT.1 and OUT.2 apply at 3.63 V in enabled steady state. The ratified SOA checks cover every D8 state, including restart and shutdown. | verify high-line regulation and delivery, and audit stress through restart and shutdown |
@@ -164,7 +169,7 @@ Traceability of the sizing inputs:
   The bench uses prescribed ideal waveforms and lacks a steady-state record.
   D3 remains open.
 
-## Risks carried into the ratified rows
+## Risks and recorded failures
 
 These supersede no evidence in record 0001.
 
@@ -177,10 +182,22 @@ These supersede no evidence in record 0001.
 | SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.5–B.7); B.9 control +149.2 mV | circuit-fragment probes |
 | Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
 | EFF.1 with routing under the plates | 53.76 % at 5 mA with α_bp = 4.616 % | analytical model at a test-plate ratio |
-| SOA.6, `pump` selector | **fails**, proven on named devices: clamp NMOS `xcl0_pump` at 15/45 corners in start-up and 15/45 in collapse (start-up, `ss`, 125 °C, 3.63 V: both diffusions ≥ 5.850 V); served PMOS `xsw1_pump` at 45/45 in collapse and 37/45 in start-up; `xsw2_pump` at 37/45 in each. Other devices and corners above 5.5 V are inconclusive, including the 7.281 V netlist-source peak on `xpc2_pump`. Restart omits `pump`. `pump` also fails SOA.2 and SOA.1 ([per-device table](../../sim/well-bias/results/summary.md)) | circuit-fragment probes |
+| SOA.6, `pump` selector | **fails** the 5.5 V electrical-source limit on the clamp and two served switches. See the [per-device corner counts](../../sim/well-bias/results/summary.md) and attribution below. | circuit-fragment probes |
 | `VREF` power | excluded from EFF.1 under a 20 µW budget that no ratified row bounds | definition |
 | AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
 | 15 mA stretch | needs 0.812 / 1.043 V of transfer drive, cap 0.75 V | analytical model |
+
+At start-up and collapse, respectively, the source limit fails on clamp
+NMOS `xcl0_pump` at 15/45 and 15/45 corners, on served PMOS `xsw1_pump`
+at 37/45 and 45/45, and on `xsw2_pump` at 37/45 and 37/45. At start-up
+(`ss`, 125 °C, 3.63 V) both clamp diffusions reach at least 5.850 V together.
+At start-up (`ff`, 125 °C, 3.63 V), `xpc2_pump` has individual peaks of
+7.281192703 V and 3.631834006 V. At this corner its electrical source
+stays below 3.632 V and its drain below 7.282 V. This device passes in
+all 45 corners of both records. Only one start-up corner on each served
+switch and eight collapse corners on `xsw2_pump` remain unresolved. No
+device exceeds the 10.5 V drain limit in these records. The `pump` candidate
+also fails SOA.1 and SOA.2. The restart record omits it.
 
 SOA.2 remains **unmet**. The operator must review the recorded failures
 before ratification. Any positive peak fails the 0 V criterion. Changing
@@ -212,17 +229,14 @@ these replace them.
 | D8, "Metrics and bounds" (ratified) | score `vbs_reverse` and `vbd_reverse` ≤ 5.5 V on every MOSFET | score `vbs_reverse` and `vbd_reverse` on every MOSFET against SOA.6: 5.5 V on the source and 10.5 V on the drain. The harness screens these by netlist terminal (specification §3.4) |
 | Well-bias discussion of the B.8 / B.9 rail (proposed) | at 0 V on a body terminal, a 5.45 V well leaves only 50 mV to SOA.6 | one diffusion of a 5.45 V well may reach 0 V while the other stays within 5.5 V of the well; only with both at 0 V is the margin 50 mV |
 
-The rest of D8 is ratified as written.
+The D8 states and measurements apply to every device. SOA.4 and SOA.5 remain proposed.
 
 ## Consequences
 
-- SOA.5's 5.20 V rests on the output PMOS gate low of 0 V and a 0.30 V
-  drain-rise allocation, which D2 and D3 control. A change there that
-  moves either figure reopens ratified SOA.5 by a new record.
-
-- On merge, issue #3 can grade IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1,
-  SOA.1–3, SOA.5 and SOA.6 on the schematic using the evidence in specification
-  §8. D2–D6 are a starting design. AREA.1 awaits the finished layout.
+- On merge, issue #3 can use IN.1 and IN.3 as its input conditions and
+  grade SOA.1–3 and SOA.6 across D8. It must also record the proposed
+  performance and peak-output measurements for #1. D2–D6 are a starting
+  design. AREA.1 awaits layout.
 - T1 items 5, 6 and 9 remain unmet pending corner results, mismatch evidence
   and the per-row performance record.
 - Issue #1 stays open for the items under "Still proposed".

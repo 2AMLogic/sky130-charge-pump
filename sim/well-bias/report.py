@@ -16,6 +16,7 @@ import csv
 import io
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 SIM = Path(__file__).resolve().parent.parent
@@ -30,17 +31,20 @@ JUNCTION_MAX_V = 0.0
 WELL_MAX_V = 5.5
 
 
+def voltage_span(extrema: dict, a: str, b: str) -> tuple[float, float]:
+    """Recorded minimum and maximum of V(a) − V(b)."""
+    if a == b:
+        return (0.0, 0.0)
+    key = soa.pair_key(a, b)
+    lo, hi = extrema[key]
+    return (lo, hi) if key == (a, b) else (-hi, -lo)
+
+
 def point_values(k: str, inventory: soa.Inventory, pairs: soa.TerminalPairs,
                  measured: dict[str, float]) -> dict[str, float]:
     """Every graded and reported number of candidate ``k`` at one corner."""
     extrema = pairs.extrema(measured)
     report = soa.score(inventory, extrema)
-
-    def span(a: str, b: str) -> tuple[float, float]:
-        if a == b:
-            return (0.0, 0.0)
-        lo, hi = extrema[soa.pair_key(a, b)]
-        return (lo, hi) if soa.pair_key(a, b) == (a, b) else (-hi, -lo)
 
     values: dict[str, float] = {}
     reverse = measured[f"{k}_well_max"]  # well against the p-substrate
@@ -54,7 +58,7 @@ def point_values(k: str, inventory: soa.Inventory, pairs: soa.TerminalPairs,
         for metric, junction in soa.junction_pairs(device, "0").items():
             if metric == "well_forward" or junction is None:
                 continue
-            lo, hi = span(*junction)
+            lo, hi = voltage_span(extrema, *junction)
             reverse = max(reverse, -lo)
             side = "s" if metric == "vbs_forward" else "d"
             sides[side] = max(sides[side], -lo)
@@ -88,80 +92,94 @@ def bounds(values: dict[str, float]) -> dict[str, bool]:
     return {
         "junction": values["junction_worst"] <= JUNCTION_MAX_V,
         "well": values["well_max"] <= WELL_MAX_V and values["body_reverse_max"] <= WELL_MAX_V,
-        "soa1": (values["sel_vgs"] <= soa.GATE_OXIDE_MAX_V and values["sel_vgd"] <= soa.GATE_OXIDE_MAX_V
-                 and values["sel_vds"] <= soa.DRAIN_MAX_V),
+        "soa1": (max(values["sel_vgs"], values["sel_vgd"], values["served_vgs_vgd_max"]) <= soa.GATE_OXIDE_MAX_V
+                 and max(values["sel_vds"], values["served_vds_max"]) <= soa.DRAIN_MAX_V),
     }
 
 
-def soa6_bounds(inventory: soa.Inventory, extrema: dict) -> dict[str, tuple[float, float]]:
-    """``device -> (proven, peak)`` body reverse bias of every MOSFET.
+@dataclass(frozen=True)
+class Soa6Bounds:
+    """Bounds on peak electrical-source reverse bias and the exact electrical-drain peak."""
 
-    SOA.6 takes the less reverse-biased diffusion as the source, so a source
-    bound of 5.5 V is broken when *both* diffusions exceed it at one instant.
-    The extrema carry no times, but when one diffusion is at its peak the other
-    is at least that peak minus the recorded maximum of the difference between
-    them. ``proven`` is the larger of the two such lower bounds; ``peak`` is
-    the larger of the two peaks. ``proven > 5.5`` or ``peak > 10.5`` is a
-    violation under either terminal ordering; otherwise ``peak > 5.5`` is
-    unresolved, not a pass.
-    """
-    def span(a: str, b: str) -> tuple[float, float]:
-        if a == b:
-            return (0.0, 0.0)
-        lo, hi = extrema[soa.pair_key(a, b)]
-        return (lo, hi) if soa.pair_key(a, b) == (a, b) else (-hi, -lo)
+    source_lower: float
+    source_upper: float
+    drain_peak: float
 
-    out: dict[str, tuple[float, float]] = {}
+
+def soa6_bounds(inventory: soa.Inventory, extrema: dict) -> dict[str, Soa6Bounds]:
+    out = {}
     for name, device in inventory.mos.items():
         drain, _, source, body = device.nets
-        sign = 1.0 if soa.polarity(device.model) == "nmos" else -1.0
+        nmos = soa.polarity(device.model) == "nmos"
 
-        def above(a: str, b: str) -> float:
-            """Maximum of how much more reverse biased ``a`` is than ``b``."""
-            return span(a, b)[1] if sign > 0 else span(b, a)[1]
+        def reverse_span(a: str, b: str) -> tuple[float, float]:
+            return voltage_span(extrema, a, b) if nmos else voltage_span(extrema, b, a)
 
-        lower, peaks = [], []
-        for one, other in ((source, drain), (drain, source)):
-            peak = above(one, body)
-            peaks.append(peak)
-            lower.append(min(peak, peak - above(one, other)))
-        out[name] = (max(lower), max(peaks))
+        s_min, s_max = reverse_span(source, body)
+        d_min, d_max = reverse_span(drain, body)
+        ds_min, ds_max = reverse_span(drain, source)
+
+        # At the netlist source peak, D is at least S + min(D-S). At the
+        # drain peak, S is at least D - max(D-S). Each diffusion also has
+        # its own measured floor.
+        d_at_s_peak = max(d_min, s_max + ds_min)
+        s_at_d_peak = max(s_min, d_max - ds_max)
+        # The lesser diffusion can never exceed the smaller individual
+        # peak. Apply that cap to the lower bound too: the recorded pair
+        # extrema are rounded independently. The larger peak is exact to
+        # the precision of the record, regardless of terminal ordering.
+        source_upper = min(s_max, d_max)
+        source_lower = min(source_upper, max(d_at_s_peak, s_at_d_peak))
+        out[name] = Soa6Bounds(source_lower, source_upper, max(s_max, d_max))
     return out
 
 
+def soa6_row(name: str, corners: dict[str, Soa6Bounds]) -> list[str]:
+    def failing_voltage(value: float, limit: float) -> str:
+        # Keep a small violation visible when five decimal places show the limit.
+        return f"{value:.5f}" if round(value, 5) > limit else str(value)
+
+    source_fail = {at: p.source_lower for at, p in corners.items() if p.source_lower > soa.BODY_REVERSE_MAX_V}
+    drain_fail = {at: p.drain_peak for at, p in corners.items() if p.drain_peak > soa.DRAIN_BODY_REVERSE_MAX_V}
+    failed = len(source_fail.keys() | drain_fail.keys())
+    passed = sum(p.source_upper <= soa.BODY_REVERSE_MAX_V and p.drain_peak <= soa.DRAIN_BODY_REVERSE_MAX_V
+                 for p in corners.values())
+    total = len(corners)
+    source_evidence = drain_evidence = "—"
+    if source_fail:
+        worst = max(source_fail, key=source_fail.get)
+        low = failing_voltage(min(source_fail.values()), soa.BODY_REVERSE_MAX_V)
+        high = failing_voltage(source_fail[worst], soa.BODY_REVERSE_MAX_V)
+        source_evidence = f"{len(source_fail)} ({low}–{high} V, worst at {worst})"
+    if drain_fail:
+        worst = max(drain_fail, key=drain_fail.get)
+        peak = failing_voltage(drain_fail[worst], soa.DRAIN_BODY_REVERSE_MAX_V)
+        drain_evidence = f"{len(drain_fail)} ({peak} V at {worst})"
+    return [name, f"{passed}/{total}", f"{failed}/{total}", f"{total - passed - failed}/{total}",
+            source_evidence, drain_evidence]
+
+
 def soa6_table(scenario: str, record: str) -> list[str]:
-    """Per-device SOA.6 attribution over the 45 corners of one record."""
-    experiment = SIM / f"well-{scenario}"
-    inventory = soa.inventory((experiment / "netlist-snapshots" / f"{record}.spice").read_text())
+    """Per-device SOA.6 attribution over the corners of one retained record."""
+    inventory, measurements = read_record(scenario, record)
     pairs = soa.TerminalPairs.of(inventory)
-    report = next((experiment / "corners" / record).rglob("report.json"))
-    found: dict[str, list[tuple[float, float, str]]] = {}
-    for corner in json.loads(report.read_text())["corners"]:
-        measured = {m["name"].removeprefix("m_"): m["value"] for m in corner["measurements"]}
-        identity = (f"{corner['process']}_{float(corner['temperature_c']):g}c_"
-                    f"{float(corner['params']['vdd_val']):.2f}v")
-        for name, (proven, peak) in soa6_bounds(inventory, pairs.extrema(measured)).items():
-            found.setdefault(name, []).append((proven, peak, identity))
-    rows = []
-    for name, points in found.items():
-        failed = [(p, at) for p, peak, at in points
-                  if p > soa.BODY_REVERSE_MAX_V or peak > soa.DRAIN_BODY_REVERSE_MAX_V]
-        unresolved = sum(peak > soa.BODY_REVERSE_MAX_V for _, peak, _ in points) - len(failed)
-        if not failed and not unresolved:
-            continue
-        worst_proven = max(failed, default=None)
-        rows.append([name, f"{len(failed)}/45",
-                     f"{worst_proven[0]:.3f} V ({worst_proven[1]})" if failed else "-",
-                     f"{min(p for p, _ in failed):.5f} V" if failed else "-",
-                     f"{unresolved}/45"])
+    by_device: dict[str, dict[str, Soa6Bounds]] = {name: {} for name in inventory.mos}
+    for corner, measured in measurements.items():
+        for name, bounds in soa6_bounds(inventory, pairs.extrema(measured)).items():
+            by_device[name][corner] = bounds
+    # Include proven passes whose larger diffusion peak crosses the source limit.
+    rows = [soa6_row(name, corners) for name, corners in by_device.items()
+            if any(p.drain_peak > soa.BODY_REVERSE_MAX_V for p in corners.values())]
     if not rows:
-        return ["SOA.6: every MOSFET body junction stays within 5.5 V at all 45 corners.", ""]
-    return ["SOA.6 by netlist device (devices not listed stay within 5.5 V at all 45 corners). A proven "
-            "failure has both diffusions above 5.5 V at one instant, so it holds under either terminal "
-            "ordering; the lower-bound columns are the reverse bias both are shown to reach. An unresolved "
-            "corner is neither a proven failure nor a pass.", "",
-            *table(["device", "proven failures", "largest proven bound (corner)",
-                    "smallest proven bound among failures", "unresolved"], rows)]
+        return [f"SOA.6 passes for every MOSFET at all {len(measurements)} corners. "
+                "Both diffusions stay within 5.5 V.", ""]
+    return ["SOA.6 by device. Unlisted devices pass with both diffusions within 5.5 V. "
+            "The electrical source is the less reverse-biased diffusion at each instant. "
+            "A source failure proves both exceed 5.5 V together. A drain failure needs either "
+            "diffusion to exceed 10.5 V. Each failing corner counts once. Unresolved corners "
+            "need simultaneous voltages to settle the source limit.", "",
+            *table(["device", "pass", "fail", "unresolved", "source failures (lower-bound range, worst corner)",
+                    "drain failures (largest peak, corner)"], rows)]
 
 
 def latest_record(scenario: str) -> str:
@@ -171,13 +189,11 @@ def latest_record(scenario: str) -> str:
     return records[-1].stem
 
 
-def load_scenario(scenario: str) -> tuple[str, dict[str, dict[str, dict[str, float]]]]:
-    """``(record id, {corner id: {candidate: values}})``."""
+def read_record(scenario: str, record: str) -> tuple[soa.Inventory, dict[str, dict[str, float]]]:
+    """Read one netlist and the 45 sets of measurements that belong to it."""
     experiment = SIM / f"well-{scenario}"
-    record = latest_record(scenario)
     netlist = (experiment / "netlist-snapshots" / f"{record}.spice").read_text()
     inventory = soa.inventory(netlist)
-    pairs = soa.TerminalPairs.of(inventory)
     found = sorted((experiment / "corners" / record).rglob("report.json"))
     if len(found) != 1:
         raise SystemExit(f"{record}: expected one kept klt report, found {len(found)}")
@@ -186,11 +202,21 @@ def load_scenario(scenario: str) -> tuple[str, dict[str, dict[str, dict[str, flo
         measured = {m["name"].removeprefix("m_"): m["value"] for m in corner["measurements"]}
         identity = (f"{corner['process']}_{float(corner['temperature_c']):g}c_"
                     f"{float(corner['params']['vdd_val']):.2f}v")
-        corners[identity] = {k: point_values(k, inventory, pairs, measured)
-                             for k in gen.candidates(scenario)}
+        if identity in corners:
+            raise SystemExit(f"{record}: duplicate corner {identity}")
+        corners[identity] = measured
     if len(corners) != 45:
         raise SystemExit(f"{record}: {len(corners)} corners, expected 45")
-    return record, dict(sorted(corners.items()))
+    return inventory, dict(sorted(corners.items()))
+
+
+def load_scenario(scenario: str) -> tuple[str, dict[str, dict[str, dict[str, float]]]]:
+    """``(record id, {corner id: {candidate: values}})``."""
+    record = latest_record(scenario)
+    inventory, measurements = read_record(scenario, record)
+    pairs = soa.TerminalPairs.of(inventory)
+    return record, {corner: {k: point_values(k, inventory, pairs, measured) for k in gen.candidates(scenario)}
+                    for corner, measured in measurements.items()}
 
 
 def table(header: list[str], rows: list[list[str]]) -> list[str]:
@@ -247,7 +273,7 @@ def summarize(data: dict) -> str:
         rows = [[k, *(f"{worst(corners, k, m)[0]:.3f}" for m in
                       ("sel_vgs", "sel_vgd", "sel_vds", "served_vgs_vgd_max", "served_vds_max"))]
                 for k in ran]
-        lines += ["Terminal voltages, V (selector devices; `tied` has none; served devices for reference):", ""]
+        lines += ["SOA.1 terminal peaks (V) for selector and served devices. `tied` has no selector devices.", ""]
         lines += table(["candidate", "selector VGS", "selector VGD", "selector VDS",
                         "served VGS/VGD", "served VDS"], rows)
         lines += ["Current into the well, per feed (largest over corners of the absolute peak and of "
