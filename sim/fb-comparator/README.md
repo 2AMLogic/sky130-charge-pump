@@ -8,8 +8,8 @@ drives `VOUT` and `VREF` itself.
 |---|---|
 | `fb-comparator/` | The bench: 45 corners, `VOUT` ramped at 1 mV/us, then delay steps. |
 | `fb-comparator-slow/` | Ramp-rate control: same netlist, ramp at 0.25 mV/us. |
-| `fb-comparator-settle/` | Same circuit: static states and delay steps at a 1 ns maximum timestep. |
-| `fb-comparator-settle-half/` | Convergence control: the same at 0.5 ns. |
+| `fb-comparator-settle/` | Same circuit with Gear integration for static states and delay steps at a 1 ns maximum timestep. |
+| `fb-comparator-settle-half/` | Timestep comparison at 0.5 ns using the same method. |
 | `fb-comparator-fault/` | Negative control: same netlist with a planted divider ratio error. |
 
 The clean, slow-ramp and both settle 45-corner records are under their
@@ -62,22 +62,30 @@ are ideal sources. `VREF`'s +/- 1 % is not swept.
   (5.02 V rising, 4.98 V falling) at the middle of a 10 ns, 200 mV step (100 mV
   overdrive) to the first sample with `pump_en` past `VIN`/2, so up to one
   timestep late. A smaller overdrive is slower.
-- **Currents** (settle benches) are read in the two static states (`_on`:
-  `pump_en` high, `VOUT` = 4.92 V; `_off`: low, 5.12 V); `_ripple` checks that
-  max minus min over each window is negligible. `ivin_peak` covers the two
-  step edges, not the ramps. `VOUT` feeds only the divider, so `idiv` is both
-  the divider current and the whole current drawn from `VOUT`.
+- **Currents** (settle benches) use signed time averages in 10–19 us (`pump_en`
+  high, `VOUT` = 4.92 V) and 30–39 us (`pump_en` low, 5.12 V). Each window
+  must pass its output-state and signed peak-to-peak ripple checks. The
+  average integrates the windowed current and divides by the integral of
+  the same window mask, using the simulator's actual sample times.
+  Switching peaks cover 20–30 us and 60–70 us and require both transitions.
+  `VOUT` feeds the divider, so `idiv` is the whole current drawn from `VOUT`.
 - **Superseded measurements.** The delay and current values of the 50 ns clean
   and slow records are not to be used; the settle records replace them. Their
   trip points stand. Slow record `20261229-211314-f39a72d`, whose delay
   trigger sat 5 ns off the input midpoint, is superseded by
   `20261230-001955-c97ea6f`.
-- **Off-state VIN current is not published.** In the 1 ns record its window
-  alternates from one timestep to the next (up to 79 nA on about 15 uA), over
-  the 10 nA settling check, at 30 of 45 corners; the 0.5 ns record passes at
-  all 45. A one-corner probe (tt / -40 C / 3.63 V) showed a constant 1 us
-  average (15.488 uA) under the alternation, as trapezoidal integration
-  produces. Publishing it needs a bench that damps it, and new records.
+- **Gear integration** damps timestep-to-timestep alternation in the
+  off-state VIN current. At tt / −40 C / 3.63 V the archived 1 ns trapezoidal
+  record had 78.51 nA peak-to-peak against the 10 nA check. A Gear probe at
+  1 ns and 0.5 ns yielded 15.4879 uA with less than 1 fA ripple at both steps.
+  The report uses the archived trapezoidal pair until both Gear records
+  are available. To collect the replacement records from `sim/`:
+
+  ```sh
+  python3 -m harness.cli run fb-comparator-settle --backend batch --timeout-s 60 --supersedes 20261230-001547-c97ea6f
+  python3 -m harness.cli run fb-comparator-settle-half --backend batch --timeout-s 60 --supersedes 20261230-001850-c97ea6f
+  python3 fb-comparator/reduce.py
+  ```
 - **FET diffusion** `ad/as/pd/ps` is stated on every FET (0.29 um, single
   finger). Without it, internal nodes have no junction capacitance.
 

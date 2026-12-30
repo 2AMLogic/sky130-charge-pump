@@ -35,18 +35,20 @@ their zero-rate values. On a faster-moving VOUT the shift grows with the slope.
 
 ## Delay and currents
 
-Records: 1 ns maximum timestep `20261230-001547-c97ea6f`, 0.5 ns `20261230-001850-c97ea6f`. Values are
-from the 0.5 ns record; the last column is the largest same-corner
-difference from the 1 ns record.
+Historical trapezoidal records: 1 ns maximum timestep `20261230-001547-c97ea6f`, 0.5 ns `20261230-001850-c97ea6f`.
+Values use the 0.5 ns record. The last column gives the largest
+same-corner timestep difference.
 
 Delay is from the middle of a 10 ns, 200 mV `VOUT` step (100 mV past the
 nominal threshold) to the first sample with `pump_en` past `VIN`/2.
-Currents are read in the static states (`on`: `pump_en` high), except the
-peaks, which cover the two steps and not the ramps. `idiv` is the whole
-current drawn from `VOUT`. A quantity whose validity check (switched,
-settled) fails at any corner of either record is not published.
-The last column is the timestep sensitivity: the peak currents still move
-when the step is halved, so read them no more finely than that.
+Static windows are 10–19 us (`pump_en` high) and 30–39 us (`pump_en` low).
+They must pass the matching output-state and signed ripple checks at
+all corners and both timesteps. Switching peaks require both valid transitions.
+Divider current is the whole current drawn from `VOUT` in this bench.
+
+The archived static measurements are sample extrema. The VREF static
+rows require signed time averages from both Gear reruns. The archived
+1 ns record also fails the off-state VIN settling check at some corners.
 
 | Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict | 1 ns vs 0.5 ns, max |
 |---|---|---|---|---|---|
@@ -56,14 +58,14 @@ when the step is halved, so read them no more finely than that.
 | VIN current, static off (uA) | not published | not published | 200 | **not shown** | |
 | Divider current, on (uA) | 4.6165 (`ff_125c_2.97v`) | 5.0982 (`ss_-40c_3.63v`) | 10 (all of I_aux) | inside | 0.0000 |
 | Divider current, off (uA) | 4.7921 (`ff_125c_2.97v`) | 5.2920 (`ss_-40c_2.97v`) | 10 (all of I_aux) | inside | 0.0000 |
-| VREF current magnitude, on (nA) | 0.0000 (`ff_125c_2.97v`) | 0.0000 (`sf_27c_3.63v`) | none | no limit | 0.0000 |
-| VREF current magnitude, off (nA) | 0.0000 (`ff_125c_2.97v`) | 0.0012 (`fs_-40c_3.63v`) | none | no limit | 0.0079 |
+| VREF magnitude bound, static on (fA) | not published | not published | none | **not shown** | |
+| VREF magnitude bound, static off (fA) | not published | not published | none | **not shown** | |
 | VIN current, peak (uA) | 91.3176 (`ss_125c_2.97v`) | 169.9186 (`ff_-40c_3.63v`) | none for peaks | no limit | 4.0839 |
 | VREF current, peak (uA) | 0.0843 (`fs_125c_2.97v`) | 0.1235 (`fs_-40c_3.63v`) | none | no limit | 0.0170 |
 
 Not published:
 
-- VIN current, static off (uA): `ivin_off_ripple` fails at 30 of 45 in `fb-comparator-settle`, 0 of 45 in `fb-comparator-settle-half`.
+- VIN current, static off (uA) in `fb-comparator-settle`: ivin_off_ripple failed at 30 of 45 corners.
 
 ## Superseded measurements
 

@@ -69,7 +69,8 @@ def test_settle_benches_share_the_circuit_and_differ_only_in_timestep():
     assert _netlist(HALF) == _netlist(SETTLE)
     settle, half = _manifest(SETTLE), _manifest(HALF)
     assert (settle["analyses"], half["analyses"]) == (["tran 1n 80u 0 1n"], ["tran 0.5n 80u 0 0.5n"])
-    for key in ("measure", "checks", "params", "corners", "temperatures_c"):
+    assert settle["options"] == ["method=gear"]
+    for key in ("options", "measure", "checks", "params", "corners", "temperatures_c"):
         assert settle[key] == half[key], key
 
 
@@ -106,9 +107,58 @@ def test_a_transition_from_the_wrong_side_is_counted(tmp_path, corner_check):
     (hit,) = [m for m in data["corners"][0]["measurements"] if m["name"].endswith(corner_check)]
     hit["value"] = wrong
     path.write_text(json.dumps(data))
-    _, results, _ = reducer.latest(CLEAN)
-    failed = reducer.invalid(CLEAN, results, reducer.TRANSITION)
+    _, results, _, checks = reducer.latest(CLEAN)
+    failed = reducer.invalid(checks, results, reducer.TRANSITION)
     assert list(failed.values()) == [[corner_check]]
+
+
+@pytest.mark.parametrize(("failed_check", "value", "withheld"), [
+    ("en_before_rise_step", 4.47e-5, {
+        "Delay, VOUT rising (ns)", "VIN current, static on (uA)", "Divider current, on (uA)",
+        "VREF magnitude bound, static on (fA)", "VIN current, peak (uA)", "VREF current, peak (uA)",
+    }),
+    ("en_before_fall_step", 1.0, {
+        "Delay, VOUT falling (ns)", "VIN current, static off (uA)", "Divider current, off (uA)",
+        "VREF magnitude bound, static off (fA)", "VIN current, peak (uA)", "VREF current, peak (uA)",
+    }),
+    ("delay_fall", 1.0, {
+        "Delay, VOUT falling (ns)", "VIN current, peak (uA)", "VREF current, peak (uA)",
+    }),
+])
+def test_settle_table_withholds_currents_for_invalid_states_and_transitions(
+        monkeypatch, failed_check, value, withheld):
+    reducer = _reducer()
+    manifest = _manifest(SETTLE)
+    nominal = dict.fromkeys(manifest["measure"], 0.0)
+    nominal.update(en_before_rise_step=1.0, delay_rise=3e-7, delay_fall=3e-7)
+    corner = "tt_27c_3.30v"
+    monkeypatch.setattr(reducer, "latest_id", lambda slug: "20270101-000000-future")
+    for bad_slug in (SETTLE, HALF):
+        def read(slug, *, historical=None):
+            assert historical is None
+            measurements = {**nominal, failed_check: value} if slug == bad_slug else nominal
+            return "record", {corner: measurements}, {}, manifest["checks"]
+
+        monkeypatch.setattr(reducer, "latest", read)
+        lines, _ = reducer.delay_and_currents()
+        assert {line.split("|")[1].strip() for line in lines
+                if "| **not shown** |" in line} == withheld
+        assert any(f"`{bad_slug}`: {failed_check} failed at 1 of 1 corners." in line for line in lines)
+
+
+def test_settle_table_waits_for_both_gear_records(monkeypatch):
+    reducer = _reducer()
+    monkeypatch.setattr(reducer, "latest_id", lambda slug: "20270101-000000-future"
+                        if slug == SETTLE else reducer.TRAPEZOIDAL_RECORDS[HALF])
+    lines, _ = reducer.delay_and_currents()
+    assert any(line.startswith("Historical trapezoidal records:") for line in lines)
+    assert all("20270101-000000-future" not in line for line in lines)
+
+
+def test_vref_upper_bound_uses_both_timesteps_and_signed_means():
+    coarse = {"coarse_worst": {"ivref_on": -0.4e-15, "ivref_on_ripple": 0.8e-15}}
+    fine = {"fine_worst": {"ivref_on": 0.3e-15, "ivref_on_ripple": 0.2e-15}}
+    assert _reducer().vref_bound("ivref_on", coarse, fine) == (2, "coarse_worst")
 
 
 @pytest.mark.skipif(shutil.which("ngspice") is None, reason="needs ngspice")
@@ -122,3 +172,17 @@ def test_settling_ripple_sees_an_alternating_current(tmp_path):
     out = subprocess.run(["ngspice", "-b", str(deck)], capture_output=True, text=True).stdout
     (line,) = [row for row in out.splitlines() if row.startswith("m = ")]
     assert float(line.split("=")[1]) == pytest.approx(120e-9, rel=0.01)
+
+
+@pytest.mark.skipif(shutil.which("ngspice") is None, reason="needs ngspice")
+def test_static_reference_current_uses_signed_time_average(tmp_path):
+    expr = _manifest(SETTLE)["measure"]["ivref_on"].replace("-i(vvref)", "v(a)")
+    deck = tmp_path / "average.spice"
+    deck.write_text(
+        "average\nv1 a 0 pulse(-45n 75n 0 1n 1n 199n 1u)\nr1 a 0 1k\n"
+        ".control\ntran 0.1u 20u\n"
+        f"let m = {expr}\nprint m\nquit\n.endc\n.end\n")
+    out = subprocess.run(["ngspice", "-b", str(deck)], check=True, capture_output=True, text=True).stdout
+    (line,) = [row for row in out.splitlines() if row.startswith("m = ")]
+    # The positive level occupies 20% of each period despite the variable steps.
+    assert float(line.split("=")[1]) == pytest.approx(-21e-9, abs=0.5e-9)

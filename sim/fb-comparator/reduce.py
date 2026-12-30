@@ -2,13 +2,15 @@
 
     python3 fb-comparator/reduce.py          # from sim/
 
-Reads only committed evidence: each record bundle's ``report.json`` and the
-manifest and netlist frozen beside it, which must still be the live ones. It grades nothing the records did not:
-limits are the manifests' own, all PROPOSED (PR #7, unratified) or bench
-validity.
+Reads the committed report, manifest and netlist for each record. The
+current records must match the live inputs. The historical trapezoidal
+settle pair can still be replayed from its frozen inputs while the Gear
+reruns are pending. All limits are proposed (PR #7, unratified) or bench
+validity checks.
 """
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -21,30 +23,44 @@ from harness.testbench import load  # noqa: E402
 
 CLEAN, SLOW, FAULT = "fb-comparator", "fb-comparator-slow", "fb-comparator-fault"
 SETTLE, HALF = "fb-comparator-settle", "fb-comparator-settle-half"
+TRAPEZOIDAL_RECORDS = {SETTLE: "20261230-001547-c97ea6f", HALF: "20261230-001850-c97ea6f"}
 #: Manifest checks that say a ramp trip was really measured: both transitions
 #: present, from the right starting state, once each.
 TRANSITION = ("trip_rise", "trip_fall", "rise_prior_high", "fall_prior_low",
               "chatter_rise", "chatter_fall")
+ON_STATE = "en_before_rise_step"
+OFF_STATE = "en_before_fall_step"
 
 
 def validity(key):
     """Manifest checks a settle-bench quantity needs before it is published."""
-    if key.startswith("delay_"):
-        return (key, "en_before_" + key.removeprefix("delay_") + "_step")
-    return () if key.endswith("_peak") else (key + "_ripple",)
+    if key == "delay_rise":
+        return (ON_STATE, key)
+    if key == "delay_fall":
+        return (OFF_STATE, key)
+    if key.endswith("_peak"):
+        return (*validity("delay_rise"), *validity("delay_fall"))
+    state = ON_STATE if key.endswith("_on") else OFF_STATE
+    return (state, key + "_ripple")
 
 
-def latest(slug):
-    """``(record id, {corner_id: measurements}, {corner_id: soa report})``."""
-    record = sorted((SIM / slug / "records").glob("*.md"))[-1].stem
+def latest_id(slug):
+    return max((SIM / slug / "records").glob("*.md")).stem
+
+
+def latest(slug, *, historical=None):
+    """Return the record id, per-corner measurements and SOA, and manifest checks."""
+    record = historical or latest_id(slug)
     bundle = SIM / slug / "corners" / record
     reports = list(bundle.rglob("report.json"))
     if len(reports) != 1:
         raise SystemExit(f"{bundle}: expected one report.json, found {len(reports)}")
-    tb = load(SIM / slug)
-    for name, live in (("netlist.spice", tb.captured_netlist()), ("tb.json", tb.captured_manifest())):
-        if live != (bundle / "frozen" / name).read_bytes():
-            raise SystemExit(f"{slug}: {name} changed since record {record}; rerun")
+    frozen = bundle / "frozen"
+    tb = load(frozen if historical else SIM / slug)
+    if not historical:
+        for name, live in (("netlist.spice", tb.captured_netlist()), ("tb.json", tb.captured_manifest())):
+            if live != (frozen / name).read_bytes():
+                raise SystemExit(f"{slug}: {name} changed since record {record}; rerun")
     pairs = charge_pump.soa_testbench(tb)
     points = charge_pump.build_pvt_grid()
     results = batch.results_from_report(tb, points, json.loads(reports[0].read_text()))
@@ -53,7 +69,8 @@ def latest(slug):
     if bad or not coverage["complete"]:
         raise SystemExit(f"{slug}: {'; '.join(coverage['problems'])} failed: {bad}")
     return (record, {r.point.corner_id: r.measurements for r in results},
-            {r.point.corner_id: pairs.score_measurements(r.measurements) for r in results})
+            {r.point.corner_id: pairs.score_measurements(r.measurements) for r in results},
+            tb.checks)
 
 
 def span(data, fn):
@@ -73,9 +90,8 @@ def row(data, label, fn, scale, limit, lo_lim=None, hi_lim=None, digits=4):
             f"| {limit} | {verdict} |")
 
 
-def invalid(slug, data, keys):
+def invalid(checks, data, keys):
     """``{corner: [failed checks]}`` for the manifest's ``keys`` checks."""
-    checks = load(SIM / slug).checks
     failed = {c: [k for k in keys
                   if ("min" in checks[k] and m[k] < checks[k]["min"])
                   or ("max" in checks[k] and m[k] > checks[k]["max"])]
@@ -87,26 +103,51 @@ def listed(failed):
     return "".join(f" `{c}` ({', '.join(names)})." for c, names in sorted(failed.items()))
 
 
+def vref_bound(key, coarse, fine):
+    """Round the largest static |mean| + peak-to-peak ripple up to whole fA."""
+    worst, corner = max((abs(m[key]) + m[key + "_ripple"], c)
+                        for data in (coarse, fine) for c, m in data.items())
+    return max(1, math.ceil(worst * 1e15)), corner
+
+
 def delay_and_currents():
     """Tables from the two settle records, and their SOA reports."""
-    one_id, one, one_soa = latest(SETTLE)
-    half_id, half, half_soa = latest(HALF)
+    # Compare only a pair measured with the same method and definitions.
+    gear = all(latest_id(slug) > record for slug, record in TRAPEZOIDAL_RECORDS.items())
+    historical = {} if gear else TRAPEZOIDAL_RECORDS
+    one_id, one, one_soa, one_checks = latest(SETTLE, historical=historical.get(SETTLE))
+    half_id, half, half_soa, half_checks = latest(HALF, historical=historical.get(HALF))
+    method = "Gear" if gear else "Historical trapezoidal"
     lines = [
         "",
         "## Delay and currents",
         "",
-        f"Records: 1 ns maximum timestep `{one_id}`, 0.5 ns `{half_id}`. Values are",
-        "from the 0.5 ns record; the last column is the largest same-corner",
-        "difference from the 1 ns record.",
+        f"{method} records: 1 ns maximum timestep `{one_id}`, 0.5 ns `{half_id}`.",
+        "Values use the 0.5 ns record. The last column gives the largest",
+        "same-corner timestep difference.",
         "",
         "Delay is from the middle of a 10 ns, 200 mV `VOUT` step (100 mV past the",
         "nominal threshold) to the first sample with `pump_en` past `VIN`/2.",
-        "Currents are read in the static states (`on`: `pump_en` high), except the",
-        "peaks, which cover the two steps and not the ramps. `idiv` is the whole",
-        "current drawn from `VOUT`. A quantity whose validity check (switched,",
-        "settled) fails at any corner of either record is not published.",
-        "The last column is the timestep sensitivity: the peak currents still move",
-        "when the step is halved, so read them no more finely than that.",
+        "Static windows are 10–19 us (`pump_en` high) and 30–39 us (`pump_en` low).",
+        "They must pass the matching output-state and signed ripple checks at",
+        "all corners and both timesteps. Switching peaks require both valid transitions.",
+        "Divider current is the whole current drawn from `VOUT` in this bench.",
+        "",
+    ]
+    if gear:
+        lines += [
+            "Static currents are signed time averages. The VREF bounds use both",
+            "records and round the largest |mean| plus peak-to-peak ripple up to",
+            "whole fA to include the numerical ripple in the simulated current.",
+            "Peak measurements cover 20–30 us and 60–70 us.",
+        ]
+    else:
+        lines += [
+            "The archived static measurements are sample extrema. The VREF static",
+            "rows require signed time averages from both Gear reruns. The archived",
+            "1 ns record also fails the off-state VIN settling check at some corners.",
+        ]
+    lines += [
         "",
         "| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict | 1 ns vs 0.5 ns, max |",
         "|---|---|---|---|---|---|",
@@ -119,20 +160,28 @@ def delay_and_currents():
             ("ivin_off", "VIN current, static off (uA)", 1e6, "200", 2e-4),
             ("idiv_on", "Divider current, on (uA)", 1e6, "10 (all of I_aux)", 1e-5),
             ("idiv_off", "Divider current, off (uA)", 1e6, "10 (all of I_aux)", 1e-5),
-            ("ivref_on", "VREF current magnitude, on (nA)", 1e9, "none", None),
-            ("ivref_off", "VREF current magnitude, off (nA)", 1e9, "none", None),
+            ("ivref_on", "VREF magnitude bound, static on (fA)", 1e15, "none", None),
+            ("ivref_off", "VREF magnitude bound, static off (fA)", 1e15, "none", None),
             ("ivin_peak", "VIN current, peak (uA)", 1e6, "none for peaks", None),
             ("ivref_peak", "VREF current, peak (uA)", 1e6, "none", None)):
-        bad = [(slug, invalid(slug, data, validity(key)))
-               for slug, data in ((SETTLE, one), (HALF, half))]
-        if any(failed for _, failed in bad):
-            counts = ", ".join(f"{len(failed)} of {len(half)} in `{slug}`" for slug, failed in bad)
+        is_vref_bound = key in {"ivref_on", "ivref_off"}
+        bad = [(slug, invalid(checks, data, validity(key))) for slug, data, checks in
+               ((SETTLE, one, one_checks), (HALF, half, half_checks))]
+        if (is_vref_bound and not gear) or any(failed for _, failed in bad):
             lines.append(f"| {label} | not published | not published | {limit} | **not shown** | |")
-            withheld.append(f"- {label}: `{'`, `'.join(validity(key))}` fails at {counts}.")
+            for slug, failed in bad:
+                if failed:
+                    checks = ", ".join(sorted({check for names in failed.values() for check in names}))
+                    withheld.append(
+                        f"- {label} in `{slug}`: {checks} failed at {len(failed)} of {len(half)} corners.")
             continue
         apart = max(abs(one[c][key] - half[c][key]) for c in half) * scale
-        lines.append(row(half, label, lambda m: m[key], scale, limit, hi_lim=hi_lim)
-                     + f" {apart:.4f} |")
+        if is_vref_bound:
+            bound, corner = vref_bound(key, one, half)
+            lines.append(f"| {label} | — | ≤ {bound} (`{corner}`) | {limit} | no limit | {apart:.4f} |")
+        else:
+            lines.append(row(half, label, lambda m: m[key], scale, limit, hi_lim=hi_lim)
+                         + f" {apart:.4f} |")
     if withheld:
         lines += ["", "Not published:", "", *withheld]
     return lines, ((SETTLE, one_soa), (HALF, half_soa))
@@ -188,9 +237,10 @@ def control():
 
 
 def render():
-    clean_id, clean, clean_soa = latest(CLEAN)
-    slow_id, slow, slow_soa = latest(SLOW)
-    bad_clean, bad_slow = invalid(CLEAN, clean, TRANSITION), invalid(SLOW, slow, TRANSITION)
+    clean_id, clean, clean_soa, clean_checks = latest(CLEAN)
+    slow_id, slow, slow_soa, slow_checks = latest(SLOW)
+    bad_clean = invalid(clean_checks, clean, TRANSITION)
+    bad_slow = invalid(slow_checks, slow, TRANSITION)
     settle_lines, settle_soa = delay_and_currents()
     head = "| Quantity | Min (corner) | Max (corner) | Proposed limit | Verdict |\n|---|---|---|---|---|"
 
