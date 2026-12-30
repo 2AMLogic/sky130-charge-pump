@@ -74,7 +74,8 @@ specification §4 are recorded as goals: they gate no pass or fail.
   numeric budgets (α_bp ≤ 0.015, α_fn ≤ 0.01) are sizing inputs and stay
   proposed.
 - **D8**, the states and metrics of the terminal-stress audit, for the
-  ratified SOA rows.
+  ratified SOA rows, with the replacement stated under
+  [Superseded text of record 0001](#superseded-text-of-record-0001).
 - **D9**, the grid and loads, without the R/C skews and mismatch Monte Carlo.
 
 ## Still proposed
@@ -161,7 +162,7 @@ Traceability of the sizing inputs:
 
 ## Risks carried into the ratified rows
 
-These supersede nothing in record 0001; its evidence stands as written.
+These supersede no evidence in record 0001.
 
 | Risk | Figure | Kind of evidence |
 |---|---|---|
@@ -187,6 +188,20 @@ An earlier head of this record's pull request applied 5.5 V to both
 diffusions. That contradicted SOA.1: with source and body together, a
 10 V `VDS` is a 10 V drain-to-body reverse bias. The 5.5 V basis is the
 `VBS` range, which covers the source only.
+
+## Superseded text of record 0001
+
+Record 0001 was written when SOA.6 was `proposed` at 5.5 V on both
+diffusions. SOA.6 is ratified here with a 10.5 V drain bound, for the reason
+above, so two passages of record 0001 no longer hold. Its body is not edited;
+these replace them.
+
+| Passage | Record 0001 says | Replaced by |
+|---|---|---|
+| D8, "Metrics and bounds" (ratified) | score `vbs_reverse` and `vbd_reverse` ≤ 5.5 V on every MOSFET | score `vbs_reverse` and `vbd_reverse` on every MOSFET against SOA.6: 5.5 V on the source and 10.5 V on the drain. The harness screens these by netlist terminal (specification §3.4) |
+| Well-bias discussion of the B.8 / B.9 rail (proposed) | at 0 V on a body terminal, a 5.45 V well leaves only 50 mV to SOA.6 | one diffusion of a 5.45 V well may reach 0 V while the other stays within 5.5 V of the well; only with both at 0 V is the margin 50 mV |
+
+The rest of D8 is ratified as written.
 
 ## Consequences
 
