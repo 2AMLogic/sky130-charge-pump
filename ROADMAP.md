@@ -16,7 +16,7 @@ gap it hits in klayout-tools is filed against the tool
 The [target specification](spec/target-spec.md) defines the limits in §3.4
 and §4. [Record 0002](spec/decision-records/0002-partial-ratification.md)
 lists the points that count for each ratified row. The
-[README table](README.md#target-specification) summarises the targets.
+[README table](README.md#target-specification-ratified-in-part-2026-12-29-see-issue-1-and-record-0002) summarises the targets.
 
 Issue #3 characterises all 45 PVT corners and audits every device at every
 corner. At each corner the regulation sweep samples 0, 5 and 10 mA within
@@ -62,7 +62,7 @@ Done and evidenced on `main`:
 Not done:
 
 - **Spec only partly ratified.** Record 0002 covers the seven README rows,
-  IN.3, SOA.1–3 and SOA.5. The remaining bounds, sizing and well bias stay
+  IN.3, SOA.1–3, SOA.5 and SOA.6. The remaining bounds, sizing and well bias stay
   proposed under #1.
 - **No schematic** ([design/](design/README.md)). The harness builds the
   45-corner grid, but the full converter still needs a simulation record
@@ -94,11 +94,10 @@ Not done:
   SOA results recorded append-only under `sim/` for the whole grid, each row
   graded under its own stated conditions (see the top of this file).
   Completing it is what moves the stage token to `schematic-sim`.
-- **Run the grid on the batch backend.** PR #5 notes that
-  `sim/harness/runner.py` still launches ngspice locally and that wiring
-  `harness.cli run` to the batch backend was not done; [sim/README.md](sim/README.md)
-  requires fleet grids to go through `klt sim`. No issue tracks this yet; #3
-  needs it.
+- **Run the grid on the batch backend.** `harness.cli run --backend batch`
+  submits the grid as one `klt sim` request
+  ([sim/README.md](sim/README.md#the-batch-backend)). Issue #3 runs the
+  converter through it.
 - **Resolve well bias (#34).** The bring-up doubler forward-biases its PMOS
   well junctions until the output charges. Every selector tested failed the
   0 V limit at all 45 start-up corners
@@ -123,7 +122,7 @@ issue yet.
 
 - **#3** can grade the ratified rows once PR #40 merges. Use D2–D6 as a
   starting design while #1 remains open. Schematic verification covers
-  IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1, SOA.1–3 and SOA.5. AREA.1
+  IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1, SOA.1–3, SOA.5 and SOA.6. AREA.1
   awaits the layout. SOA.2 remains unmet until a self-powered well circuit
   passes the signed junction check across P45.
 - **DRC sign-off for the block's devices** waits on a decision, not on the

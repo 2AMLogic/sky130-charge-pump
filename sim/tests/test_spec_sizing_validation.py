@@ -47,6 +47,8 @@ def test_nominal_rail_without_plate_parasitics():
         (0.02, 10e-3, 2.267, 10.082, 0.6572),
         (0.015, 5e-3, 2.002, 8.553, 0.6016),
         (0.00931, 5e-3, 2.001, 7.650, 0.6150),
+        (0.04616, 5e-3, 2.003, 13.500, 0.5376),
+        (0.04616, 10e-3, 2.269, 14.791, 0.6189),
     ],
 )
 def test_power_table(alpha_bp, load_a, rail_v, fixed_mw, efficiency):

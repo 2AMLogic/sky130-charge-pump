@@ -43,6 +43,7 @@ is `unmet`.
 | SOA.2 | signed anode − cathode ≤ 0 V on every body, well and diode junction | as SOA.1 | — |
 | SOA.3 | `g5v0d10v5` devices only | every MOSFET | — |
 | SOA.5 | instantaneous `VOUT` ≤ 5.20 V | every transient, P45 | — |
+| SOA.6 | source- and drain-to-body reverse bias ≤ 5.5 V on every MOSFET | as SOA.1 | — |
 
 `P45`, the evaluation definitions, the model pin and the input, enable and
 reference sources are those of specification §2, except the points listed
@@ -61,7 +62,7 @@ adopts the stricter reading of each.
   The 0.30 V drain-rise allocation is a design budget. The peak
   remains unverified until the free-output and device traces are available.
 
-IN.3, SOA.5 and SOA.1–3 are bounds beyond the README's seven rows (SOA.1 is
+IN.3, SOA.1–3, SOA.5 and SOA.6 are bounds beyond the README's seven rows (SOA.1 is
 restated inside the README's start-up row). The stretch values in
 specification §4 are recorded as goals: they gate no pass or fail.
 
@@ -87,7 +88,8 @@ specification §4 are recorded as goals: they gate no pass or fail.
 | SD.1 at 125 °C | hot leakage not measured | record it |
 | SD.2 hold-up leakage and discharge | circuit not designed | record it; SOA rows still grade in shutdown |
 | SOA.4 MiM plates ≤ 5.5 V | no published basis | report plate voltage |
-| SOA.6 body reverse bias ≤ 5.5 V | well rail open | report it |
+| n-well-to-substrate reverse voltage | no published bound here; SOA.6 does not cover it | report it |
+| `Area-Eff`, the layout-efficiency companion of AREA.1 | no layout exists to set analog bounds from. Setting them needs the DRC-clean, LVS-matched block's `klt economy` report: per-edge dead margins, bounding-box tightness and utilization, with the guard rings, spacing and MiM plate placement that account for them | record the report with the AREA.1 measurement |
 | OUT.1 with 1 nF external; R/C skews; mismatch Monte Carlo | additional points | run them; report separately from the grade |
 | **D2** switch drive | not shown to deliver | free to change, by a new record |
 | **D3** well bias | **no circuit meets SOA.2** (below) | blocks an SOA.2 pass |
@@ -103,7 +105,7 @@ specification §4 are recorded as goals: they gate no pass or fail.
 | 3 | clock range | deferred (D6) | measure the loaded crossing before fixing an oscillator |
 | 4 | output-switch drive | deferred (D2) | free to choose |
 | 5 | junction polarity | SOA.2 ratified at ≤ 0 V; D3 deferred (#34) | cannot pass SOA.2 until a well circuit exists |
-| 6 | proposed rows | IN.3 and SOA.5 ratified; the other additions in §7 item 6 stay proposed | as the table above |
+| 6 | proposed rows | IN.3, SOA.5 and SOA.6 ratified; the other additions in §7 item 6 stay proposed | as the table above |
 | 7 | start-up under load | ST.1 ratified at no load; a loaded bound is deferred with ST.2 | record loaded start-up time |
 | 8 | off-die flying capacitors | not supported: AREA.1 counts on-die capacitors | on-die only |
 | 9 | 15 mA stretch | a goal only | does not gate |
@@ -141,10 +143,13 @@ Traceability of the sizing inputs:
 - **Plate parasitics.** The extraction record
   [`20261225-101332-a798840b`](../../layout/mim_parasitics/reports/20261225-101332-a798840b/findings.md)
   gives 0.931 % bottom-plate for a bare 30 µm plate, nominal interconnect
-  corner, not silicon. At that ratio, and α_fn held at 1 %, the same
+  corner, not silicon. The same record gives 4.616 % for a 50 µm test plate
+  over grounded met2. At that ratio, and α_fn held at 1 %, the same
   analytical model gives 61.5 / 67.4 % and still misses the low-line rail
   limit (required 2.956 V against 2.920 V). At α_bp = 1.5 % the 5 mA figure
-  is 60.16 %, a margin of 0.16 point. Routed plates are not extracted.
+  is 60.16 %, a margin of 0.16 point. At α_bp = 4.616 % the model gives
+  53.76 % and 61.89 % at 5 and 10 mA; this is a sensitivity example. The
+  routed converter array has not been extracted.
 - **Switch charge.** `sim/device-char/` measures 7.13 fC/µm of PMOS gate
   charge to 5 V at `tt` 27 °C (`VBS` = 0), below the 7.7 fC/µm that D6's
   constant capacitance implies. The sizing does not credit this.
@@ -166,6 +171,9 @@ These supersede nothing in record 0001; its evidence stands as written.
 | Nominal delivery | 10.11 mA of 10.38 mA; 10.015 mA with a separate well feed (B.7, B.9) | circuit-fragment probes |
 | SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.5–B.7); B.9 control +149.2 mV | circuit-fragment probes |
 | Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
+| EFF.1 with routing under the plates | 53.76 % at 5 mA with α_bp = 4.616 % | analytical model at a test-plate ratio |
+| SOA.6 | 7.281 V against 5.5 V for the `pump` selector at start-up (`ff`, 125 °C, 3.63 V), 0/45; collapse also fails, 7.237 V | circuit-fragment probes |
+| `VREF` power | excluded from EFF.1 under a 20 µW budget that no ratified row bounds | definition |
 | AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
 | 15 mA stretch | needs 0.812 / 1.043 V of transfer drive, cap 0.75 V | analytical model |
 
@@ -176,7 +184,7 @@ the bound needs a new record and both reviews.
 ## Consequences
 
 - On merge, issue #3 can grade IN.1, IN.3, OUT.1–3, EFF.1, ST.1, SD.1,
-  SOA.1–3 and SOA.5 on the schematic using the evidence in specification
+  SOA.1–3, SOA.5 and SOA.6 on the schematic using the evidence in specification
   §8. D2–D6 are a starting design. AREA.1 awaits the finished layout.
 - T1 items 5, 6 and 9 remain unmet pending corner results, mismatch evidence
   and the per-row performance record.

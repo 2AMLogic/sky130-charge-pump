@@ -53,7 +53,7 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using sky130, not just this repo.
 
-## Target specification
+## Target specification (RATIFIED in part 2026-12-29, see issue #1 and record 0002)
 
 **Partially ratified** under [record 0002](spec/decision-records/0002-partial-ratification.md).
 The targets bind on merge under the conditions in
@@ -68,7 +68,7 @@ the complete converter.
 | Continuous load current capability (`I_LOAD,max`) | `>= 10 mA` across all PVT corners | `>= 15 mA` |
 | Output peak-to-peak voltage ripple (`I_LOAD = 10 mA`, on-die + `100 nF` decoupling) | `<= 60 mVpp` | `<= 30 mVpp` |
 | Peak power conversion efficiency (`VIN = 3.3 V`, `I_LOAD` = 5 and 10 mA, `tt`, `27 °C`) | `>= 60%` at both loads | `>= 68%` |
-| Startup settling time (`EN` rising to `VOUT` within `±4%`, `C_OUT = 100 pF` on-die / `1 nF` test load) & inrush current | `t_start <= 50 µs` (`C_LOAD = 1 nF`), peak device `\|V_GS\|, \|V_GD\| <= 5.5 V` and `\|V_DS\| <= 10.5 V` | — |
+| Startup settling time (`EN` rising to `VOUT` within `±4%`, `C_OUT = 100 pF` on-die / `1 nF` test load) & inrush current | `t_start <= 50 µs` (`C_LOAD = 1 nF`), peak device `abs(V_GS), abs(V_GD) <= 5.5 V` and `abs(V_DS) <= 10.5 V` | — |
 | Shutdown leakage (`EN = 0`, `27 °C`) & post-layout macro area | `I_Q,off <= 1 µA`; `Area <= 0.65 mm²` | `Area <= 0.45 mm²` |
 
 At each PVT corner, verify the steady-state mean output at 0, 5 and 10 mA
