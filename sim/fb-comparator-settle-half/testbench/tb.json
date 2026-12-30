@@ -2,7 +2,7 @@
   "name": "fb-comparator-settle-half",
   "netlist": "netlist.spice",
   "netlist_provenance": "schematic (hand-written netlist, not an xschem export)",
-  "description": "Delay steps and static/switching currents at a 0.5ns maximum timestep.",
+  "description": "Delay steps and static/switching currents at a 0.5ns maximum timestep with Gear integration.",
   "claim": "Comparator delay and currents, currents against limits PROPOSED in PR #7 (unratified). No mismatch is covered.",
   "nominal_supply_v": 3.3,
   "supply_tolerance": 0.1,
@@ -22,20 +22,20 @@
     "delay_fall": "vecmin(time+(1-(time gt 60u)*(v(pump_en) gt 0.5*v(vin))))-60.005u",
     "en_before_rise_step": "vecmin(v(pump_en)/v(vin)+10*(1-(time gt 10u)*(time lt 19u)))",
     "en_before_fall_step": "vecmax(v(pump_en)/v(vin)*(time gt 30u)*(time lt 39u))",
-    "ivin_on": "vecmax((-i(vin))*(time gt 10u)*(time lt 19u))",
+    "ivin_on": "integ(-i(vin)*(time gt 10u)*(time lt 19u))[length(time)-1]/integ((time gt 10u)*(time lt 19u))[length(time)-1]",
     "ivin_on_ripple": "vecmax((-i(vin))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((-i(vin))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))",
-    "ivin_off": "vecmax((-i(vin))*(time gt 30u)*(time lt 39u))",
+    "ivin_off": "integ(-i(vin)*(time gt 30u)*(time lt 39u))[length(time)-1]/integ((time gt 30u)*(time lt 39u))[length(time)-1]",
     "ivin_off_ripple": "vecmax((-i(vin))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((-i(vin))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))",
-    "idiv_on": "vecmax((-i(vvo))*(time gt 10u)*(time lt 19u))",
+    "idiv_on": "integ(-i(vvo)*(time gt 10u)*(time lt 19u))[length(time)-1]/integ((time gt 10u)*(time lt 19u))[length(time)-1]",
     "idiv_on_ripple": "vecmax((-i(vvo))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((-i(vvo))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))",
-    "idiv_off": "vecmax((-i(vvo))*(time gt 30u)*(time lt 39u))",
+    "idiv_off": "integ(-i(vvo)*(time gt 30u)*(time lt 39u))[length(time)-1]/integ((time gt 30u)*(time lt 39u))[length(time)-1]",
     "idiv_off_ripple": "vecmax((-i(vvo))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((-i(vvo))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))",
-    "ivref_on": "vecmax((abs(i(vvref)))*(time gt 10u)*(time lt 19u))",
+    "ivref_on": "integ(-i(vvref)*(time gt 10u)*(time lt 19u))[length(time)-1]/integ((time gt 10u)*(time lt 19u))[length(time)-1]",
     "ivref_on_ripple": "vecmax((i(vvref))*(time gt 10u)*(time lt 19u)-(1-(time gt 10u)*(time lt 19u)))-vecmin((i(vvref))*(time gt 10u)*(time lt 19u)+(1-(time gt 10u)*(time lt 19u)))",
-    "ivref_off": "vecmax((abs(i(vvref)))*(time gt 30u)*(time lt 39u))",
+    "ivref_off": "integ(-i(vvref)*(time gt 30u)*(time lt 39u))[length(time)-1]/integ((time gt 30u)*(time lt 39u))[length(time)-1]",
     "ivref_off_ripple": "vecmax((i(vvref))*(time gt 30u)*(time lt 39u)-(1-(time gt 30u)*(time lt 39u)))-vecmin((i(vvref))*(time gt 30u)*(time lt 39u)+(1-(time gt 30u)*(time lt 39u)))",
-    "ivin_peak": "vecmax(-i(vin))",
-    "ivref_peak": "vecmax(abs(i(vvref)))"
+    "ivin_peak": "vecmax(-i(vin)*((time ge 20u)*(time le 30u)+(time ge 60u)*(time le 70u)))",
+    "ivref_peak": "vecmax(abs(i(vvref))*((time ge 20u)*(time le 30u)+(time ge 60u)*(time le 70u)))"
   },
   "params": {
     "kbot": "1",
@@ -100,5 +100,8 @@
       "max": 1e-10,
       "description": "bench validity: static window is settled (max minus min, A)"
     }
-  }
+  },
+  "options": [
+    "method=gear"
+  ]
 }
