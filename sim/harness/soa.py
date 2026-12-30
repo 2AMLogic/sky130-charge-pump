@@ -384,29 +384,49 @@ class Limits:
     harness default until the spec decision record sets one; ``mim_plate_v``
     has no ratified value, so the MiM plate voltage is reported unless a
     caller supplies one; ``allowed_mos`` is the set of MOSFETs allowed in the
-    pumped path."""
+    pumped path.
+
+    ``junction_reverse_v`` is the shared body-junction bound: set alone, it
+    applies to both diffusions. ``drain_junction_reverse_v`` sets the drain
+    side separately. Left unset, the source and drain sides are held to 5.5 V
+    and 10.5 V; read the bounds in force from ``source_reverse_limit_v`` and
+    ``drain_reverse_limit_v``."""
 
     gate_oxide_v: float = GATE_OXIDE_MAX_V
     drain_v: float = DRAIN_MAX_V
     junction_forward_v: float = JUNCTION_FORWARD_MAX_V
     mim_plate_v: float | None = None
-    junction_reverse_v: float = BODY_REVERSE_MAX_V
+    junction_reverse_v: float | None = None
     allowed_mos: tuple[str, ...] = THICK_OXIDE_MOS
-    drain_junction_reverse_v: float = DRAIN_BODY_REVERSE_MAX_V
+    drain_junction_reverse_v: float | None = None
+
+    @property
+    def source_reverse_limit_v(self) -> float:
+        return BODY_REVERSE_MAX_V if self.junction_reverse_v is None else self.junction_reverse_v
+
+    @property
+    def drain_reverse_limit_v(self) -> float:
+        for value in (self.drain_junction_reverse_v, self.junction_reverse_v):
+            if value is not None:
+                return value
+        return DRAIN_BODY_REVERSE_MAX_V
 
     def __post_init__(self) -> None:
-        for field in ("gate_oxide_v", "drain_v", "junction_forward_v", "junction_reverse_v",
-                      "drain_junction_reverse_v"):
+        for field in ("gate_oxide_v", "drain_v", "junction_forward_v"):
             _positive(getattr(self, field), field)
+        for field in ("junction_reverse_v", "drain_junction_reverse_v"):
+            if getattr(self, field) is not None:
+                _positive(getattr(self, field), field)
         if self.mim_plate_v is not None:
             _positive(self.mim_plate_v, "mim_plate_v")
         allowed = tuple(self.allowed_mos or ())
         if not allowed or any(model not in THICK_OXIDE_MOS for model in allowed):
             raise SoaError("allowed_mos must be a nonempty subset of the permitted thick-oxide MOSFETs")
         object.__setattr__(self, "allowed_mos", allowed)
-        if self.junction_reverse_v > BODY_REVERSE_MAX_V:
+        if self.source_reverse_limit_v > BODY_REVERSE_MAX_V:
             raise SoaError(f"junction_reverse_v may be tightened, never relaxed: at most {BODY_REVERSE_MAX_V} V")
-        if self.drain_junction_reverse_v > DRAIN_BODY_REVERSE_MAX_V:
+        if (self.drain_junction_reverse_v is not None
+                and self.drain_junction_reverse_v > DRAIN_BODY_REVERSE_MAX_V):
             raise SoaError(
                 f"drain_junction_reverse_v may be tightened, never relaxed: at most {DRAIN_BODY_REVERSE_MAX_V} V"
             )
@@ -535,8 +555,8 @@ def score(inventory: Inventory, extrema: Mapping[tuple[str, str], tuple[float, f
         for metric in ("vbs_forward", "vbd_forward", "well_forward"):
             if metric in metrics:
                 over(device, metric, metrics[metric], limits.junction_forward_v)
-        over(device, "vbs_reverse", metrics["vbs_reverse"], limits.junction_reverse_v)
-        over(device, "vbd_reverse", metrics["vbd_reverse"], limits.drain_junction_reverse_v)
+        over(device, "vbs_reverse", metrics["vbs_reverse"], limits.source_reverse_limit_v)
+        over(device, "vbd_reverse", metrics["vbd_reverse"], limits.drain_reverse_limit_v)
 
     for device in inventory.diodes.values():
         anode, cathode = device.nets

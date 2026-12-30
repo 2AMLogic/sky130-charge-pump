@@ -18,6 +18,19 @@ output pre-bias 0 V. VIN 0 to VIN in 200 ns (0-0.2 us); VOUT and flying nodes he
 | hold | +1.117 V (xpre_s, fs_-40c_3.63v) | 0/45 | 5.105 V (ss_125c_2.97v) | 5.105 V (ss_125c_2.97v) | 2.674 V (sf_125c_3.63v) | 2.674 V (sf_125c_3.63v) | 45/45 | 45/45 |
 | pump | +1.261 V (xpo1_d, ff_-40c_3.63v) | 0/45 | 7.111 V (ss_125c_3.63v) | 7.281 V (ff_125c_3.63v) | 7.281 V (ff_125c_3.63v) | 7.111 V (ss_125c_3.63v) | 0/45 | 7/45 |
 
+SOA.6 by netlist device (devices not listed stay within 5.5 V at all 45 corners). A proven failure has both diffusions above 5.5 V at one instant, so it holds under either terminal ordering; the lower-bound columns are the reverse bias both are shown to reach. An unresolved corner is neither a proven failure nor a pass.
+
+| device | proven failures | largest proven bound (corner) | smallest proven bound among failures | unresolved |
+|---|---|---|---|---|
+| xsw1_pump | 37/45 | 6.886 V (sf_-40c_3.63v) | 5.50192 V | 1/45 |
+| xsw2_pump | 37/45 | 6.886 V (sf_-40c_3.63v) | 5.50183 V | 1/45 |
+| xpre_pump | 0/45 | - | - | 38/45 |
+| xvout_pump | 0/45 | - | - | 38/45 |
+| xpc1_pump | 0/45 | - | - | 45/45 |
+| xpc2_pump | 0/45 | - | - | 45/45 |
+| xcl0_pump | 15/45 | 5.850 V (ss_125c_3.63v) | 5.55712 V | 30/45 |
+| xcl1_pump | 0/45 | - | - | 15/45 |
+
 Terminal voltages, V (selector devices; `tied` has none; served devices for reference):
 
 | candidate | selector VGS | selector VGD | selector VDS | served VGS/VGD | served VDS |
@@ -76,6 +89,8 @@ output held at 5.0 V throughout (pre-bias 5.0 V). Running to 0.3 us; clock stops
 | peak | +1.107 V (xvout_s, ff_-40c_3.63v) | 0/45 | 5.139 V (sf_-40c_3.63v) | 5.139 V (sf_-40c_3.63v) | 3.961 V (sf_125c_3.63v) | 3.879 V (ss_125c_3.63v) | 45/45 | 45/45 |
 | hold | +1.107 V (xvout_s, ff_-40c_3.63v) | 0/45 | 5.150 V (sf_-40c_3.63v) | 5.150 V (sf_-40c_3.63v) | 3.957 V (sf_125c_3.63v) | 3.878 V (ss_125c_3.63v) | 45/45 | 45/45 |
 
+SOA.6: every MOSFET body junction stays within 5.5 V at all 45 corners.
+
 Terminal voltages, V (selector devices; `tied` has none; served devices for reference):
 
 | candidate | selector VGS | selector VGD | selector VDS | served VGS/VGD | served VDS |
@@ -127,6 +142,19 @@ output pre-bias 5.0 V, VIN constant. Running to 0.6 us; clock stops and VOUT fal
 | peak | +1.107 V (xpre_s, fs_-40c_3.63v) | 0/45 | 5.130 V (sf_-40c_3.63v) | 5.130 V (sf_-40c_3.63v) | 2.682 V (sf_125c_3.63v) | 2.682 V (sf_125c_3.63v) | 45/45 | 45/45 |
 | hold | +1.116 V (xvin_s, fs_-40c_3.63v) | 0/45 | 5.140 V (sf_-40c_3.63v) | 5.140 V (sf_-40c_3.63v) | 2.674 V (sf_125c_3.63v) | 2.674 V (sf_125c_3.63v) | 45/45 | 45/45 |
 | pump | +1.269 V (xpo1_d, ss_-40c_3.63v) | 0/45 | 6.985 V (tt_27c_3.63v) | 7.237 V (tt_27c_3.63v) | 7.237 V (tt_27c_3.63v) | 6.985 V (tt_27c_3.63v) | 0/45 | 0/45 |
+
+SOA.6 by netlist device (devices not listed stay within 5.5 V at all 45 corners). A proven failure has both diffusions above 5.5 V at one instant, so it holds under either terminal ordering; the lower-bound columns are the reverse bias both are shown to reach. An unresolved corner is neither a proven failure nor a pass.
+
+| device | proven failures | largest proven bound (corner) | smallest proven bound among failures | unresolved |
+|---|---|---|---|---|
+| xsw1_pump | 45/45 | 6.927 V (tt_27c_3.63v) | 5.50459 V | 0/45 |
+| xsw2_pump | 37/45 | 6.836 V (tt_27c_3.63v) | 5.51580 V | 8/45 |
+| xpre_pump | 0/45 | - | - | 45/45 |
+| xvout_pump | 0/45 | - | - | 45/45 |
+| xpc1_pump | 0/45 | - | - | 45/45 |
+| xpc2_pump | 0/45 | - | - | 45/45 |
+| xcl0_pump | 15/45 | 5.778 V (tt_27c_3.63v) | 5.53034 V | 30/45 |
+| xcl1_pump | 0/45 | - | - | 15/45 |
 
 Terminal voltages, V (selector devices; `tied` has none; served devices for reference):
 

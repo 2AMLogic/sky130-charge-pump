@@ -177,7 +177,7 @@ These supersede no evidence in record 0001.
 | SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.5–B.7); B.9 control +149.2 mV | circuit-fragment probes |
 | Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
 | EFF.1 with routing under the plates | 53.76 % at 5 mA with α_bp = 4.616 % | analytical model at a test-plate ratio |
-| SOA.6 attribution | the `pump` selector shows 7.281 V on the netlist source of a cross-coupled NMOS (start-up, `ff`, 125 °C, 3.63 V; collapse 7.237 V) and 7.111 V on a netlist drain. The other diffusion's voltage at those instants was not recorded, so neither an SOA.6 violation nor a pass is established. `pump` still fails SOA.2 and SOA.1 | circuit-fragment probes |
+| SOA.6, `pump` selector | **fails**, proven on named devices: clamp NMOS `xcl0_pump` at 15/45 corners in start-up and 15/45 in collapse (start-up, `ss`, 125 °C, 3.63 V: both diffusions ≥ 5.850 V); served PMOS `xsw1_pump` at 45/45 in collapse and 37/45 in start-up; `xsw2_pump` at 37/45 in each. Other devices and corners above 5.5 V are inconclusive, including the 7.281 V netlist-source peak on `xpc2_pump`. Restart omits `pump`. `pump` also fails SOA.2 and SOA.1 ([per-device table](../../sim/well-bias/results/summary.md)) | circuit-fragment probes |
 | `VREF` power | excluded from EFF.1 under a 20 µW budget that no ratified row bounds | definition |
 | AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
 | 15 mA stretch | needs 0.812 / 1.043 V of transfer drive, cap 0.75 V | analytical model |
@@ -189,8 +189,8 @@ the bound needs a new record and both reviews.
 ## SOA.6 limits
 
 An earlier head of this record's pull request applied 5.5 V to both
-diffusions. That contradicted SOA.1: with source and body together, a
-10 V `VDS` is a 10 V drain-to-body reverse bias. The 5.5 V basis is the
+diffusions. That would flag operating points SOA.1 permits: with source
+and body together, a 10 V `VDS` is a 10 V drain-to-body reverse bias. The 5.5 V basis is the
 `VBS` range, which covers the source only.
 
 The 10.5 V drain bound is an imposed design screen, not a qualified junction

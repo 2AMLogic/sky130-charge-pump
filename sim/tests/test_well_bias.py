@@ -52,6 +52,32 @@ def test_pump_node_names_do_not_collide_with_the_body_node(scenario):
     assert on_body == {"xsw1_pump", "xsw2_pump", "xpre_pump"}
 
 
+def test_soa6_bound_needs_both_diffusions_over_at_one_instant():
+    import report
+
+    inventory = soa.inventory(f"xn d g s 0 {soa.NMOS_5V}\n")
+    def bounds(d_max, d_minus_s):
+        extrema = {("0", "d"): (-d_max, 0.0), ("0", "s"): (-3.0, 0.0), ("d", "s"): d_minus_s}
+        extrema.update({("d", "g"): (0.0, 0.0), ("g", "s"): (0.0, 0.0)})
+        return report.soa6_bounds(inventory, extrema)["xn"]
+
+    proven, peak = bounds(7.0, (-1.0, 1.25))
+    assert (proven, peak) == (5.75, 7.0)  # source is at least 7.0 - 1.25
+    proven, peak = bounds(7.0, (0.0, 4.0))
+    assert (proven, peak) == (3.0, 7.0)  # unresolved
+
+
+@pytest.mark.parametrize("scenario,device,failures", [
+    ("startup", "xcl0_pump", 15), ("startup", "xsw1_pump", 37),
+    ("collapse", "xsw1_pump", 45), ("collapse", "xsw2_pump", 37),
+])
+def test_recorded_soa6_failures_are_attributed_per_device(scenario, device, failures):
+    import report
+
+    lines = report.soa6_table(scenario, report.latest_record(scenario))
+    assert any(line.startswith(f"| {device} | {failures}/45 |") for line in lines)
+
+
 def test_stated_job_bound_reaches_the_batch_request():
     from harness import batch
 

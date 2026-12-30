@@ -280,6 +280,17 @@ class TestScoreNmos:
             with pytest.raises(soa.SoaError):
                 soa.Limits(**relaxed)
 
+    def test_a_shared_reverse_bound_alone_still_tightens_both_diffusions(self, deck):
+        observed = spans(deck, g__s=(2.5, 2.5), d__s=(5.0, 5.0), g__d=(-2.5, -2.5), **{"0__d": (-5.0, -5.0)})
+        report = soa.score(deck.inventory, observed, soa.Limits(junction_reverse_v=4.0))
+        assert flagged(report) == {("xn", "vbd_reverse")}
+        separate = soa.Limits(junction_reverse_v=4.0, drain_junction_reverse_v=10.5)
+        assert soa.score(deck.inventory, observed, separate).ok
+
+    def test_unconfigured_reverse_bounds_are_source_and_drain_defaults(self):
+        limits = soa.Limits()
+        assert (limits.source_reverse_limit_v, limits.drain_reverse_limit_v) == (5.5, 10.5)
+
     def test_a_drain_at_its_class_voltage_above_the_body_passes(self, deck):
         report = soa.score(deck.inventory, spans(deck, **{"0__d": (-10.0, 0.0)}))
         assert report.ok and metrics(report, "xn")["vbd_reverse"] == 10.0
