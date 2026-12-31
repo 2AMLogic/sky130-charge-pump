@@ -359,3 +359,22 @@ def test_batch_reduction_cannot_grade_an_incomplete_point(damage, problem):
         row["measurements"] = []
     with pytest.raises(ValueError, match=problem):
         batch_values(tb, [point], report)
+
+
+@pytest.mark.parametrize("load_ma,expected_mean,expected_eta", [
+    (5, 4.5606311707, .51303113499), (10, 1.9512805257, .28880515694),
+])
+def test_frozen_efficiency_uses_one_complete_energy_window(load_ma, expected_mean, expected_eta):
+    record = SIM / f"converter-steady-n0-zero-{load_ma}ma-100nf/records/20261231-171404-7de0305.md"
+    rows = {r["metric"]: r for r in reduce_record(record)["observations"]}
+    assert rows["window_s"]["value"] == pytest.approx(100e-6)
+    assert rows["window_start_error_s"]["value"] < 1e-15
+    vbar, dt = rows["out_mean_v"]["value"], rows["window_s"]["value"]
+    assert vbar == pytest.approx(expected_mean) and rows["out_mean_v"]["grade"] == "unmet"
+    load_energy = vbar * (load_ma / 1000) * dt
+    input_energy = rows["vin_mean_v"]["value"] * rows["vin_charge_c"]["value"]
+    assert rows["load_energy_j"]["value"] == pytest.approx(load_energy, rel=2e-9)
+    assert rows["vin_energy_j"]["value"] == pytest.approx(input_energy)
+    assert rows["efficiency"]["value"] == pytest.approx(load_energy / input_energy, rel=2e-9)
+    assert rows["efficiency"]["value"] == pytest.approx(expected_eta)
+    assert rows["efficiency"]["grade"] == "unmet"

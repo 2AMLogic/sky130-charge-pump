@@ -93,3 +93,24 @@ device/metric violations beside the smoke deck's known startup violation.
 NC-2 has an existing normal/sabotaged harness self-test. A new live paired
 corner-sensitivity record is outstanding. The full-converter NC-3 through
 NC-8 benches each have a metric-specific control grade.
+
+## Steady load and efficiency at N0
+
+These runs use the unforced output, 100 nF external, 1.200 V at VREF,
+3.30 V VIN, 27 °C and the `tt` section. Both finished the 100 µs window
+beginning 200 µs after the EN midpoint. The proposed OUT.1 mean band is
+4.80–5.20 V and EFF.1 requires at least 60% at both loads.
+
+| External load | Minimum / mean / maximum VOUT (V) | Peak − mean | Ripple | VIN charge | Input / load energy | EFF.1 |
+|---|---|---:|---:|---:|---:|---:|
+| 5 mA | 4.559640 / 4.560631 / 4.560885 | 0.254 mV | 1.245 mV | 1.346906 µC | 4.444790 / 2.280316 µJ | 51.303%, unmet |
+| 10 mA | 1.951135 / 1.951281 / 1.951383 | 0.103 mV | 0.248 mV | 2.047391 µC | 6.756391 / 1.951281 µJ | 28.881%, unmet |
+
+Both sampled means miss OUT.1. The 10 mA result also misses OUT.2. The ripple
+on the 10 mA trace is below the 60 mVpp OUT.3 target at this condition,
+while its mean is 2.849 V below the bottom of the regulation band. Mean
+VREF current into the block was −4.686 nA at 5 mA and −3.102 nA at 10 mA,
+or −5.623 and −3.723 nW of reference-pin power respectively. EFF.1 uses
+the integral of total VIN charge times mean VIN for its denominator.
+[5 mA record](../converter-steady-n0-zero-5ma-100nf/records/20261231-171404-7de0305.md) ·
+[10 mA record](../converter-steady-n0-zero-10ma-100nf/records/20261231-171404-7de0305.md)
