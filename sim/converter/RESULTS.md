@@ -94,7 +94,11 @@ The final sample was outside the band, so it has no qualifying settling
 time. A repeated-pulse test exposed drift in the former method of
 integrating the difference of instantaneous and delayed current. The
 reducer excludes that inrush value from control grading. The replacement
-differences accumulated input charge across the window.
+differences accumulated input charge across the window. A 52.191 ns pulse
+train with a known 36.500 mA moving-mean peak measured 36.5015 mA in both
+the first and last microseconds of a 300.005 µs Gear transient with the
+replacement observer. The earlier observer gave −35.0284 mA in the last
+microsecond. [Recorded observer comparison](results/inrush-20261231-1831/comparison.csv)
 [First complete settling trace](../converter-settling-n0-zero-0ma-1nf/records/20261231-180248-0f4dc99.md)
 [First settling attempt](../converter-settling-n0-zero-0ma-1nf/records/20261231-175252-986c38f.md) ·
 [First hard-start attempt](../converter-nc4-n0-zero-0ma-1nf/records/20261231-175332-986c38f.md)
@@ -114,6 +118,13 @@ and 3.30 V. The output peaks at the normal `tt` and `ff` sections were
 points verify NC-2. The frozen control manifest and digest table identify
 the inputs and outputs. [Harness verdict](results/nc2-20261231-180338/selftest.txt) ·
 [Section selection and peaks](results/nc2-20261231-180338/vout-peaks.csv)
+
+NC-5 tied only the first leg’s output-switch well to VIN. The largest
+steady source-minus-well voltage was −1.109250 V. The baseline’s maximum
+over the entire transient was −1.771092 V. The planted connection produced
+no positive source-well bias at this load, so NC-5 remains unverified.
+The fault variant’s 1.904197 V output mean is below VIN.
+[NC-5 steady well probe](../converter-nc5-n0/records/20261231-180652-3d59e6e.md)
 
 ## Steady load and efficiency at N0
 

@@ -1,0 +1,22 @@
+100 ns average of the specified periodic input pulse
+vin vin 0 3.3
+iload vin 0 pulse(20m 170m 5n 1n 2n 4n 52.191n)
+.options method=gear
+hsense sensed_draw 0 vin -1
+odelay sensed_draw 0 delayed_draw 0 inrush_delay
+.model inrush_delay ltra(r=0 l=1 g=0 c=1 len=100n)
+rterm delayed_draw 0 1
+.save v(sensed_draw) v(delayed_draw)
+.save i(vin)
+.control
+set numdgt=12
+set num_threads=1
+tran 0.5n 300.005u 0 0.5n
+let avg=(-i(vin)[0] + integ(v(sensed_draw)-v(delayed_draw))/100n)
+let m_early=vecmax(avg-(time gt 1u))
+let m_late=vecmax(avg-(time lt 299.005u))
+print m_early
+print m_late
+quit
+.endc
+.end

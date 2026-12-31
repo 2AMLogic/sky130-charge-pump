@@ -1,0 +1,26 @@
+100 ns average of the specified periodic input pulse
+vin vin 0 3.3
+iload vin 0 pulse(20m 170m 5n 1n 2n 4n 52.191n)
+.options method=gear
+finrush 0 inrush_q vin -1
+cinrush inrush_q 0 100n
+rinrush inrush_q 0 1e14
+.ic v(inrush_q)=0
+einrush scaled_q 0 inrush_q 0 1
+odelay scaled_q 0 delayed_q 0 inrush_delay
+.model inrush_delay ltra(r=0 l=1 g=0 c=1 len=100n)
+rterm delayed_q 0 1
+.save v(scaled_q) v(delayed_q)
+.save i(vin)
+.control
+set numdgt=12
+set num_threads=1
+tran 0.25n 300.005u 0 0.25n
+let avg=(v(scaled_q)-v(delayed_q)-i(vin)[0]*(1-time/100n)*(time lt 100n))
+let m_early=vecmax(avg-(time gt 1u))
+let m_late=vecmax(avg-(time lt 299.005u))
+print m_early
+print m_late
+quit
+.endc
+.end
