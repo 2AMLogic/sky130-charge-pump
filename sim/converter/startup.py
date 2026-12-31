@@ -47,11 +47,11 @@ Vncclock2 ncphi2 VSS pulse({vdd_val} 0 0 1n 1n 19.8333n 41.6667n)
 xcontrol VIN """)
 
 
-def make(design: str, *, grid: str, prebias: str, load_ma: int, fault: bool):
-    if fault and (grid, prebias, load_ma) != ("n0", "zero", 0):
+def make(design: str, *, grid: str, prebias: str, load_ma: int, fault: bool, external_nf: int = 1):
+    if fault and (grid, prebias, load_ma, external_nf) != ("n0", "zero", 0, 1):
         raise ValueError("NC-4 is the N0 unloaded, discharged test")
     slug, manifest, deck = testbench(hard_start(design) if fault else design, grid=grid, prebias=prebias,
-                                      case="steady", load_ma=load_ma, external_nf=1, reference_mv=1200, half=False)
+                                      case="steady", load_ma=load_ma, external_nf=external_nf, reference_mv=1200, half=False)
     slug = slug.replace("steady", "nc4" if fault else "settling")
     manifest.update(name=slug, claim="Nominated startup conditions, assessed through the end of the steady window.")
     manifest["measure"].update(startup_measures())
@@ -59,11 +59,12 @@ def make(design: str, *, grid: str, prebias: str, load_ma: int, fault: bool):
     peak = m["out_max_v"]
     # Implement max(5.10 V, steady peak) arithmetically in nutmeg.
     m["overshoot_excess_v"] = f"vecmax(v(vout)) - (5.1+({peak})+abs(5.1-({peak})))/2"
-    manifest["checks"].update({
-        "inrush_100ns_a": {"max": .05, "description": "ST.2, maximum trailing 100 ns mean"},
-        "overshoot_excess_v": {"max": 0, "description": "ST.2, proposed relative overshoot"},
-    })
-    if load_ma == 0:
+    if external_nf == 1:
+        manifest["checks"].update({
+            "inrush_100ns_a": {"max": .05, "description": "ST.2, maximum trailing 100 ns mean"},
+            "overshoot_excess_v": {"max": 0, "description": "ST.2, proposed relative overshoot"},
+        })
+    if load_ma == 0 and external_nf == 1:
         manifest["checks"].update(settle_upper_s={"max": 50e-6, "description": "ST.1, conservative sample bound"},
                                   ending_in_band={"min": 1, "description": "ST.1, final sample in band"})
     if fault:
@@ -79,6 +80,7 @@ def main():
     parser.add_argument("--grid", choices=["n0", "p45", "s1rc"], default="n0")
     parser.add_argument("--prebias", choices=["zero", "below", "threshold", "above", "high", "charged"], default="zero")
     parser.add_argument("--load-ma", type=int, choices=[0, 10], default=0)
+    parser.add_argument("--external-nf", type=int, choices=[1, 100], default=1)
     parser.add_argument("--fault", action="store_true")
     args = parser.parse_args()
     slug, manifest, deck = make((SIM.parent / "design/charge_pump.spice").read_text(), **vars(args))

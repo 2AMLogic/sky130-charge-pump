@@ -438,3 +438,13 @@ quit
     if switches:
         assert vals["skip_dwell_s"] == pytest.approx(5e-6, abs=1.01e-8)
         assert vals["out_at_skip_v"] == 5 and vals["comparator_at_resume_v"] == 2
+
+
+@pytest.mark.parametrize("load", [0, 10])
+def test_higher_capacitance_startup_is_measured_without_the_one_nf_limits(load):
+    from converter.startup import make
+    slug, tb, deck = make(CIRCUIT.read_text(), grid="n0", prebias="zero", load_ma=load, fault=False,
+                          external_nf=100)
+    assert slug.endswith("100nf") and "cload vout 0 100n" in deck
+    for k in ("inrush_100ns_a", "overshoot_excess_v", "settle_upper_s", "ending_in_band"):
+        assert k in tb["measure"] and k not in tb["checks"]
