@@ -92,7 +92,8 @@ blocking screens, control status and coverage gaps.
 
 The strict audit saves hundreds of vectors. A 300 µs transient of this deck
 is memory-heavy, and concurrent points on one worker are OOM-killed. Each
-such point also needs a large share of the fleet's one-hour job ceiling. A
-complete steady P45 record needs a lighter capture or a fleet option that
-limits units per instance. Batch bundles store `report.json.gz`; the reducer
+such point also needs a large share of the fleet's one-hour job ceiling. `klt sim`
+accepts `options.max_workers` to cap that, which this harness does not yet
+expose. Capped points run in waves, so a complete steady P45 record also needs
+a lighter capture or smaller jobs that fit the ceiling. Batch bundles store `report.json.gz`; the reducer
 reads either form.
