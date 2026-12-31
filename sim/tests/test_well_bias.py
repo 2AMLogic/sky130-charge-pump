@@ -103,9 +103,22 @@ def test_recorded_soa6_failures(scenario, record, failures):
             assert not found, device
 
 
-def test_recorded_restart_passes_soa6():
-    _, rows = report.load_scenario("restart", "20261229-212137-2eb8842")
-    assert rows[0] == "SOA.6 passes for every MOSFET at all 45 corners."
+def test_restart_only_report_leaves_pump_untested(tmp_path, monkeypatch):
+    (tmp_path / "well-restart").symlink_to(SIM / "well-restart", target_is_directory=True)
+    monkeypatch.setattr(report, "SIM", tmp_path)
+    monkeypatch.setattr(report, "RESULTS", tmp_path / "results")
+    report.main()
+
+    summary = (report.RESULTS / "summary.md").read_text()
+    restart, verdict = summary.split("## Verdict")
+    assert "**Not simulated in this scenario: pump.**" in restart
+    assert "| pump |" not in restart
+    assert "SOA.6 passes for every MOSFET at all 45 corners." in restart
+    assert ",pump," not in (report.RESULTS / "restart.csv").read_text()
+    assert f"| pump | {gen.CANDIDATES['pump']} | untested | untested | untested |" in verdict
+    assert f"| hold | {gen.CANDIDATES['hold']} | **fail** | pass | pass |" in verdict
+    assert "**No selector tried meets both limits.**" in verdict
+    assert "Meets both limits: pump" not in verdict
 
 
 @pytest.mark.parametrize("metric", ["served_vgs_vgd_max", "served_vds_max"])

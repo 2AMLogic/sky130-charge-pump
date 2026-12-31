@@ -181,7 +181,7 @@ These supersede no evidence in record 0001.
 | SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.5–B.7); B.9 control +149.2 mV | circuit-fragment probes |
 | Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
 | EFF.1 with routing under the plates | 53.76 % at 5 mA with α_bp = 4.616 % | analytical model at a test-plate ratio |
-| SOA.6, `pump` selector | **misses** the 5.5 V limit on all eight selector and served devices at start-up and collapse; peaks up to 7.281 V. See the [per-device corner counts](../../sim/well-bias/results/summary.md). | circuit-fragment probes |
+| SOA.6, `pump` selector | **Eight of 27 MOSFETs** exceed 5.5 V at one or more corners in each of start-up and collapse. The other 19 pass all 45 corners in both scenarios. The largest peak is 7.281 V. See the [per-device corner counts](../../sim/well-bias/results/summary.md). | circuit-fragment probes |
 | SOA.1, `pump` selector | **misses**: `VGS` up to 6.985 V; 7/45 start-up and 0/45 collapse corners pass | circuit-fragment probes |
 | `VREF` power | excluded from EFF.1 under a 20 µW budget that no ratified row bounds | definition |
 | AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
@@ -198,6 +198,16 @@ the repairs. The operator's ruling of 2026-12-31 is that a limit is not
 relaxed to absorb a miss
 ([PR #40](https://github.com/2AMLogic/sky130-charge-pump/pull/40)). Changing
 a bound needs a new record and both reviews.
+
+## SOA.2 grading in issue #3
+
+The [harness checker](../../sim/harness/soa.py) defaults to 0.3 V for
+`Limits.junction_forward_v` and rejects 0 V. A +0.29 V peak can therefore
+pass the default check and fail SOA.2. Issue #3 owns this grading gap.
+For each device, state and corner, compare the signed `vbs_forward`,
+`vbd_forward`, `well_forward` and `vf_forward` peaks, where applicable,
+directly with 0 V. Any positive peak fails SOA.2. Retain the peak, time
+and junction current as D8 requires.
 
 ## SOA.6 and SOA.1
 

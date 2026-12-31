@@ -179,6 +179,8 @@ def summarize(data: dict) -> str:
              "SOA.2, body reverse bias SOA.6 and terminal voltage SOA.1. The limits stand. The repairs "
              "are tracked in issues #34 (well bias) and #3 (converter schematic). The 5.5 V pass column "
              "also covers the well voltage and the well-to-substrate junction.", ""]
+    checks = ("junction", "well", "soa1")
+    failed_checks: dict[str, set[str]] = {}
     for scenario, (record, corners, soa6_rows) in data.items():
         lines += [f"## {scenario} (record `{record}`)", "", gen.SCENARIOS[scenario]["text"] + ".", ""]
         ran = gen.candidates(scenario)
@@ -187,7 +189,9 @@ def summarize(data: dict) -> str:
             lines += [f"**Not simulated in this scenario: {', '.join(omitted)}.**", ""]
         rows = []
         for k in ran:
-            passed = {b: sum(bounds(c[k])[b] for c in corners.values()) for b in ("junction", "well", "soa1")}
+            grades = [bounds(c[k]) for c in corners.values()]
+            passed = {b: sum(grade[b] for grade in grades) for b in checks}
+            failed_checks.setdefault(k, set()).update(b for b in checks if passed[b] < len(grades))
             junction, at = worst(corners, k, "junction_worst")
             name = max((v, n) for n, v in corners[at][k].items() if n.startswith("j_"))[1]
             well, well_at = worst(corners, k, "well_max")
@@ -230,16 +234,22 @@ def summarize(data: dict) -> str:
     if missing:
         lines += [f"**No record yet for: {', '.join(missing)}.**", ""]
     rows = []
-    for k in gen.CANDIDATES:
-        ok = {b: all(bounds(c[k])[b] for _, corners, _ in data.values() for c in corners.values() if k in c)
-              for b in ("junction", "well", "soa1")}
-        rows.append([k, gen.CANDIDATES[k], *("pass" if ok[b] else "**fail**" for b in ok)])
+    both = []
+    for k, circuit in gen.CANDIDATES.items():
+        if k not in failed_checks:
+            rows.append([k, circuit, *("untested" for _ in checks)])
+            continue
+        failures = failed_checks[k]
+        rows.append([k, circuit, *("**fail**" if b in failures else "pass" for b in checks)])
+        if "junction" not in failures and "well" not in failures:
+            both.append(k)
     lines += table(["candidate", "circuit", "junctions <= 0 V", "well and reverse <= 5.5 V", "SOA.1"], rows)
-    both = [k for k in gen.CANDIDATES
-            if all(bounds(c[k])["junction"] and bounds(c[k])["well"]
-                   for _, corners, _ in data.values() for c in corners.values() if k in c)]
-    lines += ["**No selector tried meets both limits.**" if not both
-              else "Meets both limits: " + ", ".join(both) + ".", ""]
+    if both:
+        lines += ["Meets both limits: " + ", ".join(both) + ".", ""]
+    elif failed_checks:
+        lines += ["**No selector tried meets both limits.**", ""]
+    else:
+        lines += ["**No candidates tested.**", ""]
     return "\n".join(lines)
 
 
