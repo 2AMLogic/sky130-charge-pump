@@ -1,0 +1,179 @@
+"""Converter capture, polarity, extraction and bounded N0 row grades."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import shutil
+import subprocess
+from types import SimpleNamespace
+
+import pytest
+
+from converter.audit import instrument, junctions
+from converter.bench import testbench as make_bench
+from converter.reduce import checked_values, point_rows, reduce_record, reduced_text
+from converter.window import window_measures
+from harness import charge_pump, corners, runner, soa
+from harness.testbench import load
+
+SIM = Path(__file__).resolve().parents[1]
+CIRCUIT = SIM.parent / "design/charge_pump.spice"
+CASES = [
+    ("start", "zero", 0, 1, True), ("start", "zero", 0, 1, False),
+    ("start", "charged", 0, 1, True), ("steady", "zero", 5, 100, False),
+    ("steady", "zero", 10, 100, False),
+]
+
+
+@pytest.mark.parametrize("case,bias,load_ma,cap,half", CASES)
+def test_committed_benches_match_capture(case, bias, load_ma, cap, half):
+    slug, manifest, deck = make_bench(CIRCUIT.read_text(), grid="n0", case=case, prebias=bias,
+                                      load_ma=load_ma, external_nf=cap, half=half, reference_mv=1200)
+    frozen = load(SIM / slug)
+    assert frozen.captured_netlist().decode() == deck
+    assert json.loads(frozen.captured_manifest()) == manifest
+    assert frozen.temperatures_c == (27,) and frozen.supply_tolerance == 0
+    assert frozen.corners == ("tt",)
+    pairs = charge_pump.soa_testbench(frozen)
+    assert len(pairs.inventory.mos) > 100
+    assert {d.model for d in pairs.inventory.mos.values()} == set(soa.THICK_OXIDE_MOS)
+
+
+def test_physical_supply_and_flying_capacitors():
+    circuit = CIRCUIT.read_text()
+    assert ".subckt charge_pump VIN VSS VOUT EN VREF" in circuit
+    for line in circuit.splitlines():
+        if line and not line.startswith(("*", ".", "+")):
+            assert line[0].lower() in {"c", "x"}, line
+    def cell(name):
+        return circuit.lower().split(".subckt " + name + " ", 1)[1].split(".ends", 1)[0]
+    for cell_name, flying, bottom in [
+        ("cp_leg", "fly", "drive"), ("cp_well", "ax1", "auxphi"), ("cp_well", "ax2", "auxbar"),
+        ("cp_well", "ag1", "gx1"), ("cp_well", "ag2", "gx2"), ("cp_well", "well", "lift"),
+    ]:
+        lines = [ln.split() for ln in cell(cell_name).splitlines() if ln.startswith("c")]
+        for node in (flying, bottom):
+            assert any(parts[1:3] == [node, "vss"] and float(parts[3].rstrip("p")) > 0 for parts in lines)
+    lines = cell("charge_pump").splitlines()
+    assert any(ln.startswith("xout vout vss ") and "w=49.85 l=49.85 mf=20" in ln for ln in lines)
+
+
+@pytest.mark.parametrize("model,a,b,metric,branch", [
+    (soa.NMOS_5V, "b", "s", "vbs_forward", "ibs"),
+    (soa.NMOS_5V, "b", "d", "vbd_forward", "ibd"),
+    (soa.PMOS_5V, "s", "b", "vbs_forward", "ibs"),
+    (soa.PMOS_5V, "d", "b", "vbd_forward", "ibd"),
+    (soa.PMOS_5V, "0", "b", "well_forward", None),
+    ("sky130_fd_pr__diode_pw2nd_05v5", "a", "c", "vf_forward", "id"),
+])
+@pytest.mark.parametrize("peak", [-0.2, 0.0, 1e-12, 0.15])
+def test_strict_signed_junctions(model, a, b, metric, branch, peak):
+    nets = "a c" if "diode" in model else "d g s b"
+    pairs = soa.TerminalPairs.of(soa.inventory(f"xprobe {nets} {model}"))
+    saves, expressions, checks = instrument(pairs.inventory)
+    # Independent node potentials supply all expected signed peaks, including
+    # zero on every unrelated junction and both signs of the substrate case.
+    voltage = {node: 0.0 for node in ("0", "a", "b", "c", "d", "g", "s")}
+    if a == "0":
+        voltage[b] = -peak
+    else:
+        voltage[a] = peak
+    values = {"end_s": 1.0}
+    for i, (left, right) in enumerate(pairs.pairs):
+        for key in ("min", "max"):
+            values[f"soa_p{i}_{key}"] = voltage[left] - voltage[right]
+    for junction in junctions(pairs.inventory):
+        name = "xprobe_" + junction.metric
+        values[name] = voltage[junction.anode] - voltage[junction.cathode]
+        values[name + "_at_s"] = 0.5
+        if junction.branch:
+            values[name + "_current_a"] = 1e-7
+    tb = SimpleNamespace(checks={"end_s": {"min": 1.0}})
+    rows, _ = point_rows(tb, pairs, {}, values)
+    row = next(r for r in rows if r["metric"] == metric)
+    assert (row["anode"], row["cathode"], row["peak_v"], row["time_s"]) == (a, b, peak, 0.5)
+    key = "xprobe_" + metric
+    assert checks[key]["max"] == 0
+    assert row["grade"] == ("met" if peak <= 0 else "unmet")
+    if branch:
+        assert row["current_a"] == 1e-7 and row["branch"].endswith(f"[{branch}]")
+        assert ".save " + row["branch"] in saves
+    else:
+        assert row["current_a"] == "" and key + "_current_a" not in expressions
+
+
+@pytest.mark.parametrize("extra,error", [
+    ("", "missing"), ("m_peak = nan", "missing"), ("m_peak = 1e999", "nonfinite"),
+    ("m_peak = 0\nm_peak = 0", "repeated"), ("m_peak = 0\nError: stopped", "ngspice"),
+])
+def test_reducer_refuses_incomplete_or_ambiguous_outputs(extra, error):
+    with pytest.raises(ValueError, match=error):
+        checked_values("m_end_s = 1\n" + extra, {"end_s", "peak"})
+
+
+@pytest.mark.skipif(not shutil.which("ngspice"), reason="requires ngspice, no PDK needed")
+def test_energy_window_counts_charge_including_pulse_and_ignores_pre_window_extrema(tmp_path):
+    expr = window_measures(10)
+    statements = "\n".join(f"let m_{k} = {v}\nprint m_{k}" for k, v in expr.items())
+    deck = """Known steady window and triangular input-current spike
+Vin vin 0 3.3
+Ibase vin 0 20m
+Ipulse vin 0 pwl(0 0 249.005u 0 250.005u 20m 251.005u 0)
+Vreference vref 0 1.2
+Rref vref 0 120k
+Ven en 0 3.3
+Renable en 0 3.3meg
+Vout vout 0 pwl(0 7 200.005u 4.8 300.005u 5.2)
+.control
+set numdgt=12
+tran 0.1u 300.005u 0 0.1u
+""" + statements + "\nquit\n.endc\n.end\n"
+    path = tmp_path / "window.spice"
+    path.write_text(deck)
+    run = subprocess.run(["ngspice", "-b", path.name], cwd=tmp_path, capture_output=True, text=True, check=True)
+    values = checked_values(run.stdout + run.stderr, set(expr))
+    for key, expected in {"out_min_v": 4.8, "out_mean_v": 5, "out_max_v": 5.2, "ripple_v": .4,
+                          "peak_above_mean_v": .2, "window_s": .0001, "vin_charge_c": 2.02e-6,
+                          "load_energy_j": 5e-6, "efficiency": 5 / (3.3 * 2.02),
+                          "vref_mean_draw_w": 12e-6, "en_mean_draw_a": 1e-6}.items():
+        assert values[key] == pytest.approx(expected, rel=1e-7)
+    assert values["window_start_error_s"] < 1e-15
+
+
+@pytest.mark.parametrize("case", ["nc5", "off", "discharge", "hold", "collapse", "nc7", "off-load", "nc8"])
+def test_shutdown_and_well_fault_have_the_specified_connections(case):
+    from converter.controls import make
+
+    slug, manifest, deck = make(CIRCUIT.read_text(), case)
+    tb = load(SIM / slug)
+    assert tb.captured_netlist().decode() == deck
+    assert json.loads(tb.captured_manifest()) == manifest
+    inv = charge_pump.soa_testbench(tb).inventory
+    leg1 = inv.mos["xdut.xleg1.xout"]
+    leg2 = inv.mos["xdut.xleg2.xout"]
+    assert leg1.nets[3] == ("vin" if case == "nc5" else "xdut.well")
+    assert leg2.nets[3] == "xdut.well"
+    assert (inv.mos["xdut.xprecharge"].nets[1] == "xdut.stuck") == (case == "nc7")
+    assert ("rcontrol_load vout 0 100k" in deck) == (case in ("off-load", "nc7"))
+    for leg in ("xleg1", "xleg2"):
+        assert (inv.mos["xdut." + leg + ".xout"].nets[1] == "0") == (case == "nc8")
+        assert ("xdut." + leg + ".xoff" in inv.mos) == (case != "nc8")
+    assert ("vhold vout 0 5" in deck) == (case in ("hold", "collapse", "nc8"))
+    assert ("200.115u 0" in deck) == (case in ("collapse", "nc8"))
+
+
+def test_reducer_checks_requested_points_and_reproduces_strict_peak(tmp_path):
+    src = SIM / "converter-start-n0-zero-0ma-1nf-half"
+    record = src / "records/20261231-171404-7de0305.md"
+    result = reduce_record(record)
+    worst = max(result["junctions"], key=lambda r: r["peak_v"])
+    assert worst["peak_v"] == pytest.approx(.26842830231)
+    assert worst["grade"] == "unmet"
+    assert worst["current_a"] == pytest.approx(1.7180025934e-11, abs=1e-18)
+    with pytest.raises(ValueError, match="repeated experiment"):
+        reduced_text([record, record])
+    dst = tmp_path / src.name
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("_build", "testbench"))
+    (dst / "corners" / record.stem / "extra.log").touch()
+    with pytest.raises(ValueError, match="corner inventory"):
+        reduce_record(dst / "records" / record.name)

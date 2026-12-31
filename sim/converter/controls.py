@@ -1,0 +1,130 @@
+"""N0 bench pairs for the output-well fault and powered/unpowered shutdown."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+
+SIM = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SIM))
+from converter.bench import testbench
+
+
+def replace_one(text: str, before: str, after: str) -> str:
+    if text.count(before) != 1:
+        raise ValueError(f"expected one occurrence of {before!r}")
+    return text.replace(before, after)
+
+
+def fault_circuit(design: str, control: str | None) -> str:
+    """Edit only the specified instance(s) in a diagnostic netlist copy."""
+    if control is None:
+        return design
+    if control == "nc5":
+        # Share every original subcircuit except the first main leg.
+        leg = re.search(r"(?ms)^\.subckt cp_leg .*?^\.ends\s*$", design).group(0)
+        mutant = replace_one(leg, ".subckt cp_leg ", ".subckt cp_leg_nc5 ")
+        mutant = replace_one(mutant, "Xout fly gate out well ", "Xout fly gate out vin ")
+        line = next(line for line in design.splitlines() if line.startswith("xleg1 "))
+        design = replace_one(design, line, replace_one(line, " cp_leg", " cp_leg_nc5"))
+        return design.rstrip() + "\n\n" + mutant + "\n"
+    if control == "nc7":
+        # The independent gate supply is present only in this planted fault.
+        return replace_one(design, "Xprecharge VIN EN VOUT VSS ",
+                           "Vstuck stuck VSS 5\nXprecharge VIN stuck VOUT VSS ")
+    if control == "nc8":
+        design = replace_one(design, "Xout fly gate out well ", "Xout fly vss out well ")
+        match = re.search(r"(?m)^Xoff fly wait vss vss [^\n]*\n(?:^\+[^\n]*\n)*", design)
+        if not match:
+            raise ValueError("flying-node pull-down absent")
+        return replace_one(design, match.group(), "")
+    raise ValueError(f"unknown fault {control}")
+
+
+def make(design: str, case: str):
+    if case == "nc5":
+        _, manifest, deck = testbench(fault_circuit(design, case), prebias="zero", load_ma=10,
+                                      external_nf=100, half=False, grid="n0", case="steady", reference_mv=1200)
+        description = "NC-5, full-load free output with leg one's output-switch well tied to VIN."
+    else:
+        hold = case in ("hold", "collapse", "nc8")
+        loss = case in ("collapse", "nc8")
+        fault = case if case in ("nc7", "nc8") else None
+        _, manifest, deck = testbench(fault_circuit(design, fault), prebias="charged" if hold else "zero",
+                                      load_ma=0, external_nf=100, half=False, grid="n0", case="start",
+                                      reference_mv=1200)
+        deck = replace_one(deck, "ven en 0 pwl(0 0 10n {vdd_val})",
+                           "ven en 0 pwl(0 0 10n {vdd_val} 200.005u {vdd_val} 200.015u 0)")
+        if loss:
+            deck = replace_one(deck, "vin vin 0 {vdd_val}",
+                               "vin vin 0 pwl(0 {vdd_val} 200.015u {vdd_val} 200.115u 0)")
+        if hold:
+            deck = replace_one(deck, "cload vout 0 100n", "vhold vout 0 5\n.save i(vhold)")
+        if case == "discharge":
+            deck = replace_one(deck, "cload vout 0 100n", "* only the captured on-die output capacitor")
+        if case in ("off-load", "nc7"):
+            deck += "rcontrol_load vout 0 100k\n"
+        # The independent marker has no connection to a DUT net and makes the
+        # late leakage window and 10 us discharge check land on saved samples.
+        deck += "vwindow mark 0 pwl(0 0 210.01u 0 1100.01u 1 1200.01u 0)\n"
+        manifest["analyses"] = ["tran 10n 1200.01u 0 10n"]
+        m = manifest["measure"]
+        c = manifest["checks"]
+        c["end_s"]["min"] = .00120001
+        distance = "abs(time - 1100.01u)"
+        first = f"vecmin(vector(length(time)) + length(time)*({distance} ne vecmin({distance})))"
+        last = "length(time)-1"
+        duration = f"(time[{last}]-time[{first}])"
+        m.update(off_start_error_s=f"vecmin({distance})", off_window_s=duration)
+        c.update(off_start_error_s={"max": 1e-15}, off_window_s={"min": 100e-6-1e-15, "max": 100e-6+1e-15})
+        def mean(signal):
+            q = f"integ({signal})"
+            return f"({q}[{last}] - {q}[{first}])/{duration}"
+        m.update(off_vin_mean_draw_a=mean("-i(vin)"), off_out_mean_v=mean("v(vout)"),
+                 off_reference_mean_draw_w=mean("-i(vreference)*v(vref)"))
+        if hold:
+            m["off_output_mean_draw_a"] = mean("-i(vhold)")
+            c["off_output_mean_draw_a"] = {"min": -1e-6, "max": 1e-6, "description": "SD.2 held-output current"}
+        elif case == "discharge":
+            distance = "abs(time - 210.01u)"
+            at = f"vecmin(vector(length(time)) + length(time)*({distance} ne vecmin({distance})))"
+            m.update(discharge_sample_error_s=f"vecmin({distance})", discharge_v=f"v(vout)[{at}]")
+            c["discharge_sample_error_s"] = {"max": 1e-15}
+            # The spec uses a strict upper bound. Store an explicit indicator.
+            m["discharged"] = f"v(vout)[{at}] lt 0.5"
+            c["discharged"] = {"min": 1, "description": "SD.2 discharge below 0.5 V at 10 us"}
+        else:
+            c["off_vin_mean_draw_a"] = {"max": 1e-6, "description": "SD.1 N0 or NC-7 with 100 kohm"}
+        description = {
+            "off": "SD.1, free output and 100 nF external.", "discharge": "SD.2, free on-die capacitor.",
+            "off-load": "NC-7 baseline, free 100 nF output loaded by 100 kohm.",
+            "nc7": "NC-7, precharge gate held at 5 V with 100 kohm external load.",
+            "hold": "SD.2, powered shutdown with output held at 5 V.",
+            "collapse": "SD.2 / NC-8 baseline, loss of VIN with output held at 5 V.",
+            "nc8": "NC-8, loss of VIN with output gates grounded and both flying-node pull-downs removed.",
+        }[case]
+    slug = "converter-" + case + "-n0"
+    manifest.update(name=slug, description=description, claim=description + " N0 condition only.")
+    notes = manifest["evidence"]["notes"]
+    if case in ("nc5", "nc7", "nc8"):
+        manifest["netlist_provenance"] = "schematic (planted fault in xschem export)"
+        notes[-1] = "Planted fault. Score the named control metric independently of other DUT misses."
+    return slug, manifest, deck
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("case", choices=["nc5", "off", "off-load", "nc7", "discharge", "hold", "collapse", "nc8"])
+    args = parser.parse_args()
+    slug, manifest, deck = make((SIM.parent / "design/charge_pump.spice").read_text(), args.case)
+    dest = SIM / slug / "testbench"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / manifest["netlist"]).write_text(deck)
+    (dest / "tb.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(slug)
+
+
+if __name__ == "__main__":
+    main()
