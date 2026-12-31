@@ -387,3 +387,24 @@ def test_frozen_efficiency_uses_one_complete_energy_window(load_ma, expected_mea
     assert rows["efficiency"]["value"] == pytest.approx(load_energy / input_energy, rel=2e-9)
     assert rows["efficiency"]["value"] == pytest.approx(expected_eta)
     assert rows["efficiency"]["grade"] == "unmet"
+
+
+@pytest.mark.parametrize("case,grid", [("idle", "n0"), ("idle", "p45"), ("en-low", "n0"), ("en-high", "n0")])
+def test_operating_current_uses_the_requested_level_and_window(tmp_path, case, grid):
+    from converter.operating import make
+    _, manifest, deck = make(CIRCUIT.read_text(), case, grid)
+    (tmp_path / "tb.json").write_text(json.dumps(manifest))
+    (tmp_path / "converter.spice").write_text(deck)
+    tb = load(tmp_path)
+    assert charge_pump.soa_testbench(tb).inventory.mos
+    assert "out_mean_v" not in tb.checks and "out_mean_v" in tb.measure
+    assert "iload vout 0 0m" in deck and "cload vout 0 100n" in deck
+    if case == "idle":
+        assert "1000.005u" in tb.measure["vin_mean_draw_a"]
+        assert tb.checks["vin_mean_draw_a"]["max"] == (.001 if grid == "n0" else .0025)
+        assert "1100.005u" in tb.analyses[0]
+    else:
+        assert ("{0.7*vdd_val}" if case == "en-high" else "{0.3*vdd_val}") in deck
+        assert "400.015u" in tb.measure["en_mean_draw_a"]
+        assert "500.015u" in tb.analyses[0]
+        assert tb.checks["en_mean_draw_a"]["min"] == -1e-6
