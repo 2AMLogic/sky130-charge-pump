@@ -68,6 +68,15 @@ Each record carries its own frozen manifest and netlist hashes, PVT identity
 and toolchain verdict. Concurrently generated evidence can set the harness's
 working-tree dirty flag. The hashes identify the measured inputs.
 
+The batch generator produced 45 distinct P45 identities and both S1 R/C
+skews for 10 mA, 100 nF and 1.200 V at VREF. The local submission preflight
+for the harness control stopped at the missing batch provisioner. This
+runtime has no authorized host-native batch submission profile. The request
+inventory records zero fleet submissions and there are no converter fleet
+results to score. The two seeded mismatch populations and their controls
+also remain outstanding.
+[Batch request inventory](results/request-20261231-180423/inventory.csv)
+
 ## Powered shutdown at nominal input
 
 After 200 µs of enabled operation into a free 100 nF external capacitor,
