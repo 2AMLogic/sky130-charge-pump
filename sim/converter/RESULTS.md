@@ -16,6 +16,10 @@ external load and VREF at 1.200 V. These measurements cover startup through
 |---|---:|---:|---:|---:|---:|---:|
 | 0 V | 0.5 ns | 1.87316 V | 5.07256 V | 5.10953 V | +0.254014 V | 28 / 376 |
 | 0 V | 0.25 ns | 1.87309 V | 5.09365 V | 5.11021 V | +0.268428 V | 27 / 376 |
+| [3.19 V](../converter-start-n0-below-0ma-1nf-half/records/20261231-180211-0a77d53.md) | 0.25 ns | 3.19071 V | 5.07959 V | 5.09266 V | +0.255926 V | 21 / 376 |
+| [3.20 V](../converter-start-n0-threshold-0ma-1nf-half/records/20261231-180258-0f4dc99.md) | 0.25 ns | 3.20071 V | 5.08548 V | 5.09247 V | +0.215291 V | 20 / 376 |
+| [3.21 V](../converter-start-n0-above-0ma-1nf-half/records/20261231-180349-0f4dc99.md) | 0.25 ns | 3.21071 V | 5.08673 V | 5.09235 V | +0.258397 V | 22 / 376 |
+| [4.10 V](../converter-start-n0-high-0ma-1nf-half/records/20261231-180437-31172a8.md) | 0.25 ns | 4.10069 V | 5.08051 V | 5.08051 V | +0.257842 V | 23 / 376 |
 | 5 V | 0.25 ns | 5.00063 V | 5.07156 V | 5.07156 V | +0.104194 V | 13 / 376 |
 
 The peak on the tighter cold start occurs at 5.750585 µs on
@@ -81,6 +85,14 @@ and names it as superseded.
 [NC-8](../converter-nc8-n0/records/20261231-171949-76ae3af.md) ·
 [100 kΩ baseline](../converter-off-load-n0/records/20261231-172248-76ae3af.md) ·
 [NC-7](../converter-nc7-n0/records/20261231-172248-76ae3af.md)
+
+The first settling and hard-start attempts reached 5.179 and 97.430 µs
+respectively before ngspice reported a timestep error. Neither reached the
+300.005 µs endpoint. The retry uses the same 100 ns measurement with a
+matched lossless LTRA observer. A triangular-current regression yields
+40 mA. In the candidate’s first 10 µs the observer returned 45.192 mA.
+[First settling attempt](../converter-settling-n0-zero-0ma-1nf/records/20261231-175252-986c38f.md) ·
+[First hard-start attempt](../converter-nc4-n0-zero-0ma-1nf/records/20261231-175332-986c38f.md)
 
 ## Harness controls
 
