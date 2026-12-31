@@ -42,7 +42,11 @@ def fault_circuit(design: str, control: str | None) -> str:
     raise ValueError(f"unknown fault {control}")
 
 
-def make(design: str, case: str):
+def make(design: str, case: str, grid: str = "n0"):
+    if grid != "n0" and case not in ("off", "discharge", "hold", "collapse"):
+        raise ValueError("negative controls use the specified N0 point")
+    if grid in ("p5", "hot") and case != "off":
+        raise ValueError("the five-process and hot leakage conditions apply to SD.1")
     if case == "nc5":
         _, manifest, deck = testbench(fault_circuit(design, case), prebias="zero", load_ma=10,
                                       external_nf=100, half=False, grid="n0", case="steady", reference_mv=1200)
@@ -104,8 +108,18 @@ def make(design: str, case: str):
             "collapse": "SD.2 / NC-8 baseline, loss of VIN with output held at 5 V.",
             "nc8": "NC-8, loss of VIN with output gates grounded and both flying-node pull-downs removed.",
         }[case]
-    slug = "converter-" + case + "-n0"
-    manifest.update(name=slug, description=description, claim=description + " N0 condition only.")
+    if grid != "n0":
+        manifest.update(corners=["mos"])
+        if grid == "p5":
+            manifest.update(temperatures_c=[27], supply_tolerance=0)
+        else:
+            manifest.update(temperatures_c=[125] if grid == "hot" else [-40, 27, 125], supply_tolerance=0.1)
+        if case == "off" and grid == "hot":
+            manifest["checks"]["off_vin_mean_draw_a"] = {"max": 5e-6, "description": "SD.1 proposed hot bound"}
+        if case == "off" and grid == "p45":
+            del manifest["checks"]["off_vin_mean_draw_a"]  # only the named SD.1 conditions carry a leakage grade
+    slug = "converter-" + case + "-" + grid
+    manifest.update(name=slug, description=description, claim=description + (" N0 condition only." if grid == "n0" else f" {grid} grid."))
     notes = manifest["evidence"]["notes"]
     if case in ("nc5", "nc7", "nc8"):
         manifest["netlist_provenance"] = "schematic (planted fault in xschem export)"
@@ -116,8 +130,9 @@ def make(design: str, case: str):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=["nc5", "off", "off-load", "nc7", "discharge", "hold", "collapse", "nc8"])
+    parser.add_argument("--grid", choices=["n0", "p5", "hot", "p45"], default="n0")
     args = parser.parse_args()
-    slug, manifest, deck = make((SIM.parent / "design/charge_pump.spice").read_text(), args.case)
+    slug, manifest, deck = make((SIM.parent / "design/charge_pump.spice").read_text(), args.case, args.grid)
     write_bench(slug, manifest, deck)
 
 

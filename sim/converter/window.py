@@ -1,8 +1,7 @@
 """Ngspice expressions for a steady window beginning at a marked timepoint."""
 
 
-def window_measures(load_ma: int):
-    start = "200.005u"
+def window_measures(load_ma: int, start: str = "200.005u"):
     # The bench places a disconnected PWL breakpoint at each window edge.
     # Audit the distance to the saved sample before using that integral.
     distance = f"abs(time - {start})"

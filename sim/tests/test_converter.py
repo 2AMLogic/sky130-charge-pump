@@ -263,3 +263,70 @@ def test_nc3_peak_alone_and_nc5_startup_fault_are_inconclusive():
     assert "outside steady" in grade(
         "NC-5", baseline={"xdut_xleg1_xout_vbs_forward": 0, "xdut_xleg1_xout_vbs_forward_at_s": 0},
         fault={"xdut_xleg1_xout_vbs_forward": .2, "xdut_xleg1_xout_vbs_forward_at_s": 1e-6})
+
+
+@pytest.mark.parametrize("grid,process,count", [
+    ("p45", {"tt", "ff", "ss", "fs", "sf"}, 45),
+    ("s1rc", {"ss_ll", "ss_hl"}, 2),
+])
+def test_circuit_reaches_batch_request_with_exact_corner_set(tmp_path, grid, process, count):
+    from harness import batch
+    slug, manifest, deck = make_bench(CIRCUIT.read_text(), grid=grid, case="steady", prebias="zero",
+                                      load_ma=10, external_nf=100, half=False, reference_mv=1188)
+    (tmp_path / "tb.json").write_text(json.dumps(manifest))
+    (tmp_path / "converter.spice").write_text(deck)
+    tb = load(tmp_path)
+    charge_pump.soa_testbench(tb)
+    points = corners.build_grid(corners.resolve_corners(tb.corners), tb.temperatures_c,
+                                corners.supply_points(tb.nominal_supply_v, tb.supply_tolerance))
+    assert len({p.corner_id for p in points}) == len(points) == count
+    assert {p.corner.name for p in points} == process
+    request = batch.build_request(tb, points, variant="sky130A", model_lib_rel="libs.tech/combined/sky130.lib.spice")
+    assert request["backend"] == "batch"
+    assert len(request["measurements"]) == len(tb.measure)
+    assert "method=gear" in batch.compose_body(tb)
+    assert "vreference vref 0 1188m" in deck
+    assert slug.endswith("1188mv")
+
+
+@pytest.mark.parametrize("case,grid,start,stop", [
+    ("line-rise", "p45", "2.97", "3.63"), ("line-fall", "p45", "3.63", "2.97"),
+    ("load-0-10", "p45", "0m", "10m"), ("load-10-0", "p45", "10m", "0m"),
+    ("load-5-10", "s1", "5m", "10m"), ("load-10-5", "s3", "10m", "5m"),
+])
+def test_steps_reach_exact_limits_with_the_correct_steady_window(case, grid, start, stop):
+    from converter.steps import make
+    _, manifest, deck = make(CIRCUIT.read_text(), case, grid)
+    is_line = case.startswith("line")
+    start_time, end_time = ("400.105u", "400.205u") if is_line else ("200.005u", "201.005u")
+    assert f"{start_time} {start} {end_time} {stop}" in deck
+    begin, end = ("600.155u", "700.155u") if is_line else ("400.505u", "500.505u")
+    assert begin in manifest["measure"]["window_start_error_s"]
+    assert end in manifest["analyses"][0]
+    assert "efficiency" not in manifest["checks"]
+    assert ("post_step_excursion_v" in manifest["checks"]) == (grid in ("s1", "s3"))
+    if grid == "p45":
+        assert manifest["supply_tolerance"] == .1
+    else:
+        assert manifest["corners"] == (["ss"] if grid == "s1" else ["sf"])
+
+
+@pytest.mark.parametrize("grid,temperatures,tolerance,limit", [
+    ("p5", [27], 0, 1e-6), ("hot", [125], .1, 5e-6), ("p45", [-40, 27, 125], .1, None),
+])
+def test_shutdown_leakage_is_graded_at_its_named_points(grid, temperatures, tolerance, limit):
+    from converter.controls import make
+    _, manifest, _ = make(CIRCUIT.read_text(), "off", grid)
+    assert manifest["temperatures_c"] == temperatures and manifest["supply_tolerance"] == tolerance
+    assert manifest["checks"].get("off_vin_mean_draw_a", {}).get("max") == limit
+
+
+@pytest.mark.parametrize("mode,held", [("loaded", False), ("held-high", True), ("held-5v", True)])
+def test_handoff_diagnostics_expose_held_and_free_boundary_conditions(mode, held):
+    from converter.handoff import make
+    slug, manifest, deck = make(CIRCUIT.read_text(), mode)
+    tb = load(SIM / slug)
+    assert tb.captured_netlist().decode() == deck and json.loads(tb.captured_manifest()) == manifest
+    assert ("vhold vout 0" in deck) == held
+    assert "Vtransfer p_source out 0" in deck
+    assert manifest["measure"].keys() >= {"delivery_seen", "clock_cycle_seen", "transfer1_cycle_c", "transfer2_cycle_c"}
