@@ -62,6 +62,14 @@ well-ready comparator’s output diffusion rises 1.0075 V above its well
 at the end of the 100 ns VIN fall. A correction confined to the main
 switch wells would leave this separate control-circuit violation.
 
+## P45 results
+
+The first 10 µs from 0 V, three prebiases around the precharge threshold,
+VIN + 0.8 V and 5 V show forward-biased junctions at all 45 points. SOA.1 and SOA.6 also miss
+at hot, high-line corners, with output peaks up to 6.73 V. Shutdown draws
+437–716 µA on the completed points. At 10 mA only 14 of 45 steady points
+completed, and 3 of them regulate inside the proposed band.
+
 ## Disposition
 
 The observed violations rule out this revision for qualification. The
@@ -70,7 +78,7 @@ rules out fitting the present bank sizing inside the proposed 0.65 mm²
 macro. The body-junction problem includes auxiliary and logic devices in
 addition to the delivered output switches. A replacement needs an
 integrated, self-biased startup and collapse test, followed by the complete
-D8 and P45 evidence. The four-terminal PFET has no separate
+D8 and P45 evidence. It also needs an output overvoltage limit at high line. The four-terminal PFET has no separate
 n-well/substrate current in the pinned model. A physically supported
 well-current model or measurement remains open for that D8 quantity.
 

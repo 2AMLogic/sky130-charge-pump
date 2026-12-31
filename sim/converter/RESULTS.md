@@ -1,10 +1,79 @@
 # Integrated converter measurements
 
-**The candidate fails the ratified SOA.2 screen at nominal conditions.**
-The positive signed peak is reproducible at two maximum timesteps. The
-held-output diagnostic also finds a gate/source magnitude above SOA.1,
-and auxiliary-pump NMOS devices exceed the SOA.6 reverse-body bound.
+**The candidate fails the ratified SOA.1, SOA.2 and SOA.6 screens.**
+Every one of the 45 points has a forward-biased junction in the first 10 µs.
+Hot, high-line corners reach 6.84 V gate/source, 7.21 V reverse body and a
+6.73 V output peak.
 The block remains at the specification stage.
+
+## P45 fleet runs
+
+These runs follow the nominal records below and supersede their statements that
+no converter fleet result exists. All used the fleet backend with the pinned
+ngspice 47 and SKY130A revision. SOA counts are corners with at least one
+miss. SOA.2 is graded at 0 V. Every observed MOSFET is a 5 V device (SOA.3).
+
+### First 10 µs after enable, 45 points each
+
+No load, 1 nF external, 1.200 V at VREF, 0.25 ns maximum step.
+
+| Initial VOUT | Corners failing SOA.1 / .2 / .6 | Worst forward (V) | Max. gate/source (V) | Max. reverse body (V) | VOUT peak, highest (V) | Corners above 5.20 V |
+|---|---|---:|---:|---:|---:|---:|
+| [0 V](../converter-start-p45-zero-0ma-1nf-half/records/20261231-215507-19c55fb.md) | 22 / 45 / 36 | 0.519 | 6.837 | 7.209 | 6.727 | 13 |
+| [VIN − 0.11 V](../converter-start-p45-below-0ma-1nf-half/records/20261231-220248-3b1efa5.md) | 25 / 45 / 36 | 0.549 | 6.834 | 7.210 | 6.724 | 13 |
+| [VIN − 0.10 V](../converter-start-p45-threshold-0ma-1nf-half/records/20261231-221146-3b1efa5.md) | 25 / 45 / 36 | 0.578 | 6.822 | 7.211 | 6.723 | 13 |
+| [VIN − 0.09 V](../converter-start-p45-above-0ma-1nf-half/records/20261231-225838-3b1efa5.md) | 24 / 45 / 36 | 0.576 | 6.824 | 7.211 | 6.725 | 13 |
+| [VIN + 0.8 V](../converter-start-p45-high-0ma-1nf-half/records/20261231-232334-3b1efa5.md) | 27 / 45 / 36 | 0.602 | 6.812 | 7.211 | 6.697 | 15 |
+| [5.0 V](../converter-start-p45-charged-0ma-1nf-half/records/20261231-223516-3b1efa5.md) | 19 / 45 / 35 | 0.890 | 6.518 | 7.207 | 5.994 | 9 |
+
+[0 V reduction](results/p45-start-zero/conditions.csv) ·
+[other pre-bias and shutdown reductions](results/p45-prebias-off/conditions.csv) ·
+[VIN + 0.8 V reduction](results/p45-prebias-high/conditions.csv)
+(junction, stress and observation CSVs are gzip-compressed beside them).
+
+### Powered shutdown leakage
+
+| Points | Completed | VIN mean draw | Proposed limit | Grade |
+|---|---:|---:|---:|---|
+| [Five processes, 27 °C, 3.30 V](../converter-off-p5/records/20261231-223808-3b1efa5.md) | 5 / 5 | 556.7–625.4 µA | 1 µA | unmet |
+| [125 °C, five processes, three VIN](../converter-off-hot/records/20261231-224941-3b1efa5.md) | 13 / 15 | 436.7–715.8 µA | 5 µA | unmet on completed points; record is `error` |
+
+The two missing hot points (tt at 2.97 V, ss at 3.30 V) were killed by the
+worker's memory limit. No reduction grades that record.
+
+### Full load, 10 mA and 100 nF external
+
+Each process is a separate nine-point record. All four carry an `error`
+verdict because concurrent ngspice processes exceeded the worker's memory.
+The ss slice was refused for fleet capacity, and a one-job-per-point retry
+was refused because its serial time bound exceeds the fleet's one-hour ceiling.
+**14 of 45 points completed.**
+
+| Process | Temperature (°C) | VIN (V) | Mean VOUT (V) | Ripple (mV) |
+|---|---:|---:|---:|---:|
+| ff | -40 | 3.63 | 2.101 | 0.1 |
+| ff | 27 | 3.63 | 2.287 | 0.2 |
+| ff | 125 | 3.63 | 4.977 | 154.0 |
+| fs | -40 | 3.30 | 1.619 | 0.0 |
+| fs | -40 | 3.63 | 1.944 | 0.1 |
+| fs | 27 | 3.63 | 2.180 | 0.2 |
+| fs | 125 | 3.63 | 4.978 | 175.3 |
+| sf | -40 | 3.63 | 2.109 | 0.0 |
+| sf | 27 | 3.30 | 2.036 | 0.2 |
+| sf | 27 | 3.63 | 2.105 | 0.1 |
+| sf | 125 | 3.63 | 2.375 | 0.2 |
+| tt | -40 | 3.63 | 2.012 | 0.0 |
+| tt | 27 | 3.63 | 2.097 | 0.2 |
+| tt | 125 | 3.63 | 4.930 | 1.5 |
+
+Records: [tt](../converter-steady-p45-zero-10ma-100nf/records/20261231-220233-19c55fb.md) ·
+[ff](../converter-steady-p45-zero-10ma-100nf/records/20261231-220620-19c55fb.md) ·
+[fs](../converter-steady-p45-zero-10ma-100nf/records/20261231-222002-19c55fb.md) ·
+[sf](../converter-steady-p45-zero-10ma-100nf/records/20261231-222844-19c55fb.md)
+
+OUT.1 and OUT.2 are unmet on 11 of the 14 completed points. The three in-band
+means are all hot at 3.63 V, and two of those (ff, fs) exceed the 60 mVpp
+OUT.3 target. The other 31 points are unmeasured.
 
 ## First 10 µs after enable at N0
 
@@ -69,12 +138,10 @@ and toolchain verdict. Concurrently generated evidence can set the harness's
 working-tree dirty flag. The hashes identify the measured inputs.
 
 The batch generator produced 45 distinct P45 identities and both S1 R/C
-skews for 10 mA, 100 nF and 1.200 V at VREF. The local submission preflight
-for the harness control stopped at the missing batch provisioner. This
-runtime has no authorized host-native batch submission profile. The request
-inventory records zero fleet submissions and there are no converter fleet
-results to score. The two seeded mismatch populations and their controls
-also remain outstanding.
+skews for 10 mA, 100 nF and 1.200 V at VREF. The first builder runtime had no
+batch submission profile, so that inventory records zero fleet submissions.
+The P45 fleet runs above came later. S1 R/C skews and the two seeded mismatch
+populations with their controls remain outstanding.
 [Batch request inventory](results/request-20261231-180423/inventory.csv)
 
 ## Powered shutdown at nominal input

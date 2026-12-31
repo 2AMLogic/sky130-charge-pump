@@ -514,3 +514,11 @@ def test_off_equilibrium_starts_from_the_natural_free_output_solution():
     assert "ven en 0 0" in deck and "\n.ic " not in deck and "cload vout 0 100n" in deck
     assert "off_vin_mean_draw_a" in tb["measure"] and "off_vin_mean_draw_a" not in tb["checks"]
     assert tb["checks"]["off_kcl_error_a"]["max"] == 1e-9
+
+
+def test_compressed_p45_report_reduces_every_point_and_keeps_the_stress_misses():
+    record, = (SIM / "converter-start-p45-zero-0ma-1nf-half/records").glob("*.md")
+    conditions = reduce_record(record)["conditions"]
+    assert len({r["corner"] for r in conditions}) == len(conditions) == 45
+    assert all(r["forward_violations"] > 0 for r in conditions)
+    assert max(r["vbs_reverse_v"] for r in conditions) > 5.5
