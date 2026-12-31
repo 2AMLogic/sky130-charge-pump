@@ -53,6 +53,15 @@ period near 5 µs is 52.19 ns. The net transfer from the two PMOS branches
 over that cycle is about 363 pC. These are startup samples with a changing
 VOUT. The efficiency and steady-load windows have separate records.
 
+The nominal 100 nF load tests reach steady means of 4.561 V at 5 mA
+and 1.951 V at 10 mA. Their total VIN-to-load efficiencies are 51.30%
+and 28.88%. The free-output shutdown still draws 591.83 µA from VIN.
+With VOUT held at 5 V, the block draws 26.41 µA from the held output in
+powered shutdown and 5.004 µA after VIN collapses. During collapse, the
+well-ready comparator’s output diffusion rises 1.0075 V above its well
+at the end of the 100 ns VIN fall. A correction confined to the main
+switch wells would leave this separate control-circuit violation.
+
 ## Disposition
 
 The observed violations rule out this revision for qualification. The

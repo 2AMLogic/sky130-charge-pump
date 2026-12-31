@@ -142,6 +142,10 @@ The `ibd` readback was +33.388 µA at that sample. This is a separate
 ratified SOA.2 failure inside the well-ready comparator during supply loss.
 [Collapse baseline](../converter-collapse-n0/records/20261231-175302-986c38f.md)
 
+With VIN held at 3.30 V after EN fell, the 5 V output source supplied
+26.410 µA, also above the 1 µA limit. Mean VIN draw was 591.833 µA.
+[Powered hold at 5 V](../converter-hold-n0/records/20261231-180452-31172a8.md)
+
 Grounding both output-switch gates and removing both flying-node pull-downs
 raised the held-pin draw to 91.831 mA. NC-8 is unverified because its
 baseline also exceeded 1 µA. The planted fault’s data do not enter the
