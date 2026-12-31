@@ -71,9 +71,10 @@ DRAIN_MAX_V: float = 10.5
 #: Harness default pending the spec decision record (issue #1): a junction
 #: forward-biased beyond this is a fault.
 JUNCTION_FORWARD_MAX_V: float = 0.3
-#: Reverse bound of every MOSFET body junction (source- and drain-to-body): the
-#: |V_BS| range over which the 5 V models are valid. No gate-oxide bound covers
-#: it, because neither terminal pair includes the gate.
+#: Reverse bound of every MOSFET body junction. Source to body it is the |V_BS|
+#: range over which the 5 V models are valid; drain to body it is an imposed
+#: design screen at the same value (spec/target-spec.md §3.1). No gate-oxide
+#: bound covers it, because neither terminal pair includes the gate.
 BODY_REVERSE_MAX_V: float = 5.5
 
 #: Reverse-voltage rating a ``sky130_fd_pr__diode_*`` model carries in its

@@ -130,16 +130,23 @@ valid [W]. They are not absolute-maximum or stress ratings: no gate-oxide
 reliability limit, no current-density or SOA curve, and no junction
 injection limit is published for any device here. This spec uses model
 validity as the operating ceiling and takes CLAUDE.md's bounds as the row
-values. Their margin to model validity differs by terminal pair:
+values, except where a row says it imposes its own screen. The relation to
+model validity differs by terminal pair:
 
 - `|VDS|` ≤ 10.5 V is 0.5 V inside the 11.0 V endpoint.
 - `|VGS|` ≤ 5.5 V equals the 5.5 V endpoint: no margin.
 - `|VGD|` ≤ 5.5 V is an imposed design limit. The device pages publish no
   validity range for this pair, so no margin can be stated.
+- Source-to-body reverse ≤ 5.5 V equals the 5.5 V `VBS` endpoint: no margin.
+- Drain-to-body reverse ≤ 5.5 V is an imposed design screen. The device pages
+  publish no drain-to-body range. They list `VDS` to 11.0 V separately from
+  `VBS`, and with the source tied to the body that `VDS` range puts the same
+  11.0 V across the drain junction. The `VBS` range therefore does not bound
+  the drain side.
 
-The model-validity
-endpoints are cited second-hand [W] and were not re-read for this record, so
-these margin statements are unverified against the source. The MiM capacitor
+The `VDS`, `VGS` and `VBS` endpoints of the two selected 5 V devices were
+re-read at [W] on 2026-12-31 and match §3.2. The other §3.2 entries are cited
+second-hand. The MiM capacitor
 has no published voltage limit in the installed build; SOA.4 bounds it at the
 device class for review.
 
@@ -221,7 +228,7 @@ B.8 identifies the narrower set rerun with these devices.
 | SOA.3 | any MOSFET in the block | `nfet_g5v0d10v5` or `pfet_g5v0d10v5` only | CLAUDE.md; the checker's `device_family` rule covers the controller too (§3.2) | RATIFIED |
 | SOA.4 | every MiM plate pair | ≤ 5.5 V | proposed; nothing is published (§3.1) | proposed |
 | SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving 0.30 V of drain rise leaves 5.50 − 0.30 = 5.20 V under SOA.1. This allocation sets a target. Measure the actual peak and each device's gate-to-terminal voltages on the same trace (record 0001, D8). | proposed |
-| SOA.6 | reverse bias of every MOSFET body junction, source- and drain-to-body, at every instant | ≤ 5.5 V | the `VBS` model-validity range of §3.2, applied to both diffusions. SOA.1 does not cover these pairs, and this row is tighter than SOA.1 wherever the drain stands more than 5.5 V from the body. The n-well-to-substrate reverse voltage has no published bound here; the hand-written well-precharge probe reports it, the harness checker does not. It stays outside SOA.6 and is proposed. | RATIFIED |
+| SOA.6 | reverse bias of every MOSFET body junction, source- and drain-to-body, at every instant | ≤ 5.5 V | source side: the `VBS` model-validity range of §3.2 [W]; drain side: an imposed design screen at the same value (§3.1). SOA.1 does not cover these pairs, and this row is tighter than SOA.1 wherever the drain stands more than 5.5 V from the body. The n-well-to-substrate reverse voltage has no published bound here; the hand-written well-precharge probe reports it, the harness checker does not. It stays outside SOA.6 and is proposed. | RATIFIED |
 
 For an NMOS junction the p-substrate is the anode and the source or drain
 is the cathode. For a PMOS the p+ source and drain are anodes against the
@@ -245,7 +252,7 @@ Layout latch-up verification is a separate check.
 
 The two CLAUDE.md bounds can be tightened in the harness's `Limits`, never
 relaxed. No tighter device-model limit than CLAUDE.md's was found; the
-tighter *design* limits are SOA.2 and SOA.5. The harness's 0.3 V default
+tighter *design* limits are SOA.2, SOA.5 and the drain side of SOA.6. The harness's 0.3 V default
 for `junction_forward_v` is not the SOA.2 criterion: compare the reported
 signed peaks with 0 V.
 
@@ -509,7 +516,7 @@ checked on 2026-12-30.
 | H | this repository's `sim/README.md` and `sim/harness/soa.py` (PR #5): the grid, the checker's metrics and the bring-up findings |
 | L | sky130A at the open_pdks revision pinned in §2. The combined library `libs.tech/combined/sky130.lib.spice` (sha256 `48de7c67…`) includes the models under `libs.tech/combined/continuous/`. |
 | S | record 0001 Appendix B, especially the committed binned device screens in B.8 |
-| W | SkyWater PDK docs, "Device details": <https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html> — read by `2AMLogic/sky130-gate-driver`'s specification on 2026-12-19 and cited from its §3.2; not re-read for this record |
+| W | SkyWater PDK docs, "Device details": <https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html> — read by `2AMLogic/sky130-gate-driver`'s specification on 2026-12-19 and cited from its §3.2; the two selected 5 V devices' `VDS`, `VGS` and `VBS` ranges re-read on 2026-12-31 |
 | LU | [SkyWater PDK latch-up/ESD criteria](https://skywater-pdk.readthedocs.io/en/main/rules/assumptions.html#latch-up-esd-criteria) |
 | N1 | `2AMLogic/sky130-gate-driver` at `8e5ae8329`: `spec/target-spec.md`, `spec/decision-records/DR-0001-target-spec.md` |
 | N2 | `2AMLogic/sky130-ldo` at `f1bcb7dc3`: `spec/target-spec.md` (the corner-name caveat) |

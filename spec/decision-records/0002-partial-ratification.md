@@ -201,10 +201,24 @@ a bound needs a new record and both reviews.
 
 ## SOA.6 and SOA.1
 
-SOA.6 bounds both diffusions at 5.5 V, the `VBS` model-validity range of
-specification §3.2 and the figure record 0001 D8 uses. It is tighter than
-SOA.1's 10.5 V `VDS` wherever a drain stands more than 5.5 V from the body,
-so a design that meets SOA.1 can still fail SOA.6.
+SOA.6 bounds both diffusions at 5.5 V, the figure record 0001 D8 uses. The
+two sides have different bases (specification §3.1):
+
+- **Source to body:** the `VBS` model-validity range of specification §3.2.
+- **Drain to body:** an imposed design screen. The `VBS` range names the
+  source only, and the `VDS` range (11.0 V) covers a larger drain-to-body
+  voltage with the source tied to the body. No published rating requires
+  5.5 V here.
+
+It is tighter than SOA.1's 10.5 V `VDS` wherever a drain stands more than
+5.5 V from the body, so a design that meets SOA.1 can still fail SOA.6.
+
+The sibling `gf180-charge-pump` splits its comparable screen (HV6 in its
+`spec/hv-variant.md`) by terminal class: on its 10 V devices, source-to-body
+is held at 6.0 V and the drain at 10.0 V. SOA.6 does not follow that split.
+It keeps the single 5.5 V bound that D8 already states, under the operator's
+ruling of 2026-12-31. A drain-class bound would be a relaxation and needs a
+new record and both reviews.
 
 ## Consequences
 
