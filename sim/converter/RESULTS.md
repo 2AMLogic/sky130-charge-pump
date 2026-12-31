@@ -81,3 +81,15 @@ and names it as superseded.
 [NC-8](../converter-nc8-n0/records/20261231-171949-76ae3af.md) ·
 [100 kΩ baseline](../converter-off-load-n0/records/20261231-172248-76ae3af.md) ·
 [NC-7](../converter-nc7-n0/records/20261231-172248-76ae3af.md)
+
+## Harness controls
+
+NC-1 at `tt`, 27 °C and 3.30 V detected all nine expected planted
+device/metric violations beside the smoke deck's known startup violation.
+[Harness verdict](results/nc1-20261231-173125/harness.txt) ·
+[Raw simulator output](results/nc1-20261231-173125/ngspice.txt) ·
+[Composed deck](results/nc1-20261231-173125/tt_27c_3.30v.spice)
+
+NC-2 has an existing normal/sabotaged harness self-test. A new live paired
+corner-sensitivity record is outstanding. The full-converter NC-3 through
+NC-8 benches each have a metric-specific control grade.
