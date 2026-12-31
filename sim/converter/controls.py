@@ -68,7 +68,7 @@ def make(design: str, case: str, grid: str = "n0"):
     if grid in ("p5", "hot") and case != "off":
         raise ValueError("the five-process and hot leakage conditions apply to SD.1")
     metered = []
-    if case == "off-branches":
+    if case in ("off-branches", "off-equilibrium"):
         design, metered = meter_vin(design)
     if case == "nc5":
         _, manifest, deck = testbench(fault_circuit(design, case), prebias="zero", load_ma=10,
@@ -140,6 +140,7 @@ def make(design: str, case: str, grid: str = "n0"):
         else:
             c["off_vin_mean_draw_a"] = {"max": 1e-6, "description": "SD.1 N0 or NC-7 with 100 kohm"}
         description = {
+            "off-equilibrium": "Natural DC equilibrium with EN held low, VOUT free and 100 nF external.",
             "off-branches": "SD.1, signed VIN current at each top-level consumer in the leakage window.",
             "off": "SD.1, free output and 100 nF external.", "discharge": "SD.2, free on-die capacitor.",
             "off-load": "NC-7 baseline, free 100 nF output loaded by 100 kohm.",
@@ -148,6 +149,13 @@ def make(design: str, case: str, grid: str = "n0"):
             "collapse": "SD.2 / NC-8 baseline, loss of VIN with output held at 5 V.",
             "nc8": "NC-8, loss of VIN with output gates grounded and both flying-node pull-downs removed.",
         }[case]
+    if case == "off-equilibrium":
+        deck = replace_one(deck, "ven en 0 pwl(0 0 10n {vdd_val} 200.005u {vdd_val} 200.015u 0)", "ven en 0 0")
+        deck, removed = re.subn(r"(?m)^\.ic v\(vout\)=[^\n]*\n\+ v\(xdut\.xwell\.ag1\)=[^\n]*\n", "", deck)
+        if removed != 1:
+            raise ValueError("expected the free-start initial conditions")
+        del manifest["measure"]["well_at_enable_v"]
+        del manifest["checks"]["off_vin_mean_draw_a"]
     if grid != "n0":
         manifest.update(corners=["mos"])
         if grid == "p5":
@@ -169,7 +177,7 @@ def make(design: str, case: str, grid: str = "n0"):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=["nc5", "off", "off-branches", "off-load", "nc7", "discharge", "hold", "collapse", "nc8"])
+    parser.add_argument("case", choices=["nc5", "off", "off-branches", "off-equilibrium", "off-load", "nc7", "discharge", "hold", "collapse", "nc8"])
     parser.add_argument("--grid", choices=["n0", "p5", "hot", "p45"], default="n0")
     args = parser.parse_args()
     slug, manifest, deck = make((SIM.parent / "design/charge_pump.spice").read_text(), args.case, args.grid)

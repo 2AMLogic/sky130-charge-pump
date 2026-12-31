@@ -504,3 +504,12 @@ def test_old_inrush_measurement_cannot_verify_nc4():
     row = next(r for r in control_rows(result) if r["control"] == "NC-4")
     assert "inrush_100ns_a" not in json.loads(row["baseline_values"])
     assert row["grade"].startswith("unverified")
+
+
+def test_off_equilibrium_starts_from_the_natural_free_output_solution():
+    from converter.controls import make
+    slug, tb, deck = make(CIRCUIT.read_text(), "off-equilibrium")
+    assert load(SIM / slug).captured_netlist().decode() == deck
+    assert "ven en 0 0" in deck and "\n.ic " not in deck and "cload vout 0 100n" in deck
+    assert "off_vin_mean_draw_a" in tb["measure"] and "off_vin_mean_draw_a" not in tb["checks"]
+    assert tb["checks"]["off_kcl_error_a"]["max"] == 1e-9
