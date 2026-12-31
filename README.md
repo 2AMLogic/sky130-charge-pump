@@ -58,8 +58,9 @@ using sky130, not just this repo.
 Record 0002 submits the input supply and reference conditions (IN.1, IN.3)
 and device screens (SOA.1–3, SOA.6) for ratification. They bind on merge.
 Output, efficiency, settling, shutdown, peak-output and area targets remain
-proposed. Every block compliance grade remains **unmet**, and the recorded
-well-selector misses of SOA.1, SOA.2 and SOA.6 stand (issues #34 and #3).
+proposed. Every block compliance grade remains **unmet**. The recorded
+SOA.1, SOA.2 and SOA.6 misses come from ideal-capacitor well-selector
+fragments (issues #34 and #3).
 [Ratification scope](spec/decision-records/0002-partial-ratification.md) ·
 [Target specification](spec/target-spec.md)
 

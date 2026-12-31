@@ -91,9 +91,18 @@ def test_report_rejects_unusable_p45_evidence(tmp_path, monkeypatch, replace_pro
     ("collapse", "20261229-201800-07effcc",
      {"xsw1_pump": 45, "xpc2_pump": 45, "xcl0_pump": 45, "xcl1_pump": 15, "xrn0_pump": 0}),
 ])
-def test_recorded_soa6_failures(scenario, record, failures):
+def test_recorded_soa6_failures_with_ideal_auxiliary_flying_capacitors(scenario, record, failures):
     snapshot = SIM / f"well-{scenario}" / "netlist-snapshots" / f"{record}.spice"
-    assert failures.keys() <= soa.inventory(snapshot.read_text()).mos.keys()
+    netlist = snapshot.read_text()
+    capacitors = [line.split() for line in netlist.splitlines() if line.startswith("c")]
+    assert ["cpu1_pump", "p1_pump", "db_pump", "1p"] in capacitors
+    assert ["cpu2_pump", "p2_pump", "dc_pump", "1p"] in capacitors
+    flying_nodes = {"p1_pump", "db_pump", "p2_pump", "dc_pump"}
+    for _, a, b, *_ in capacitors:
+        if "0" in (a, b):
+            assert flying_nodes.isdisjoint((a, b))
+
+    assert failures.keys() <= soa.inventory(netlist).mos.keys()
     _, rows = report.load_scenario(scenario, record)
     for device, failed in failures.items():
         found = [row for row in rows if row.startswith(f"| {device} |")]
@@ -113,12 +122,14 @@ def test_restart_only_report_leaves_pump_untested(tmp_path, monkeypatch):
     restart, verdict = summary.split("## Verdict")
     assert "**Not simulated in this scenario: pump.**" in restart
     assert "| pump |" not in restart
+    assert "| candidate-well junction pass |" in restart
+    assert "| candidate-well junctions <= 0 V |" in verdict
     assert "SOA.6 passes for every MOSFET at all 45 corners." in restart
     assert ",pump," not in (report.RESULTS / "restart.csv").read_text()
     assert f"| pump | {gen.CANDIDATES['pump']} | untested | untested | untested |" in verdict
     assert f"| hold | {gen.CANDIDATES['hold']} | **fail** | pass | pass |" in verdict
-    assert "**No selector tried meets both limits.**" in verdict
-    assert "Meets both limits: pump" not in verdict
+    assert "**No selector tried meets both well-bias limits.**" in verdict
+    assert "Meets both well-bias limits: pump" not in verdict
 
 
 @pytest.mark.parametrize("metric", ["served_vgs_vgd_max", "served_vds_max"])

@@ -99,10 +99,11 @@ Not done:
   ([sim/README.md](sim/README.md#the-batch-backend)). Issue #3 runs the
   converter through it.
 - **Resolve well bias (#34).** The bring-up doubler forward-biases its PMOS
-  well junctions until the output charges. Every selector tested failed the
-  0 V limit at all 45 start-up corners
-  ([results](sim/well-bias/results/summary.md)). Issue #3 must audit the
-  implemented well circuit through every D8 state.
+  well junctions until the output charges. Every selector in the
+  ideal-capacitor fragment bench failed the 0 V candidate-well check at all
+  45 start-up corners. Issue #3 must audit the implemented well circuit
+  through every D8 state with D7 parasitics.
+  [Selector results](sim/well-bias/results/summary.md)
 
 ## Later
 

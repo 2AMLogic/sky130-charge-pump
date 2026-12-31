@@ -42,10 +42,12 @@ grade belong to proposed rows, and mismatch Monte Carlo stays proposed.
 ### Decisions of record 0001
 
 - **D1**, the 2:1 conversion ratio.
-- **D7, accounting rule only**: every simulation carries both flying-capacitor
-  parasitics, and extraction replaces the assumed ratios after layout. The
-  numeric budgets (α_bp ≤ 0.015, α_fn ≤ 0.01) are sizing inputs and stay
-  proposed.
+- **D7, accounting rule only.** Every simulation used to verify the complete
+  converter's performance or stress includes bottom-plate-to-`VSS` and
+  flying-node-to-`VSS` parasitics for each flying capacitor, including those
+  in any auxiliary pump. Use explicit estimates before layout and extracted
+  capacitances after layout. The numeric budgets (α_bp ≤ 0.015, α_fn ≤ 0.01)
+  are sizing inputs and stay proposed.
 - **D8**, the states and metrics of the terminal-stress audit, for the
   ratified SOA rows. Its metrics and bounds are unchanged, including
   `vbs_reverse` and `vbd_reverse` ≤ 5.5 V on every MOSFET.
@@ -162,11 +164,19 @@ Traceability of the sizing inputs:
 - **Switch charge.** `sim/device-char/` measures 7.13 fC/µm of PMOS gate
   charge to 5 V at `tt` 27 °C (`VBS` = 0), below the 7.7 fC/µm that D6's
   constant capacitance implies. The sizing does not credit this.
-- **Well bias.** The [selector results](../../sim/well-bias/results/summary.md)
-  show 0/45 junction passes for every candidate in each scenario it ran.
-  Start-up and collapse cover all five candidates. Restart omits `pump`.
-  The bench uses prescribed ideal waveforms and lacks a steady-state record.
-  D3 remains open.
+- **Well bias.** The selector fragments use prescribed ideal waveforms and
+  record 0/45 candidate-well junction passes for every candidate in each
+  scenario it ran. In the frozen start-up and collapse decks, `cpu1_pump`
+  and `cpu2_pump` are ideal 1 pF capacitors with neither D7 parasitic. The
+  reported peaks describe those decks. Start-up and collapse cover all five
+  candidates. Restart omits `pump`, and steady state has no record. D3
+  remains open. [Selector results](../../sim/well-bias/results/summary.md) ·
+  [Start-up deck](../../sim/well-startup/netlist-snapshots/20261229-202408-07effcc.spice) ·
+  [Collapse deck](../../sim/well-collapse/netlist-snapshots/20261229-201800-07effcc.spice)
+- **Delivery probe.** Record 0001 B.9 includes both D7 parasitics on each
+  main flying capacitor. Its held output, ideal drives and separate well
+  supply limit it to delivery and stress characterization of that fragment.
+  [B.9 deck](../../sim/probes/spec-0001/well-delivery.spice)
 
 ## Risks and recorded failures
 
@@ -181,8 +191,8 @@ These supersede no evidence in record 0001.
 | SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.5–B.7); B.9 control +149.2 mV | circuit-fragment probes |
 | Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
 | EFF.1 with routing under the plates | 53.76 % at 5 mA with α_bp = 4.616 % | analytical model at a test-plate ratio |
-| SOA.6, `pump` selector | **Eight of 27 MOSFETs** exceed 5.5 V at one or more corners in each of start-up and collapse. The other 19 pass all 45 corners in both scenarios. The largest peak is 7.281 V. See the [per-device corner counts](../../sim/well-bias/results/summary.md). | circuit-fragment probes |
-| SOA.1, `pump` selector | **misses**: `VGS` up to 6.985 V; 7/45 start-up and 0/45 collapse corners pass | circuit-fragment probes |
+| SOA.6, `pump` selector | **Eight of 27 MOSFETs** exceed 5.5 V at one or more corners in each of start-up and collapse. The other 19 pass all 45 corners in both scenarios. The largest peak is 7.281 V. See the [per-device corner counts](../../sim/well-bias/results/summary.md). | ideal-capacitor selector fragments |
+| SOA.1, `pump` selector | **misses**: `VGS` up to 6.985 V; 7/45 start-up and 0/45 collapse corners pass | ideal-capacitor selector fragments |
 | `VREF` power | excluded from EFF.1 under a 20 µW budget that no ratified row bounds | definition |
 | AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
 | 15 mA stretch | needs 0.812 / 1.043 V of transfer drive, cap 0.75 V | analytical model |

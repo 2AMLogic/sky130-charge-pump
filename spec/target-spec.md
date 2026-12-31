@@ -82,8 +82,16 @@ grade (§7 item 6).
 — the pin `sim/toolchain.json` checks — through
 `libs.tech/combined/sky130.lib.spice` (file sha256 `48de7c67…`), ngspice 47 or
 later. A record names the library section and the `SOURCES` line it ran
-against. Every run includes both the bottom-plate and flying-node parasitics
-of each flying capacitor (D7).
+against.
+
+**Flying-capacitor parasitics (D7).** Every simulation used to verify the
+complete converter's performance or stress includes bottom-plate-to-`VSS`
+and flying-node-to-`VSS` parasitics for each flying capacitor, including those
+in any auxiliary pump. Use explicit estimates before layout and extracted
+capacitances after layout. The B.9 delivery fragment includes both parasitics
+on each main flying capacitor. The recorded `pump` start-up and collapse
+fragments use prescribed waveforms and ideal auxiliary flying capacitors.
+[Record 0002](decision-records/0002-partial-ratification.md#decisions-of-record-0001)
 
 **Evaluation.** Unless a row says otherwise:
 
@@ -236,10 +244,12 @@ n-well, which is also the cathode of the well-to-substrate junction.
 Both diffusions share the SOA.6 bound, so the grade does not depend on which
 terminal is acting as the source.
 
-**Recorded misses.** The tested well-bias selectors miss SOA.2 (every
-candidate), and the `pump` candidate also misses SOA.1 and SOA.6
-([results](../sim/well-bias/results/summary.md)). The limits stand. Issues #34
-(well bias) and #3 (converter schematic) track the repairs.
+**Recorded misses.** In the ideal-capacitor well-selector fragments, every
+candidate has forward bias on its candidate well and misses SOA.2. The
+`pump` candidate also misses SOA.1 and SOA.6. The limits stand. Issues #34
+(well bias) and #3 (converter schematic) track the repairs. The complete
+converter still requires the §6 audit with D7 parasitics.
+[Selector results](../sim/well-bias/results/summary.md)
 
 Keep each SOA.2 signed peak with its associated current. The 0 V bound
 prevents operating the body or well junction in the injection direction
