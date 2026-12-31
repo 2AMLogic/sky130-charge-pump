@@ -103,6 +103,11 @@ microsecond. [Recorded observer comparison](results/inrush-20261231-1831/compari
 [First settling attempt](../converter-settling-n0-zero-0ma-1nf/records/20261231-175252-986c38f.md) ·
 [First hard-start attempt](../converter-nc4-n0-zero-0ma-1nf/records/20261231-175332-986c38f.md)
 
+The matching hard-start run using the cumulative observer was stopped
+after its calibration failed. Its record carries an error and contributes
+zero graded points. The corrected startup pair uses a 0.25 ns maximum step.
+[Superseded hard-start observer](../converter-nc4-n0-zero-0ma-1nf/records/20261231-180653-3d59e6e.md)
+
 Two baseline launchers stopped before ngspice returned when the local queue
 was reordered. Their frozen inputs and incomplete markers have no numerical
 result. [Divider baseline attempt](../converter-nc6-active-n0/corners/20261231-182033-7f74a2a/INCOMPLETE) ·
