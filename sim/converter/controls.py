@@ -17,6 +17,26 @@ def replace_one(text: str, before: str, after: str) -> str:
     return text.replace(before, after)
 
 
+def meter_vin(design: str):
+    """Place a zero-volt ammeter at each distinct top-level VIN consumer."""
+    top = re.search(r"(?ims)^\.subckt charge_pump [^\n]+\n(.*?)^\.ends\b", design)
+    if not top:
+        raise ValueError("top-level charge_pump subcircuit missing")
+    body = top.group(1)
+    names, lines = [], []
+    for line in body.splitlines():
+        fields = line.split()
+        if fields and fields[0][0].lower() in ("x", "c", "r") and "VIN" in fields[1:]:
+            name = fields[0].lower()
+            names.append(name)
+            lines.append(f"Vmeter_{name} VIN feed_{name} 0")
+            line = re.sub(r"\bVIN\b", "feed_" + name, line)
+        lines.append(line)
+    if not names:
+        raise ValueError("no VIN ports were metered")
+    return replace_one(design, body, "\n".join(lines) + "\n"), names
+
+
 def fault_circuit(design: str, control: str | None) -> str:
     """Edit only the specified instance(s) in a diagnostic netlist copy."""
     if control is None:
@@ -47,6 +67,9 @@ def make(design: str, case: str, grid: str = "n0"):
         raise ValueError("negative controls use the specified N0 point")
     if grid in ("p5", "hot") and case != "off":
         raise ValueError("the five-process and hot leakage conditions apply to SD.1")
+    metered = []
+    if case == "off-branches":
+        design, metered = meter_vin(design)
     if case == "nc5":
         _, manifest, deck = testbench(fault_circuit(design, case), prebias="zero", load_ma=10,
                                       external_nf=100, half=False, grid="n0", case="steady", reference_mv=1200)
@@ -94,6 +117,15 @@ def make(design: str, case: str, grid: str = "n0"):
             return f"({q}[{last}] - {q}[{first}])/{duration}"
         m.update(off_vin_mean_draw_a=mean("-i(vin)"), off_out_mean_v=mean("v(vout)"),
                  off_reference_mean_draw_w=mean("-i(vreference)*v(vref)"))
+        if metered:
+            branches = [f"i(v.xdut.vmeter_{name})" for name in metered]
+            deck += "\n".join(".save " + branch for branch in branches) + "\n"
+            for name, branch in zip(metered, branches):
+                m[f"off_feed_{name}_a"] = mean(branch)
+            residual = "i(vin) + " + " + ".join(branches)
+            m["off_kcl_error_a"] = f"abs({mean(residual)})"
+            c["off_kcl_error_a"] = {"max": 1e-9, "description": "sum the VIN feeds against pin draw"}
+            manifest["netlist_provenance"] = "schematic (zero-volt VIN current probes)"
         if hold:
             m["off_output_mean_draw_a"] = mean("-i(vhold)")
             c["off_output_mean_draw_a"] = {"min": -1e-6, "max": 1e-6, "description": "SD.2 held-output current"}
@@ -108,6 +140,7 @@ def make(design: str, case: str, grid: str = "n0"):
         else:
             c["off_vin_mean_draw_a"] = {"max": 1e-6, "description": "SD.1 N0 or NC-7 with 100 kohm"}
         description = {
+            "off-branches": "SD.1, signed VIN current at each top-level consumer in the leakage window.",
             "off": "SD.1, free output and 100 nF external.", "discharge": "SD.2, free on-die capacitor.",
             "off-load": "NC-7 baseline, free 100 nF output loaded by 100 kohm.",
             "nc7": "NC-7, precharge gate held at 5 V with 100 kohm external load.",
@@ -136,7 +169,7 @@ def make(design: str, case: str, grid: str = "n0"):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", choices=["nc5", "off", "off-load", "nc7", "discharge", "hold", "collapse", "nc8"])
+    parser.add_argument("case", choices=["nc5", "off", "off-branches", "off-load", "nc7", "discharge", "hold", "collapse", "nc8"])
     parser.add_argument("--grid", choices=["n0", "p5", "hot", "p45"], default="n0")
     args = parser.parse_args()
     slug, manifest, deck = make((SIM.parent / "design/charge_pump.spice").read_text(), args.case, args.grid)

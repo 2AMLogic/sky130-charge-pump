@@ -448,3 +448,17 @@ def test_higher_capacitance_startup_is_measured_without_the_one_nf_limits(load):
     assert slug.endswith("100nf") and "cload vout 0 100n" in deck
     for k in ("inrush_100ns_a", "overshoot_excess_v", "settle_upper_s", "ending_in_band"):
         assert k in tb["measure"] and k not in tb["checks"]
+
+
+def test_shutdown_supply_accounting_keeps_each_consumers_vin_pins_together():
+    from converter.controls import make
+    slug, tb, deck = make(CIRCUIT.read_text(), "off-branches")
+    assert load(SIM / slug).captured_netlist().decode() == deck
+    assert "xcontrol feed_xcontrol VSS" in deck
+    assert "Xhead vhi head_gate feed_xhead feed_xhead " in deck
+    assert "Vmeter_xhead VIN feed_xhead 0" in deck
+    measured = [k for k in tb["measure"] if k.startswith("off_feed_")]
+    assert len(measured) == deck.count(".save i(v.xdut.vmeter_")
+    assert len(measured) >= 8
+    assert all("1100.01u" in tb["measure"][k] for k in measured)
+    assert tb["checks"]["off_kcl_error_a"]["max"] == 1e-9
