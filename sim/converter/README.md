@@ -24,7 +24,12 @@ python3 -m harness.cli run converter-steady-p45-zero-10ma-100nf --backend batch 
 ```
 
 The fleet command requires an authorized submitter with the batch provisioner.
-Choose `--grid s1rc` for the two R/C skews. `--reference-mv` accepts 1188,
+The [full-load P45 input](../converter-steady-p45-zero-10ma-100nf/testbench/tb.json)
+and [S1 R/C input](../converter-steady-s1rc-zero-10ma-100nf/testbench/tb.json)
+have generated batch requests for 45 and two unique points respectively.
+[Request inventory](results/request-20261231-180423/inventory.csv)
+Choose `--grid s1rc` for the two R/C skews. For a recorded subset,
+include `--subset-reason 'Two required S1 R/C skews'` on the batch run. `--reference-mv` accepts 1188,
 1200 and 1212. The output capacitor and source impedance are independent
 of the reference setting. Steady windows run from 200.005 to 300.005 µs,
 measured from the half-VIN crossing of the 10 ns enable edge. A disconnected
