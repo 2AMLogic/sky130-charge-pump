@@ -30,9 +30,10 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Specification phase.** Device, charge-delivery and well-selector probes
-have recorded results. The complete converter has yet to be designed,
-verified or taped out.
+**Specification phase.** The five-port converter has a transistor-level
+candidate. Its nominal startup records show forward-biased junctions and
+excess reverse body voltage. Full-corner qualification remains open.
+[Schematic and sizing](design/README.md) · [Measured conditions](sim/converter/RESULTS.md)
 
 The graded T1 evidence checklist is
 [`signoff/t1-report.json`](signoff/t1-report.json): 1 of 11 items met (item 10,
@@ -58,9 +59,8 @@ using sky130, not just this repo.
 Record 0002 submits the input supply and reference conditions (IN.1, IN.3)
 and device screens (SOA.1–3, SOA.6) for ratification. They bind on merge.
 Output, efficiency, settling, shutdown, peak-output and area targets remain
-proposed. Every block compliance grade remains **unmet**. The recorded
-SOA.1, SOA.2 and SOA.6 misses come from ideal-capacitor well-selector
-fragments (issues #34 and #3).
+proposed. Every block compliance grade remains **unmet**. The standalone well-selector fragments and the integrated candidate have
+separate device-stress records (issues #34 and #3).
 [Ratification scope](spec/decision-records/0002-partial-ratification.md) ·
 [Target specification](spec/target-spec.md)
 

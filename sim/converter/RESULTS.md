@@ -1,0 +1,83 @@
+# Integrated converter measurements
+
+**The candidate fails the ratified SOA.2 screen at nominal conditions.**
+The positive signed peak is reproducible at two maximum timesteps. The
+held-output diagnostic also finds a gate/source magnitude above SOA.1,
+and auxiliary-pump NMOS devices exceed the SOA.6 reverse-body bound.
+The block remains at the specification stage.
+
+## First 10 µs after enable at N0
+
+The freely moving output has 100 pF on die and 1 nF external, with zero
+external load and VREF at 1.200 V. These measurements cover startup through
+10 µs. ST.1 has a longer observation window.
+
+| Initial VOUT | Maximum step | Well at half VIN on EN | VOUT at 10 µs | VOUT peak | Worst anode − cathode | Junctions above 0 V / observed |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 V | 0.5 ns | 1.87316 V | 5.07256 V | 5.10953 V | +0.254014 V | 28 / 376 |
+| 0 V | 0.25 ns | 1.87309 V | 5.09365 V | 5.11021 V | +0.268428 V | 27 / 376 |
+| 5 V | 0.25 ns | 5.00063 V | 5.07156 V | 5.07156 V | +0.104194 V | 13 / 376 |
+
+The peak on the tighter cold start occurs at 5.750585 µs on
+`xdut.xleg1.x_na` from substrate to source. The BSIM4 `ibs` branch reads
++17.18 pA at that sample. The same node also serves as the drain of the
+lower stacked NMOS. With 5 V prebias the worst peak occurs in the auxiliary
+plate driver at 0.518044 µs. The inventory contains 151 MOSFETs and
+376 signed junction measurements, of which 74 n-well/substrate currents
+lack a corresponding branch in the four-terminal device model.
+
+[Cold start, 0.5 ns](../converter-start-n0-zero-0ma-1nf/records/20261231-171404-7de0305.md) ·
+[Cold start, 0.25 ns](../converter-start-n0-zero-0ma-1nf-half/records/20261231-171404-7de0305.md) ·
+[5 V restart](../converter-start-n0-charged-0ma-1nf-half/records/20261231-171404-7de0305.md)
+
+## Handoff and held-output diagnostics
+
+With a freely moving 100 nF output and 10 mA load, the first admitted
+main-switch transfer over 1 mA occurs at 3.412474 µs. The well is at
+5.31176 V, the two flying nodes are at 2.38193 V and 3.75714 V, and the
+precharge path still contributes 26.494 mA. The well reservoir has acquired
+1.037 nC since the initial solution. One measured clock cycle after 5 µs
+lasts 52.191 ns. The legs deliver net charges of 176.86 pC and 186.39 pC
+during that cycle. VOUT reaches 1.84488 V by 10 µs in this loaded startup.
+[Loaded handoff](../converter-handoff-n0-loaded/records/20261231-172806-5b30d80.md)
+
+| Held VOUT | Minimum precharge branch current | Peak total draw from held output source | Admitted transfer above 1 mA | Max. gate/source magnitude |
+|---|---:|---:|---|---:|
+| 4.10 V | −6.834 nA | 8.728 mA | observed | 5.52730 V |
+| 5.00 V | −4.033 nA | 57.08 µA | absent through 10 µs | 5.44994 V |
+
+The precharge ammeter measures positive current toward VOUT. The held-pin
+current includes all paths connected to the externally held output. The
+`delivery_seen` flag excludes a fallback final sample when no delivery
+crossing exists.
+[4.10 V held](../converter-handoff-n0-held-high/records/20261231-172806-5b30d80.md) ·
+[5.00 V held](../converter-handoff-n0-held-5v/records/20261231-172806-5b30d80.md)
+
+## Provenance
+
+The circuits were exported from xschem 3.4.7, with ngspice 47, Gear
+integration, the KLU solver, and SKY130A `SOURCES` line
+`open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`. The combined
+`libs.tech/combined/sky130.lib.spice` SHA-256 is
+`48de7c677e2c6e7d09b2559279de9f818be71010a4aa933d728eb4db3b133c84`.
+Each record carries its own frozen manifest and netlist hashes, PVT identity
+and toolchain verdict. Concurrently generated evidence can set the harness's
+working-tree dirty flag. The hashes identify the measured inputs.
+
+## Powered shutdown at nominal input
+
+After 200 µs of enabled operation into a free 100 nF external capacitor,
+EN fell in 10 ns. The final 100 µs of the following 1 ms had **591.833 µA**
+mean VIN draw. This misses the proposed SD.1 limit of 1 µA at N0. Mean VOUT
+in that interval was 4.71438 V. SD.2 discharge uses a different load.
+[Free nominal shutdown](../converter-off-n0/records/20261231-171949-76ae3af.md)
+
+Five earlier supplementary attempts ended with simulator interruption during
+local memory pressure and carry an error verdict. They contribute zero
+completed conditions. Any repeated experiment retains the earlier bundle
+and names it as superseded.
+[NC-5](../converter-nc5-n0/records/20261231-171949-76ae3af.md) ·
+[VIN collapse](../converter-collapse-n0/records/20261231-171949-76ae3af.md) ·
+[NC-8](../converter-nc8-n0/records/20261231-171949-76ae3af.md) ·
+[100 kΩ baseline](../converter-off-load-n0/records/20261231-172248-76ae3af.md) ·
+[NC-7](../converter-nc7-n0/records/20261231-172248-76ae3af.md)
