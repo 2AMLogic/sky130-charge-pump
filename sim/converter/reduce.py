@@ -1,10 +1,11 @@
-"""Reduce finished local converter records using their frozen inputs and raw logs."""
+"""Reduce finished converter records using their frozen inputs and raw logs."""
 from __future__ import annotations
 
 import argparse
 from collections import Counter
 import csv
 from io import StringIO
+import json
 import math
 from pathlib import Path
 import re
@@ -13,7 +14,8 @@ import sys
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
 from converter.audit import junctions
-from harness import charge_pump, corners, runner, soa, testbench
+from converter.grade_controls import grade
+from harness import batch, charge_pump, corners, report as harness_report, runner, soa, testbench
 
 
 def checked_values(log: str, expected: set[str]) -> dict[str, float]:
@@ -48,7 +50,7 @@ def point_rows(tb, pairs, identity, values):
         if not math.isclose(voltage, peaks[j.device][j.metric], rel_tol=2e-9, abs_tol=0):
             raise ValueError(f"{key}: pair extrema disagree with instrumented junction")
         junction_rows.append({
-            **identity, "device": j.device, "metric": j.metric, "anode": j.anode, "cathode": j.cathode,
+            **identity, "row": "SOA.2", "status": "ratified", "device": j.device, "metric": j.metric, "anode": j.anode, "cathode": j.cathode,
             "peak_v": voltage, "time_s": at, "current_a": values[key + "_current_a"] if j.branch else "",
             "branch": j.branch or "not modeled", "grade": "met" if voltage <= 0 else "unmet",
         })
@@ -70,7 +72,58 @@ def point_rows(tb, pairs, identity, values):
         stress.append({**identity, "device": dev.name, "model": dev.model, "metric": "plate",
                        "value_v": peaks[dev.name]["plate"], "limit_v": 5.5,
                        "grade": "met" if peaks[dev.name]["plate"] <= 5.5 else "unmet"})
+    for dev in pairs.inventory.diodes.values():
+        value, limit = peaks[dev.name]["vr"], soa.diode_rating_v(dev.model)
+        stress.append({**identity, "device": dev.name, "model": dev.model, "metric": "vr",
+                       "value_v": value, "limit_v": limit, "grade": "met" if value <= limit else "unmet"})
+    for item in stress:
+        metric = item["metric"]
+        if metric in ("vgs", "vgd", "vds"):
+            item.update(row="SOA.1", status="ratified")
+        elif metric in ("vbs_reverse", "vbd_reverse"):
+            item.update(row="SOA.6", status="ratified")
+        elif metric == "plate":
+            item.update(row="SOA.4", status="proposed")
+        else:
+            item.update(row=metric, status="characterization")
     return junction_rows, stress
+
+
+def batch_values(tb, points, report):
+    if report.get("status") != "pass":
+        raise ValueError("batch simulator report did not complete successfully")
+    for row in report.get("corners", []):
+        if row.get("engine_exit_code") != 0 or row.get("engine_killed_by_signal"):
+            raise ValueError("missing successful simulator exit")
+        names = [m.get("name") for m in row.get("measurements", [])]
+        if len(set(names)) != len(names):
+            raise ValueError("repeated batch measurement")
+        if any(m.get("status") != "pass" for m in row.get("measurements", [])):
+            raise ValueError("batch measurement was not usable")
+    results = batch.results_from_report(tb, points, report)
+    coverage = harness_report.reconcile_results(points, results)
+    if not coverage["complete"]:
+        raise ValueError("; ".join(coverage["problems"]))
+    for result in results:
+        if result.status != "ok":
+            raise ValueError(f"{result.point.corner_id}: {result.message}")
+    return {r.point.corner_id: r.measurements for r in results}
+
+
+def recorded_values(tb, points, bundle):
+    report_path = bundle / batch.REPORT_NAME
+    if report_path.is_file():
+        return batch_values(tb, points, batch.read_json(report_path))
+    if {p.stem for p in bundle.glob("*.log")} != {p.corner_id for p in points}:
+        raise ValueError(f"{bundle}: raw corner inventory differs from the frozen manifest")
+    found = {}
+    for point in points:
+        corner = point.corner_id
+        deck = (bundle / (corner + ".spice")).read_text()
+        if f"* {tb.name} @ {corner} " not in deck:
+            raise ValueError(f"{bundle}: deck corner mismatch")
+        found[corner] = checked_values((bundle / (corner + ".log")).read_text(), set(tb.measure))
+    return found
 
 
 def reduce_record(record: Path):
@@ -94,20 +147,31 @@ def reduce_record(record: Path):
         raise ValueError(f"{record}: incomplete simulator results")
     if "Toolchain pins: **satisfied**" not in report:
         raise ValueError(f"{record}: missing pinned environment")
-    if {p.stem for p in bundle.glob("*.log")} != {p.corner_id for p in points}:
-        raise ValueError(f"{record}: raw corner inventory differs from the frozen manifest")
-    results = {name: [] for name in ("junctions", "stress", "observations")}
+    measurements = recorded_values(tb, points, bundle)
+    results = {name: [] for name in ("junctions", "stress", "observations", "conditions")}
     for point in points:
         corner = point.corner_id
-        deck = (bundle / (corner + ".spice")).read_text()
-        if f"* {tb.name} @ {corner} " not in deck:
-            raise ValueError(f"{record}: deck corner mismatch")
-        values = checked_values((bundle / (corner + ".log")).read_text(), set(tb.measure))
+        values = measurements[corner]
         ident = {"experiment": tb.name, "record": record.stem, "corner": corner}
         jr, stress = point_rows(tb, pairs, ident, values)
         results["junctions"].extend(jr)
         results["stress"].extend(stress)
-        for name in tb.measure:
+        worst = max(jr, key=lambda row: row["peak_v"])
+        summary = {
+            **ident, "mos": len(pairs.inventory.mos), "junctions": len(jr),
+            "forward_violations": sum(row["peak_v"] > 0 for row in jr),
+            "unmodeled_well_currents": sum(row["branch"] == "not modeled" for row in jr),
+            "worst_forward_v": worst["peak_v"], "device": worst["device"],
+            "junction": worst["metric"], "at_s": worst["time_s"], "current_a": worst["current_a"],
+        }
+        for metric in ("vgs", "vgd", "vds", "vbs_reverse", "vbd_reverse", "well_reverse", "plate"):
+            selected = [row for row in stress if row["metric"] == metric]
+            summary[metric + "_v"] = max((r["value_v"] for r in selected), default="")
+        results["conditions"].append(summary)
+        if "vin_charge_c" in values:
+            energy = values["vin_charge_c"] * values["vin_mean_v"]
+            values.update(vin_energy_j=energy, vin_mean_draw_w=energy / values["window_s"])
+        for name in values:
             if name.startswith(("xdut_", "soa_p")):
                 continue
             value = values[name]
@@ -120,6 +184,42 @@ def reduce_record(record: Path):
     return results
 
 
+def control_rows(collected):
+    """Compare completed, matched point identities on the section 6 quantities."""
+    runs = {}
+    for row in collected["observations"]:
+        key = row["experiment"], row["corner"]
+        runs.setdefault(key, {"record": row["record"]})[row["metric"]] = row["value"]
+    for row in collected["junctions"]:
+        if row["device"] == "xdut.xleg1.xout" and row["metric"] == "vbs_forward":
+            run = runs[row["experiment"], row["corner"]]
+            run["xdut_xleg1_xout_vbs_forward"] = row["peak_v"]
+            run["xdut_xleg1_xout_vbs_forward_at_s"] = row["time_s"]
+    n0 = "tt_27c_3.30v"
+    cases = [
+        ("NC-3", "nc3-active-s4", "nc3-s4", "ff_-40c_3.63v", ("out_mean_v", "out_peak_v")),
+        ("NC-4", "settling-n0-zero-0ma-1nf", "nc4-n0-zero-0ma-1nf", n0,
+         ("f1_min_v", "f2_min_v", "inrush_100ns_a")),
+        ("NC-5", "steady-n0-zero-10ma-100nf", "nc5-n0", n0,
+         ("xdut_xleg1_xout_vbs_forward", "xdut_xleg1_xout_vbs_forward_at_s")),
+        ("NC-6", "nc6-active-n0", "nc6-n0", n0, ("out_mean_v",)),
+        ("NC-7", "off-load-n0", "nc7-n0", n0, ("off_vin_mean_draw_a", "off_out_mean_v")),
+        ("NC-8", "collapse-n0", "nc8-n0", n0, ("off_output_mean_draw_a",)),
+    ]
+    rows = []
+    for control, healthy, mutant, corner, metrics in cases:
+        baseline = runs.get(("converter-" + healthy, corner), {})
+        fault = runs.get(("converter-" + mutant, corner), {})
+        rows.append({
+            "control": control, "corner": corner, "baseline": healthy, "baseline_record": baseline.get("record", ""),
+            "baseline_values": json.dumps({k: baseline[k] for k in metrics if k in baseline}),
+            "fault": mutant, "fault_record": fault.get("record", ""),
+            "fault_values": json.dumps({k: fault[k] for k in metrics if k in fault}),
+            "grade": grade(control, baseline=baseline, fault=fault),
+        })
+    return rows
+
+
 def reduced_text(records: list[Path]) -> dict[str, str]:
     collected = {}
     seen = set()
@@ -130,6 +230,7 @@ def reduced_text(records: list[Path]) -> dict[str, str]:
         seen.add(experiment)
         for name, rows in reduce_record(record).items():
             collected.setdefault(name, []).extend(rows)
+    collected["controls"] = control_rows(collected)
     outputs = {}
     for name, rows in collected.items():
         buffer = StringIO()
@@ -141,7 +242,7 @@ def reduced_text(records: list[Path]) -> dict[str, str]:
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, fromfile_prefix_chars="@")
     parser.add_argument("records", type=Path, nargs="+", help="finished records/*.md in desired order")
     parser.add_argument("--out", type=Path, required=True, help="new directory for this reduction")
     args = parser.parse_args()

@@ -330,3 +330,32 @@ def test_handoff_diagnostics_expose_held_and_free_boundary_conditions(mode, held
     assert ("vhold vout 0" in deck) == held
     assert "Vtransfer p_source out 0" in deck
     assert manifest["measure"].keys() >= {"delivery_seen", "clock_cycle_seen", "transfer1_cycle_c", "transfer2_cycle_c"}
+
+
+@pytest.mark.parametrize("damage,problem", [
+    ("repeat", "more than one result"), ("missing", "result"), ("exit", "simulator exit"),
+    ("measurement", "repeated batch"), ("nan", "nonfinite"), ("absent", "measurements missing"),
+])
+def test_batch_reduction_cannot_grade_an_incomplete_point(damage, problem):
+    from converter.reduce import batch_values
+    point = charge_pump.probe_point("tt", 27, 3.3)
+    tb = SimpleNamespace(measure={"peak": "0"})
+    row = {"process": "tt", "temperature_c": 27, "params": {"vdd_val": 3.3},
+           "status": "pass", "engine_exit_code": 0,
+           "measurements": [{"name": "m_peak", "value": .02, "status": "pass"}]}
+    report = {"status": "pass", "corners": [row]}
+    assert batch_values(tb, [point], report) == {point.corner_id: {"peak": .02}}
+    if damage == "repeat":
+        report["corners"].append(row)
+    elif damage == "missing":
+        report["corners"] = []
+    elif damage == "exit":
+        del row["engine_exit_code"]
+    elif damage == "measurement":
+        row["measurements"] *= 2
+    elif damage == "nan":
+        row["measurements"][0]["value"] = float("nan")
+    else:
+        row["measurements"] = []
+    with pytest.raises(ValueError, match=problem):
+        batch_values(tb, [point], report)
