@@ -417,6 +417,7 @@ xdut vin 0 vout en vref charge_pump
 .ic v(vout)=0 v(xdut.f1)=0 v(xdut.f2)=0 v(xdut.xwell.ax1)=0 v(xdut.xwell.ax2)=0
 + v(xdut.xwell.ag1)=0 v(xdut.xwell.ag2)=0
 .save v(en)
+.save v(vin)
 .save v(vout)
 .save v(vref)
 .save v(xdut.auxb)

@@ -415,6 +415,7 @@ cload vout 0 100n
 iload vout 0 0m
 xdut vin 0 vout en vref charge_pump
 .save v(en)
+.save v(vin)
 .save v(vout)
 .save v(vref)
 .save v(xdut.auxb)

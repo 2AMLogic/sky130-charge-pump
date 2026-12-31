@@ -457,6 +457,7 @@ def test_shutdown_supply_accounting_keeps_each_consumers_vin_pins_together():
     assert "xcontrol feed_xcontrol VSS" in deck
     assert "Xhead vhi head_gate feed_xhead feed_xhead " in deck
     assert "Vmeter_xhead VIN feed_xhead 0" in deck
+    assert ".save v(vin)\n" in deck
     measured = [k for k in tb["measure"] if k.startswith("off_feed_")]
     assert len(measured) == deck.count(".save i(v.xdut.vmeter_")
     assert len(measured) >= 8

@@ -98,6 +98,9 @@ xdut vin 0 vout en vref charge_pump
     # Save the voltages required for the full harness audit and only the
     # external branch currents used here, in addition to junction currents.
     nodes = {n for device in inv.all.values() for n in device.nets} - {"0"}
+    # Pin voltage observations still need the physical pin when a series
+    # ammeter separates every downstream device from that net.
+    nodes.update(("vin", "vout", "en", "vref"))
     needed = sorted(soa.voltage(n) for n in nodes) + ["i(vreference)", "i(vin)", "i(ven)"]
     capture = [f".save {v}" for v in needed] + saves
     return slug, manifest, design.rstrip() + "\n" + stimulus + "\n".join(capture) + "\n"
