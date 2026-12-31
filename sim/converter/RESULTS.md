@@ -130,3 +130,20 @@ or −5.623 and −3.723 nW of reference-pin power respectively. EFF.1 uses
 the integral of total VIN charge times mean VIN for its denominator.
 [5 mA record](../converter-steady-n0-zero-5ma-100nf/records/20261231-171404-7de0305.md) ·
 [10 mA record](../converter-steady-n0-zero-10ma-100nf/records/20261231-171404-7de0305.md)
+
+## VIN collapse with VOUT held at 5 V
+
+At nominal temperature and process, EN fell and VIN ramped from 3.30 V to
+0 V over 100 ns. In the unmodified circuit the held output supplied **5.004
+µA** in the final 100 µs of the following millisecond. This misses the
+proposed SD.2 limit of 1 µA. At 200.115 µs the drain of
+`xdut.xcontrol.xwellok.xi1p` was 1.007481 V above its well tied to VIN.
+The `ibd` readback was +33.388 µA at that sample. This is a separate
+ratified SOA.2 failure inside the well-ready comparator during supply loss.
+[Collapse baseline](../converter-collapse-n0/records/20261231-175302-986c38f.md)
+
+Grounding both output-switch gates and removing both flying-node pull-downs
+raised the held-pin draw to 91.831 mA. NC-8 is unverified because its
+baseline also exceeded 1 µA. The planted fault’s data do not enter the
+candidate’s device-stress or leakage grade.
+[NC-8 known-bad variant](../converter-nc8-n0/records/20261231-175312-986c38f.md)
