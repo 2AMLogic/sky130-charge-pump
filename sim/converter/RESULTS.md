@@ -151,3 +151,11 @@ raised the held-pin draw to 91.831 mA. NC-8 is unverified because its
 baseline also exceeded 1 µA. The planted fault’s data do not enter the
 candidate’s device-stress or leakage grade.
 [NC-8 known-bad variant](../converter-nc8-n0/records/20261231-175312-986c38f.md)
+
+With only the on-die 100 pF and no external load, VOUT measured 2.536436 V
+10 µs after the falling EN midpoint. The proposed SD.2 target is below
+0.5 V. The final 100 µs of shutdown averaged 1.683544 V at VOUT. The
+transient maximum was 5.212450 V, above the proposed 5.20 V SOA.5 ceiling.
+All three nominal SD.2 conditions completed. Discharge, powered hold and
+unpowered hold each missed its own limit.
+[Free on-die discharge](../converter-discharge-n0/records/20261231-180702-3d59e6e.md)
