@@ -32,6 +32,7 @@ import math
 import shlex
 import shutil
 import subprocess
+from collections.abc import Collection
 from pathlib import Path
 
 from .corners import CORNERS, PvtPoint, check_unique_artifact_ids
@@ -290,6 +291,12 @@ def _artifact(corner: dict, kind: str, point_id: str, suffix: str,
 
 def results_from_report(tb: Testbench, points: list[PvtPoint], report: dict,
                         log_dir: Path | None = None) -> list[PointResult]:
+    """Read batch results for a testbench's requested measurements."""
+    return parse_report_results(points, report, tb.measure, log_dir)
+
+
+def parse_report_results(points: list[PvtPoint], report: dict, measure_names: Collection[str],
+                         log_dir: Path | None = None) -> list[PointResult]:
     """One result per *returned* corner, in grid order. Missing, repeated and
     never-requested corners are left as they are for
     ``report.reconcile_results`` to refuse; a corner that errored, lacks a
@@ -313,11 +320,11 @@ def results_from_report(tb: Testbench, points: list[PvtPoint], report: dict,
 
         returned = {m.get("name"): m.get("value") for m in corner.get("measurements") or []}
         measurements = {}
-        for measure in tb.measure:
+        for measure in measure_names:
             value = returned.get(MEASURE_VECTOR + measure)
             if isinstance(value, (int, float)) and not isinstance(value, bool):
                 measurements[measure] = float(value)
-        missing = [m for m in tb.measure if m not in measurements]
+        missing = [m for m in measure_names if m not in measurements]
         nonfinite = [m for m, v in measurements.items() if not math.isfinite(v)]
         errors = [f"{d.get('code')}: {d.get('message')}"
                   for d in corner.get("diagnostics") or [] if d.get("severity") == "error"]

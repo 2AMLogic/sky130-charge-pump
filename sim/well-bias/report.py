@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 import sys
 from pathlib import Path
 
@@ -23,7 +22,8 @@ sys.path.insert(0, str(SIM))
 sys.path.insert(0, str(SIM / "well-bias"))
 
 import gen  # noqa: E402
-from harness import soa  # noqa: E402
+from harness import batch, charge_pump, soa  # noqa: E402
+from harness.report import reconcile_results  # noqa: E402
 
 RESULTS = SIM / "well-bias" / "results"
 JUNCTION_MAX_V = 0.0
@@ -39,12 +39,9 @@ def voltage_span(extrema: dict, a: str, b: str) -> tuple[float, float]:
     return (lo, hi) if key == (a, b) else (-hi, -lo)
 
 
-def point_values(k: str, inventory: soa.Inventory, pairs: soa.TerminalPairs,
+def point_values(k: str, inventory: soa.Inventory, extrema: dict, score: soa.SoaReport,
                  measured: dict[str, float]) -> dict[str, float]:
     """Every graded and reported number of candidate ``k`` at one corner."""
-    extrema = pairs.extrema(measured)
-    report = soa.score(inventory, extrema)
-
     values: dict[str, float] = {}
     reverse = measured[f"{k}_well_max"]  # well against the p-substrate
     well_nets = {f"w_{k}", f"b_{k}"}
@@ -63,14 +60,14 @@ def point_values(k: str, inventory: soa.Inventory, pairs: soa.TerminalPairs,
                 values[f"j_{name[:-len(k) - 1]}_{terminal}"] = hi
         if name not in served:
             for metric in terminals:
-                terminals[metric] = max(terminals[metric], report.peaks[name][metric])
+                terminals[metric] = max(terminals[metric], score.peaks[name][metric])
     values["j_substrate_well"] = -measured[f"{k}_well_min"]
     values["junction_worst"] = max(v for name, v in values.items() if name.startswith("j_"))
     values["well_max"] = measured[f"{k}_well_max"]
     values["body_reverse_max"] = reverse
     values.update({f"sel_{metric}": value for metric, value in terminals.items()})
-    values["served_vgs_vgd_max"] = max(report.peaks[n][m] for n in served for m in ("vgs", "vgd"))
-    values["served_vds_max"] = max(report.peaks[n]["vds"] for n in served)
+    values["served_vgs_vgd_max"] = max(score.peaks[n][m] for n in served for m in ("vgs", "vgd"))
+    values["served_vds_max"] = max(score.peaks[n]["vds"] for n in served)
     for _, meter in gen.feeds(k):
         key = f"{k}_iw_{meter[: -len(k) - 1]}"
         label = meter[: -len(k) - 1]
@@ -91,19 +88,14 @@ def bounds(values: dict[str, float]) -> dict[str, bool]:
     }
 
 
-def soa6_table(scenario: str, record: str) -> list[str]:
-    """Per-device SOA.6 failures over the corners of one retained record. Both
+def soa6_table(inventory: soa.Inventory, scores: dict[str, soa.SoaReport]) -> list[str]:
+    """Per-device SOA.6 failures over a validated P45 grid. Both
     diffusions share one bound, so the terminal order does not affect a grade."""
-    inventory, measurements = read_record(scenario, record)
-    pairs = soa.TerminalPairs.of(inventory)
-    peaks: dict[str, dict[str, float]] = {name: {} for name in inventory.mos}
-    for corner, measured in measurements.items():
-        report = soa.score(inventory, pairs.extrema(measured))
-        for name in inventory.mos:
-            peaks[name][corner] = max(report.peaks[name]["vbs_reverse"], report.peaks[name]["vbd_reverse"])
-    total = len(measurements)
+    total = len(scores)
     rows = []
-    for name, corners in peaks.items():
+    for name in inventory.mos:
+        corners = {corner: max(score.peaks[name]["vbs_reverse"], score.peaks[name]["vbd_reverse"])
+                   for corner, score in scores.items()}
         failed = sum(value > soa.BODY_REVERSE_MAX_V for value in corners.values())
         if failed:
             worst_at = max(corners, key=corners.get)
@@ -115,41 +107,47 @@ def soa6_table(scenario: str, record: str) -> list[str]:
             *table(["device", "failing corners", "largest peak (corner)"], rows)]
 
 
-def latest_record(scenario: str) -> str:
+def latest_record(scenario: str) -> str | None:
     records = sorted((SIM / f"well-{scenario}" / "records").glob("*.md"))
-    if not records:
-        raise SystemExit(f"well-{scenario}: no record")
-    return records[-1].stem
+    return records[-1].stem if records else None
 
 
-def read_record(scenario: str, record: str) -> tuple[soa.Inventory, dict[str, dict[str, float]]]:
-    """Read one netlist and the 45 sets of measurements that belong to it."""
+def read_record(scenario: str, record: str) -> tuple[soa.TerminalPairs, dict[str, dict[str, float]]]:
+    """Read the frozen netlist and require a usable simulation at each P45 point."""
     experiment = SIM / f"well-{scenario}"
     netlist = (experiment / "netlist-snapshots" / f"{record}.spice").read_text()
-    inventory = soa.inventory(netlist)
+    pairs = soa.TerminalPairs.of(soa.inventory(netlist))
     found = sorted((experiment / "corners" / record).rglob("report.json"))
     if len(found) != 1:
         raise SystemExit(f"{record}: expected one kept klt report, found {len(found)}")
+    grid = charge_pump.SKY130_45_GRID
+    measure_names = (*gen.manifest(scenario)["measure"], *pairs.measures)
+    try:
+        results = batch.parse_report_results(grid, batch.read_json(found[0]), measure_names)
+    except batch.BatchError as exc:
+        raise SystemExit(f"{record}: {exc}") from exc
+    coverage = reconcile_results(grid, results)
+    if not coverage["complete"]:
+        raise SystemExit(f"{record}: incomplete P45 evidence: " + "; ".join(coverage["problems"]))
+    for result in results:
+        if result.status != "ok":
+            raise SystemExit(f"{record}: {result.point.corner_id}: {result.message}")
+    corners = {result.point.corner_id: result.measurements for result in results}
+    return pairs, dict(sorted(corners.items()))
+
+
+def load_scenario(scenario: str, record: str) -> tuple[dict[str, dict[str, dict[str, float]]], list[str]]:
+    """Grade the candidate data and the per-device SOA.6 table from the same scores."""
+    pairs, measurements = read_record(scenario, record)
+    candidates = gen.candidates(scenario)
     corners = {}
-    for corner in json.loads(found[0].read_text())["corners"]:
-        measured = {m["name"].removeprefix("m_"): m["value"] for m in corner["measurements"]}
-        identity = (f"{corner['process']}_{float(corner['temperature_c']):g}c_"
-                    f"{float(corner['params']['vdd_val']):.2f}v")
-        if identity in corners:
-            raise SystemExit(f"{record}: duplicate corner {identity}")
-        corners[identity] = measured
-    if len(corners) != 45:
-        raise SystemExit(f"{record}: {len(corners)} corners, expected 45")
-    return inventory, dict(sorted(corners.items()))
-
-
-def load_scenario(scenario: str) -> tuple[str, dict[str, dict[str, dict[str, float]]]]:
-    """``(record id, {corner id: {candidate: values}})``."""
-    record = latest_record(scenario)
-    inventory, measurements = read_record(scenario, record)
-    pairs = soa.TerminalPairs.of(inventory)
-    return record, {corner: {k: point_values(k, inventory, pairs, measured) for k in gen.candidates(scenario)}
-                    for corner, measured in measurements.items()}
+    scores = {}
+    for corner, measured in measurements.items():
+        extrema = pairs.extrema(measured)
+        score = soa.score(pairs.inventory, extrema)
+        scores[corner] = score
+        corners[corner] = {k: point_values(k, pairs.inventory, extrema, score, measured) for k in candidates}
+    return corners, soa6_table(pairs.inventory, scores)
 
 
 def table(header: list[str], rows: list[list[str]]) -> list[str]:
@@ -181,7 +179,7 @@ def summarize(data: dict) -> str:
              "SOA.2, body reverse bias SOA.6 and terminal voltage SOA.1. The limits stand. The repairs "
              "are tracked in issues #34 (well bias) and #3 (converter schematic). The 5.5 V pass column "
              "also covers the well voltage and the well-to-substrate junction.", ""]
-    for scenario, (record, corners) in data.items():
+    for scenario, (record, corners, soa6_rows) in data.items():
         lines += [f"## {scenario} (record `{record}`)", "", gen.SCENARIOS[scenario]["text"] + ".", ""]
         ran = gen.candidates(scenario)
         omitted = [k for k in gen.CANDIDATES if k not in ran]
@@ -200,7 +198,7 @@ def summarize(data: dict) -> str:
                          f"{passed['soa1']}/45"])
         lines += table(["candidate", "worst junction (which, corner)", "junction pass", "highest well",
                         "largest body reverse", "5.5 V pass", "SOA.1 pass"], rows)
-        lines += soa6_table(scenario, record)
+        lines += soa6_rows
         rows = [[k, *(f"{worst(corners, k, m)[0]:.3f}" for m in
                       ("sel_vgs", "sel_vgd", "sel_vds", "served_vgs_vgd_max", "served_vds_max"))]
                 for k in ran]
@@ -233,13 +231,13 @@ def summarize(data: dict) -> str:
         lines += [f"**No record yet for: {', '.join(missing)}.**", ""]
     rows = []
     for k in gen.CANDIDATES:
-        ok = {b: all(bounds(c[k])[b] for _, corners in data.values() for c in corners.values() if k in c)
+        ok = {b: all(bounds(c[k])[b] for _, corners, _ in data.values() for c in corners.values() if k in c)
               for b in ("junction", "well", "soa1")}
         rows.append([k, gen.CANDIDATES[k], *("pass" if ok[b] else "**fail**" for b in ok)])
     lines += table(["candidate", "circuit", "junctions <= 0 V", "well and reverse <= 5.5 V", "SOA.1"], rows)
     both = [k for k in gen.CANDIDATES
             if all(bounds(c[k])["junction"] and bounds(c[k])["well"]
-                   for _, corners in data.values() for c in corners.values() if k in c)]
+                   for _, corners, _ in data.values() for c in corners.values() if k in c)]
     lines += ["**No selector tried meets both limits.**" if not both
               else "Meets both limits: " + ", ".join(both) + ".", ""]
     return "\n".join(lines)
@@ -260,10 +258,10 @@ def as_csv(corners: dict) -> str:
 
 
 def main() -> None:
-    data = {scenario: load_scenario(scenario) for scenario in gen.SCENARIOS
-            if any((SIM / f"well-{scenario}" / "records").glob("*.md"))}
+    data = {scenario: (record, *load_scenario(scenario, record)) for scenario in gen.SCENARIOS
+            if (record := latest_record(scenario)) is not None}
     RESULTS.mkdir(exist_ok=True)
-    for scenario, (_, corners) in data.items():
+    for scenario, (_, corners, _) in data.items():
         (RESULTS / f"{scenario}.csv").write_text(as_csv(corners))
     (RESULTS / "summary.md").write_text(summarize(data))
     print(RESULTS / "summary.md")

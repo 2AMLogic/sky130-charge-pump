@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -53,20 +54,58 @@ def test_pump_node_names_do_not_collide_with_the_body_node(scenario):
     assert on_body == {"xsw1_pump", "xsw2_pump", "xpre_pump"}
 
 
+@pytest.mark.parametrize("replace_process,problem", [
+    (False, "ngspice exit 1"),
+    (True, r"9 requested point\(s\) have no result; 9 result identity\(ies\) were never requested"),
+])
+def test_report_rejects_unusable_p45_evidence(tmp_path, monkeypatch, replace_process, problem):
+    record = "20261229-212137-2eb8842"
+    experiment = SIM / "well-restart"
+    report_path = Path("corners") / record / "report.json"
+    evidence = json.loads((experiment / report_path).read_text())
+    if replace_process:
+        for corner in evidence["corners"]:
+            if corner["process"] == "sf":
+                corner["process"] = "ss_ll"
+    else:
+        evidence["corners"][0].update(status="error", engine_exit_code=1)
+
+    copied_experiment = tmp_path / experiment.name
+    for path in (Path("netlist-snapshots") / f"{record}.spice", Path("records") / f"{record}.md"):
+        (copied_experiment / path).parent.mkdir(parents=True, exist_ok=True)
+        (copied_experiment / path).write_bytes((experiment / path).read_bytes())
+    (copied_experiment / report_path).parent.mkdir(parents=True)
+    (copied_experiment / report_path).write_text(json.dumps(evidence))
+    output = tmp_path / "results"
+    monkeypatch.setattr(report, "SIM", tmp_path)
+    monkeypatch.setattr(report, "RESULTS", output)
+
+    with pytest.raises(SystemExit, match=problem):
+        report.main()
+    assert not output.exists()
+
+
 @pytest.mark.parametrize("scenario,record,failures", [
     ("startup", "20261229-202408-07effcc",
-     {"xsw1_pump": 38, "xpc2_pump": 45, "xcl0_pump": 45, "xcl1_pump": 15, "xvin_pump": 0}),
+     {"xsw1_pump": 38, "xpc2_pump": 45, "xcl0_pump": 45, "xcl1_pump": 15, "xrn0_pump": 0}),
     ("collapse", "20261229-201800-07effcc",
-     {"xsw1_pump": 45, "xpc2_pump": 45, "xcl0_pump": 45, "xcl1_pump": 15, "xvin_pump": 0}),
+     {"xsw1_pump": 45, "xpc2_pump": 45, "xcl0_pump": 45, "xcl1_pump": 15, "xrn0_pump": 0}),
 ])
 def test_recorded_soa6_failures(scenario, record, failures):
-    rows = report.soa6_table(scenario, record)
+    snapshot = SIM / f"well-{scenario}" / "netlist-snapshots" / f"{record}.spice"
+    assert failures.keys() <= soa.inventory(snapshot.read_text()).mos.keys()
+    _, rows = report.load_scenario(scenario, record)
     for device, failed in failures.items():
         found = [row for row in rows if row.startswith(f"| {device} |")]
         if failed:
             assert found and found[0].startswith(f"| {device} | {failed}/45 |"), device
         else:
             assert not found, device
+
+
+def test_recorded_restart_passes_soa6():
+    _, rows = report.load_scenario("restart", "20261229-212137-2eb8842")
+    assert rows[0] == "SOA.6 passes for every MOSFET at all 45 corners."
 
 
 @pytest.mark.parametrize("metric", ["served_vgs_vgd_max", "served_vds_max"])
