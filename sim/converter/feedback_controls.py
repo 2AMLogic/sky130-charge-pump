@@ -9,6 +9,26 @@ SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
 from converter.bench import testbench, write_bench
 from converter.controls import replace_one
+from converter.handoff import first_index
+
+
+def skip_measures():
+    # Locate the first whole inhibited interval after the steady window starts.
+    # A circuit which never skips or never resumes must not report a dwell.
+    run = "v(xdut.run)"
+    half = "0.5*v(vin)"
+    active = f"(time ge 200.005u) * ({run} ge {half})"
+    stopped = f"(time gt time[{first_index(active)}]) * ({run} lt {half})"
+    off = first_index(stopped)
+    resumed = f"(time gt time[{off}]) * ({run} ge {half})"
+    on = first_index(resumed)
+    result = {"skip_cycle_seen": f"vecmax({resumed})",
+              "skip_begin_s": f"time[{off}]", "skip_end_s": f"time[{on}]",
+              "skip_dwell_s": f"time[{on}]-time[{off}]"}
+    for event, index in (("skip", off), ("resume", on)):
+        result[f"out_at_{event}_v"] = f"v(vout)[{index}]"
+        result[f"comparator_at_{event}_v"] = f"v(xdut.xcontrol.need)[{index}]"
+    return result
 
 
 def raised_divider(design: str) -> str:
@@ -37,6 +57,7 @@ def make(design: str, case: str):
         design = raised_divider(design)
     _, manifest, deck = testbench(design, prebias="zero", load_ma=0, external_nf=100,
                                   half=False, case="steady", grid="n0", reference_mv=1200)
+    manifest["measure"].update(skip_measures())
     s4 = case.startswith("nc3")
     if s4:
         manifest.update(corners=["ff"], temperatures_c=[-40], nominal_supply_v=3.63)

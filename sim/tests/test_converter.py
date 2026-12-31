@@ -408,3 +408,33 @@ def test_operating_current_uses_the_requested_level_and_window(tmp_path, case, g
         assert "400.015u" in tb.measure["en_mean_draw_a"]
         assert "500.015u" in tb.analyses[0]
         assert tb.checks["en_mean_draw_a"]["min"] == -1e-6
+
+
+@pytest.mark.skipif(not shutil.which("ngspice"), reason="requires ngspice, no PDK needed")
+@pytest.mark.parametrize("switches", [True, False])
+def test_skip_measure_requires_a_complete_inhibit_resume_pair(tmp_path, switches):
+    from converter.feedback_controls import skip_measures
+    expr = skip_measures()
+    run = "pwl(0 3.3 202u 3.3 203u 0 207u 0 208u 3.3)" if switches else "3.3"
+    statements = "\n".join(f"let m_{k} = {v}\nprint m_{k}" for k, v in expr.items())
+    deck = f"""Steady-window skip interval
+Vin vin 0 3.3
+Vrun xdut.run 0 {run}
+Vcomp xdut.xcontrol.need 0 2
+Vout vout 0 5
+.control
+set numdgt=12
+tran .01u 212u 0 .01u
+{statements}
+quit
+.endc
+.end
+"""
+    path = tmp_path / "skip.spice"
+    path.write_text(deck)
+    run = subprocess.run(["ngspice", "-b", path.name], cwd=tmp_path, capture_output=True, text=True, check=True)
+    vals = checked_values(run.stdout + run.stderr, set(expr))
+    assert vals["skip_cycle_seen"] == int(switches)
+    if switches:
+        assert vals["skip_dwell_s"] == pytest.approx(5e-6, abs=1.01e-8)
+        assert vals["out_at_skip_v"] == 5 and vals["comparator_at_resume_v"] == 2
