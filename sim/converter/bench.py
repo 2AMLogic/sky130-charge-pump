@@ -103,6 +103,14 @@ xdut vin 0 vout en vref charge_pump
     return slug, manifest, design.rstrip() + "\n" + stimulus + "\n".join(capture) + "\n"
 
 
+def write_bench(slug, manifest, deck):
+    dest = SIM / slug / "testbench"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / manifest["netlist"]).write_text(deck)
+    (dest / "tb.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(slug)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--grid", choices=["n0", "p45", "s1rc"], default="p45")
@@ -115,11 +123,7 @@ def main() -> None:
     args = parser.parse_args()
     design = (SIM.parent / "design/charge_pump.spice").read_text()
     slug, manifest, deck = testbench(design, **vars(args))
-    dest = SIM / slug / "testbench"
-    dest.mkdir(parents=True, exist_ok=True)
-    (dest / manifest["netlist"]).write_text(deck)
-    (dest / "tb.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(slug)
+    write_bench(slug, manifest, deck)
 
 
 if __name__ == "__main__":

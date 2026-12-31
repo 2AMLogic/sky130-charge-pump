@@ -2,14 +2,13 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 import re
 import sys
 
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
-from converter.bench import testbench
+from converter.bench import testbench, write_bench
 
 
 def replace_one(text: str, before: str, after: str) -> str:
@@ -119,11 +118,7 @@ def main():
     parser.add_argument("case", choices=["nc5", "off", "off-load", "nc7", "discharge", "hold", "collapse", "nc8"])
     args = parser.parse_args()
     slug, manifest, deck = make((SIM.parent / "design/charge_pump.spice").read_text(), args.case)
-    dest = SIM / slug / "testbench"
-    dest.mkdir(parents=True, exist_ok=True)
-    (dest / manifest["netlist"]).write_text(deck)
-    (dest / "tb.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(slug)
+    write_bench(slug, manifest, deck)
 
 
 if __name__ == "__main__":

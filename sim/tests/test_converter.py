@@ -177,3 +177,89 @@ def test_reducer_checks_requested_points_and_reproduces_strict_peak(tmp_path):
     (dst / "corners" / record.stem / "extra.log").touch()
     with pytest.raises(ValueError, match="corner inventory"):
         reduce_record(dst / "records" / record.name)
+
+
+@pytest.mark.skipif(not shutil.which("ngspice"), reason="requires ngspice, no PDK needed")
+def test_peak_inrush_and_last_band_reentry_on_nonuniform_samples(tmp_path):
+    from converter.startup import AVERAGE_PROBE, startup_measures
+
+    expr = startup_measures()
+    statements = "\n".join(f"let m_{k} = {v}\nprint m_{k}" for k, v in expr.items())
+    deck = """Moving current and band entry after a later excursion
+vin vin 0 3.3
+iload vin 0 pwl(0 20m 450n 20m 500n 60m 550n 20m)
+vout vout 0 pwl(0 0 100n 5 300n 5 400n 5.4 500n 5)
+""" + AVERAGE_PROBE + ".save v(vout) i(vin)\n.control\nset numdgt=12\ntran 1n 1u 0 .5n\n" + statements + "\nquit\n.endc\n.end\n"
+    path = tmp_path / "pulse.spice"
+    path.write_text(deck)
+    run = subprocess.run(["ngspice", "-b", path.name], cwd=tmp_path, capture_output=True, text=True, check=True)
+    values = checked_values(run.stdout + run.stderr, set(expr))
+    assert values["ending_in_band"] == 1
+    assert values["inrush_100ns_a"] == pytest.approx(.04, rel=1e-6)
+    assert 445e-9 - 1e-15 <= values["settle_upper_s"] <= 445.51e-9
+
+
+@pytest.mark.parametrize("case", ["nc3-active", "nc3", "nc6-active", "nc6"])
+def test_regulation_controls_change_only_the_selected_condition(case):
+    from converter.feedback_controls import make
+
+    slug, manifest, deck = make(CIRCUIT.read_text(), case)
+    tb = load(SIM / slug)
+    assert json.loads(tb.captured_manifest()) == manifest
+    assert tb.captured_netlist().decode() == deck
+    inv = charge_pump.soa_testbench(tb).inventory
+    assert (tb.corners, tb.temperatures_c, tb.nominal_supply_v) == (
+        (("ff",), (-40,), 3.63) if case.startswith("nc3") else (("tt",), (27,), 3.30))
+    assert tb.supply_tolerance == 0
+    assert inv.mos["xdut.xcontrol.xpermit_nb"].nets[1] == ("xdut.vhi" if case == "nc3" else "xdut.xcontrol.need")
+    for leg in ("xleg1", "xleg2"):
+        source = inv.mos[f"xdut.{leg}.xpower_p"].nets[2]
+        assert source == ("vin" if case == "nc3" else "xdut.plate")
+    assert ("xdut.xcontrol.xfb.xnc6_7" in inv.resistors) == (case == "nc6")
+    if case == "nc6":
+        assert deck.count("L=245.17 mult=11 m=11") == 8
+        assert 6 / (6 + 16 + 8 / 11) == pytest.approx(1.1 * 6 / 25)
+
+
+@pytest.mark.parametrize("fault", [False, True])
+def test_hard_start_changes_main_clocks_and_supplies(fault):
+    from converter.startup import make
+
+    slug, manifest, deck = make(CIRCUIT.read_text(), grid="n0", prebias="zero", load_ma=0, fault=fault)
+    tb = load(SIM / slug)
+    assert json.loads(tb.captured_manifest()) == manifest and tb.captured_netlist().decode() == deck
+    inv = charge_pump.soa_testbench(tb).inventory
+    for leg, phase in (("xleg1", "ring0"), ("xleg2", "auxb")):
+        assert inv.mos[f"xdut.{leg}.xpower_p"].nets[2] == ("vin" if fault else "xdut.plate")
+        assert inv.mos[f"xdut.{leg}.x_na"].nets[1] == "xdut." + ("ncphi" + leg[-1] if fault else phase)
+    assert "vecmax" in tb.measure["inrush_100ns_a"]
+    assert tb.checks["inrush_100ns_a"]["max"] == .05
+
+
+@pytest.mark.parametrize("name,baseline,fault", [
+    ("NC-3", {"out_mean_v": 5.0, "out_peak_v": 5.2}, {"out_mean_v": 5.21, "out_peak_v": 6}),
+    ("NC-4", {"f1_min_v": -.3, "f2_min_v": 0, "inrush_100ns_a": .05},
+             {"f1_min_v": -.301, "f2_min_v": 0, "inrush_100ns_a": .05}),
+    ("NC-5", {"xdut_xleg1_xout_vbs_forward": 0, "xdut_xleg1_xout_vbs_forward_at_s": .000001},
+             {"xdut_xleg1_xout_vbs_forward": .01, "xdut_xleg1_xout_vbs_forward_at_s": .00025}),
+    ("NC-6", {"out_mean_v": 5}, {"out_mean_v": 4.6}),
+    ("NC-7", {"off_vin_mean_draw_a": 1e-6}, {"off_vin_mean_draw_a": 30e-6}),
+    ("NC-8", {"off_output_mean_draw_a": -1e-6}, {"off_output_mean_draw_a": -1.1e-6}),
+])
+def test_negative_controls_require_both_sides(name, baseline, fault):
+    from converter.grade_controls import grade
+
+    assert grade(name, baseline=baseline, fault=fault) == "verified"
+    assert "baseline fails" in grade(name, baseline=fault, fault=fault)
+    assert "fault missed" in grade(name, baseline=baseline, fault=baseline)
+    assert "invalid" in grade(name, baseline={}, fault=fault)
+
+
+def test_nc3_peak_alone_and_nc5_startup_fault_are_inconclusive():
+    from converter.grade_controls import grade
+
+    assert "fault missed" in grade("NC-3", baseline={"out_mean_v": 5, "out_peak_v": 5.1},
+                                   fault={"out_mean_v": 5.1, "out_peak_v": 6})
+    assert "outside steady" in grade(
+        "NC-5", baseline={"xdut_xleg1_xout_vbs_forward": 0, "xdut_xleg1_xout_vbs_forward_at_s": 0},
+        fault={"xdut_xleg1_xout_vbs_forward": .2, "xdut_xleg1_xout_vbs_forward_at_s": 1e-6})
