@@ -103,6 +103,11 @@ microsecond. [Recorded observer comparison](results/inrush-20261231-1831/compari
 [First settling attempt](../converter-settling-n0-zero-0ma-1nf/records/20261231-175252-986c38f.md) ·
 [First hard-start attempt](../converter-nc4-n0-zero-0ma-1nf/records/20261231-175332-986c38f.md)
 
+Two baseline launchers stopped before ngspice returned when the local queue
+was reordered. Their frozen inputs and incomplete markers have no numerical
+result. [Divider baseline attempt](../converter-nc6-active-n0/corners/20261231-182033-7f74a2a/INCOMPLETE) ·
+[Shutdown baseline attempt](../converter-off-load-n0/corners/20261231-183114-98bfba9/INCOMPLETE)
+
 ## Harness controls
 
 NC-1 at `tt`, 27 °C and 3.30 V detected all nine expected planted
