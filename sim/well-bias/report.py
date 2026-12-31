@@ -44,7 +44,7 @@ def point_values(k: str, inventory: soa.Inventory, extrema: dict, score: soa.Soa
                  measured: dict[str, float]) -> dict[str, float]:
     """Every graded and reported number of candidate ``k`` at one corner."""
     values: dict[str, float] = {}
-    reverse = measured[f"{k}_well_max"]  # well against the p-substrate
+    reverse = 0.0  # MOS source/body and drain/body only; the well to substrate is well_max
     well_nets = {f"w_{k}", f"b_{k}"}
     terminals = {"vgs": 0.0, "vgd": 0.0, "vds": 0.0}
     served = {f"xsw1_{k}", f"xsw2_{k}", f"xpre_{k}"}
@@ -178,7 +178,8 @@ def summarize(data: dict) -> str:
              "to the substrate. Junction voltage is anode minus cathode (positive = forward). "
              "A positive peak there is an SOA.2 miss in the fragment. Full SOA.2 grading requires "
              "the signed peak at every junction in the converter.", "",
-             "The 5.5 V column includes well-to-substrate reverse voltage and SOA.6 body reverse bias. "
+             "`highest well` is the well-to-substrate reverse voltage. `largest body reverse` is the "
+             "SOA.6 quantity, MOSFET source- and drain-to-body only. The 5.5 V pass column requires both. "
              "Peak values are the worst over 45 corners. Issues #34 (well bias) and #3 "
              "(converter schematic) track the repairs.", ""]
     checks = ("junction", "well", "soa1")

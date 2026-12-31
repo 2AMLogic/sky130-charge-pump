@@ -112,6 +112,21 @@ def test_recorded_soa6_failures_with_ideal_auxiliary_flying_capacitors(scenario,
             assert not found, device
 
 
+def test_body_reverse_excludes_the_well_to_substrate_voltage():
+    """``tied`` at start-up: the well stands above 5 V while no MOS body pair does."""
+    corners, _ = report.load_scenario("startup", "20261229-202408-07effcc")
+    reverse, corner = report.worst(corners, "tied", "body_reverse_max")
+    assert (reverse, corner) == (pytest.approx(2.085723, abs=1e-5), "ff_-40c_2.97v")
+    assert report.worst(corners, "tied", "well_max")[0] == pytest.approx(5.055, abs=1e-3)
+
+
+@pytest.mark.parametrize("well_max,body_reverse_max", [(5.51, 0), (0, 5.51)])
+def test_well_pass_requires_both_the_well_and_the_body_bound(well_max, body_reverse_max):
+    values = {"junction_worst": 0, "well_max": well_max, "body_reverse_max": body_reverse_max,
+              "sel_vgs": 0, "sel_vgd": 0, "sel_vds": 0, "served_vgs_vgd_max": 0, "served_vds_max": 0}
+    assert not report.bounds(values)["well"]
+
+
 def test_restart_only_report_leaves_pump_untested(tmp_path, monkeypatch):
     (tmp_path / "well-restart").symlink_to(SIM / "well-restart", target_is_directory=True)
     monkeypatch.setattr(report, "SIM", tmp_path)
