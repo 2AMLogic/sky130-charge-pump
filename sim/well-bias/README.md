@@ -12,7 +12,7 @@ efficiency, inrush or regulation result, and it chooses no topology.
 |---|---|
 | `gen.py` | The one source of the circuits, waveforms and measurements. It writes `sim/well-{startup,steady,restart,collapse}/testbench/`; do not edit those. |
 | `report.py` | Grades the newest record of each scenario and writes `results/`. |
-| `results/<scenario>.csv` | One row per corner per candidate: every junction on the well (`j_<device>_<s or d>`, `j_substrate_well`), well maximum, body reverse bias, SOA.1 voltages, well feed currents, supply currents. Volts and amperes. |
+| `results/<scenario>.csv` | One row per corner per candidate. `junction_pass` and `junction_worst` cover the candidate-well junctions (`j_<device>_<s or d>`, `j_substrate_well`). The row also records well maximum, body reverse bias, SOA.1 voltages, well feed currents and supply currents in volts and amperes. |
 
 ## What is on every well
 
@@ -31,8 +31,12 @@ default diffusion area is zero and would hide the junctions.
 
 ## Candidates
 
-All FETs are `g5v0d10v5`. The only passives are capacitors (ideal in the
-netlist, with no plate parasitic).
+All FETs are `g5v0d10v5`. The frozen `startup` and `collapse` decks use two
+ideal 1 pF flying capacitors in `pump` and omit both bottom-plate and
+flying-node parasitics. Their measured peaks characterize those fragments.
+D7 requires both parasitics on every flying capacitor in complete-converter
+performance and stress verification.
+[D7 scope](../../spec/decision-records/0002-partial-ratification.md#decisions-of-record-0001)
 
 | Key | Circuit |
 |---|---|
@@ -76,3 +80,6 @@ python3 well-bias/report.py
 The records are `characterized` or `fail` by the harness's own SOA limits,
 whose junction bound is its 0.3 V default. The 0 V and 5.5 V grade of this
 issue is `report.py`'s, computed from the signed peaks each record keeps.
+The report's 0 V check covers the diffusion junctions on the candidate
+well and its junction to the substrate. The complete SOA.2 audit covers
+every body, well and diode junction in the converter.

@@ -13,34 +13,35 @@ design-stage ladder in the
 gap it hits in klayout-tools is filed against the tool
 ([CLAUDE.md](CLAUDE.md), friction protocol).
 
-The 45 PVT corners are the grid the schematic is characterised on, not a
-blanket pass condition for every row. #3 sweeps the whole grid and runs the
-SOA audit on every device at every corner. Each row is then graded where the
-[README table](README.md#target-specification-draft--engineering-to-ratify-see-issue-1)
-puts it: output regulation and load capability across all 45 corners, but
-peak efficiency at `VIN` = 3.3 V, `tt`, 27 °C and 5–10 mA, and shutdown
-leakage at 27 °C. A grid point outside a row's stated conditions is recorded
-as characterisation; it is not a failure of that row. The area row is graded
-on a layout, so it is not a schematic milestone. Where the draft table names
-no corner set for a row (ripple, start-up), settling it belongs to the spec
-record under #1, not to this file.
+The [target specification](spec/target-spec.md) defines the limits in §3.4
+and §4. [Record 0002](spec/decision-records/0002-partial-ratification.md)
+lists the ratified input conditions and device screens, and the evidence
+needed before the proposed converter targets return for ratification. The
+[README table](README.md#target-specification-ratified-in-part-2026-12-29-see-issue-1-and-record-0002) summarises the targets.
 
-Status as of 2026-12-21, `main` @ `cc7d112`; the layout-smoke and DRC text was
-updated on 2026-12-25 (#15). This file orders the work. It is
-not evidence and not the spec: the target rows live in the
-[README](README.md#target-specification-draft--engineering-to-ratify-see-issue-1)
-until `spec/` is ratified, the rules for changing them live in
-[CLAUDE.md](CLAUDE.md), and the records live under `sim/` and
-`layout/smoke/reports/`. `WORK_PLAN.md` is a generated snapshot of the
-tracker, not direction.
+Issue #3 characterises all 45 PVT corners and audits every device at every
+corner. At each corner the regulation sweep samples 0, 5 and 10 mA within
+proposed 0–10 mA range. Measure load capability, ripple at 10 mA and no-load
+start-up across all 45. Measure efficiency at both 5 and 10 mA at
+`VIN` = 3.3 V, `tt`, 27 °C. The 1 µA shutdown target covers 3.3 V and
+27 °C across all five process sections. Record hot leakage separately.
+AREA.1 awaits the routed, DRC-clean, LVS-matched layout.
+
+Status as of 2026-12-29. This file orders the work. [CLAUDE.md](CLAUDE.md)
+sets the rules for changing the spec. Evidence lives under `sim/` and
+`layout/smoke/reports/`. `WORK_PLAN.md` is a generated tracker snapshot.
 
 ## Where it stands
 
 Design stage: **`spec`**. Area: **not yet measured**
-([README](README.md#status)). Nothing is designed, taped out or measured.
+([README](README.md#status)). Device and circuit-fragment probes have
+results. The complete converter has yet to be designed and verified.
 
 Done and evidenced on `main`:
 
+- **Specification and topology record (#1).** PR #7 merged the proposed
+  specification and [record 0001](spec/decision-records/0001-stage-topology-and-soa-plan.md)
+  at `1898abd` on 2026-12-29.
 - **Harness (#2, closed by PR #5).** The 45-corner deck generator (5 process
   corners × 3 supplies × 3 temperatures), the transient SOA checker
   (`|V_GS|`, `|V_GD|` ≤ 5.5 V, `|V_DS|` ≤ 10.5 V, junction forward bias, a
@@ -60,11 +61,12 @@ Done and evidenced on `main`:
 
 Not done:
 
-- **No ratified spec.** The README table is a draft; [spec/](spec/README.md)
-  is a placeholder on `main`.
-- **No schematic** ([design/](design/README.md)), so no simulation record for
-  the block: the 45-corner grid has been composed but never executed
-  ([sim/README.md](sim/README.md), PR #5 "Gap").
+- **Spec only partly ratified.** Record 0002 covers IN.1, IN.3, SOA.1–3
+  and SOA.6. The performance and area targets, the SOA.5 output ceiling,
+  sizing and well bias stay proposed under #1.
+- **No schematic** ([design/](design/README.md)). The harness builds the
+  45-corner grid, but the full converter still needs a simulation record
+  ([sim/README.md](sim/README.md)).
 - **No layout, and no DRC sign-off path yet.** In the current smoke record the
   curated deck answers `clean_partial` with zero violations: it names the
   `capm` MiM rules and the thick-oxide rules it has not transcribed
@@ -75,15 +77,15 @@ Not done:
 
 ## Now
 
-- **#1 — target specification and topology/SOA decision record**
-  (`loom:very-important`). PR #7 carries the proposed `spec/target-spec.md`
-  and `spec/decision-records/0001-stage-topology-and-soa-plan.md`. Both are
-  `Status: proposed`; ratification is a separate step under
-  [CLAUDE.md](CLAUDE.md): EE and market reviews of the final head by distinct
-  reviewers, then the operator ratifies and `2am/ratification` turns green.
-  PR #7's own body lists margins its worked sizing leaves open (the 5 mA
-  efficiency point, high-line switch resistance, the 15 mA and area stretch
-  goals); those are for review, not for agents to relax.
+- **#1 — finish the target specification and topology/SOA decisions.**
+  PR #40 submits record 0002 for partial ratification. It covers D1 (2:1
+  conversion), D7's parasitic accounting rule, D8's stress audit and D9's
+  grid and loads within the record's scope. #1 stays open for D2–D6, the
+  numeric parasitic budgets and the items under
+  [Still proposed](spec/decision-records/0002-partial-ratification.md#still-proposed).
+  Ratification requires distinct EE and market reviewers at the final head,
+  operator ratification and a green `2am/ratification`. The limits bind
+  when PR #40 merges.
 
 ## Next
 
@@ -92,15 +94,16 @@ Not done:
   SOA results recorded append-only under `sim/` for the whole grid, each row
   graded under its own stated conditions (see the top of this file).
   Completing it is what moves the stage token to `schematic-sim`.
-- **Run the grid on the batch backend.** PR #5 notes that
-  `sim/harness/runner.py` still launches ngspice locally and that wiring
-  `harness.cli run` to the batch backend was not done; [sim/README.md](sim/README.md)
-  requires fleet grids to go through `klt sim`. No issue tracks this yet; #3
-  needs it.
-- **Carry the start-up finding into the design.** The bring-up doubler
-  forward-biases its PMOS well junctions until the output charges (PR #5,
-  "What the records found"); the n-well bias strategy in #1's decision record
-  has to be shown to close it in #3's SOA audit.
+- **Run the grid on the batch backend.** `harness.cli run --backend batch`
+  submits the grid as one `klt sim` request
+  ([sim/README.md](sim/README.md#the-batch-backend)). Issue #3 runs the
+  converter through it.
+- **Resolve well bias (#34).** The bring-up doubler forward-biases its PMOS
+  well junctions until the output charges. Every selector in the
+  ideal-capacitor fragment bench failed the 0 V candidate-well check at all
+  45 start-up corners. Issue #3 must audit the implemented well circuit
+  through every D8 state with D7 parasitics.
+  [Selector results](sim/well-bias/results/summary.md)
 
 ## Later
 
@@ -108,8 +111,8 @@ These follow from the README's stage ladder and repo layout; none has an
 issue yet.
 
 - **Layout, DRC and LVS** through klayout-tools → `layout-DRC-LVS-clean`, and
-  the first measured area against the README's area row. What counts as
-  DRC-clean for the thick-oxide and MiM devices is open question 2.
+  the first measured area against AREA.1. What counts as DRC-clean for the
+  thick-oxide and MiM devices is open question 2.
 - **Extracted verification** → `extracted-verified`, with MIM bottom-plate
   parasitics in the `pex`-extracted efficiency simulations
   ([CLAUDE.md](CLAUDE.md)).
@@ -118,10 +121,11 @@ issue yet.
 
 ## Blocked and waiting
 
-- **#3** waits on **#1**: the ratified rows and sizing equations fix what the
-  design is verified against.
-- **PR #7** is held for ratification (tracked in the digest, #8); it merges
-  only on the path [CLAUDE.md](CLAUDE.md) describes.
+- **#3** can use IN.1 and IN.3 and grade SOA.1–3 and SOA.6 once PR #40
+  merges. Use D2–D6 as a starting design and measure OUT.1–3, EFF.1, ST.1,
+  SD.1 and SOA.5 on the complete schematic for #1. AREA.1 awaits layout.
+  SOA.2 remains unmet until a self-powered well circuit passes the signed
+  junction check across P45.
 - **DRC sign-off for the block's devices** waits on a decision, not on the
   tool: which checks have to cover the thick-oxide and MiM rules before a
   layout of this block counts as signed off (open question 2).

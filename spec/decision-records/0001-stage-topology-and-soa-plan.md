@@ -1,6 +1,7 @@
 # 0001 — Stage topology and SOA plan
 
-- **Status**: proposed
+- **Status**: proposed, except D1, D7's accounting rule, D8 and D9, ratified
+  in the scope stated by record [0002](0002-partial-ratification.md)
 - **Date**: 2026-12-20
 - **Author**: Builder agent, issue #1
 - **Decides**: the topology, switch drive, well-bias strategy, regulation,
@@ -9,12 +10,14 @@
 
 ## Status notes
 
-This record stays `proposed`. It does not make its own contents binding;
-ratification is deferred to a separate, later pull request that changes the
-status lines here and in the target specification, as `CLAUDE.md` requires.
-Append-only from then on: a later record supersedes a decision, never edits
-it. Nothing in this record is evidence about the block: no schematic exists.
-Appendix B identifies the device screen and the scoped probes used here.
+Record [0002](0002-partial-ratification.md) partially ratifies this record:
+D1, the accounting rule of D7, and the audit and grid of D8 and D9 in the scope
+it states. D2–D6, the numeric parasitic budgets and the appendices stay
+`proposed` and bind nothing. The body below is unchanged from its review,
+including statements that ratification is still to come. Append-only: a later
+record supersedes a decision, never edits it. Nothing in this record is
+evidence about the block: no schematic exists. Appendix B identifies the device
+screen and the scoped probes used here.
 
 The worked example budgets the output-gate current, reserves time for the
 phase handover and checks both sides of each boost edge. Appendix B gives
