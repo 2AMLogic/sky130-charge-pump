@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import csv
+import gzip
 from io import StringIO
 import json
 import math
@@ -114,6 +115,9 @@ def recorded_values(tb, points, bundle):
     report_path = bundle / batch.REPORT_NAME
     if report_path.is_file():
         return batch_values(tb, points, batch.read_json(report_path))
+    packed = bundle / (batch.REPORT_NAME + ".gz")
+    if packed.is_file():
+        return batch_values(tb, points, json.loads(gzip.decompress(packed.read_bytes())))
     if {p.stem for p in bundle.glob("*.log")} != {p.corner_id for p in points}:
         raise ValueError(f"{bundle}: raw corner inventory differs from the frozen manifest")
     found = {}
