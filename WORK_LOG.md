@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #39**: sim: feedback divider and hysteretic comparator, trip points at 45 corners
+- **Issue #36** (closed): Design the feedback divider and hysteretic comparator and check trip points at 45 corners
+
 ### 2026-12-29
 
 - **PR #7**: docs: draft proposed target spec and topology/SOA decision record
