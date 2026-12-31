@@ -75,7 +75,8 @@ on-die (record 0001, D7). The test load is named per row: **100 nF** to `VSS`
 at `VOUT` (the operating decoupling: OUT.1, OUT.3, REG.*, EFF.*), **1 nF**
 (the start-up test load: ST.*), **none** (SD.2). For OUT.1, also repeat
 the same steady-state accuracy sweep with 1 nF external in parallel with
-the on-die 100 pF. The 1 nF OUT.1 grade stays proposed (§7 item 6).
+the on-die 100 pF. This second capacitance is part of the proposed OUT.1
+grade (§7 item 6).
 
 **Model set.** `sky130A` as built by open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
 — the pin `sim/toolchain.json` checks — through
@@ -111,9 +112,8 @@ of each flying capacitor (D7).
 - *Averaging for peak currents*: a moving average over 100 ns.
 
 **Grading.** An N0 bound is checked at N0. An every-point bound is checked at
-all 45 points of P45. A row with no explicit point is an every-point row.
-Report the R/C skews, mismatch runs and 1 nF OUT.1 sweep separately from
-the grades in record 0002.
+all 45 and at the R/C-skewed points when the row names them. A row with no
+explicit point is an every-point row. Report mismatch runs separately.
 
 **Mismatch Monte Carlo (proposed, §7).** OUT.1, ST.2 and SD.1 additionally
 take 200 runs at N0 and at S1 with the library's `<section>_mm` sections and a
@@ -221,20 +221,18 @@ B.8 identifies the narrower set rerun with these devices.
 | SOA.3 | any MOSFET in the block | `nfet_g5v0d10v5` or `pfet_g5v0d10v5` only | CLAUDE.md; the checker's `device_family` rule covers the controller too (§3.2) | RATIFIED |
 | SOA.4 | every MiM plate pair | ≤ 5.5 V | proposed; nothing is published (§3.1) | proposed |
 | SOA.5 | instantaneous `VOUT` in every transient | ≤ 5.20 V | An on-state output PMOS has its gate at 0 V and its drain at `VOUT` + `V_sd`. Reserving 0.30 V of drain rise leaves 5.50 − 0.30 = 5.20 V under SOA.1. This allocation sets a target. Measure the actual peak and each device's gate-to-terminal voltages on the same trace (record 0001, D8). | proposed |
-| SOA.6 | reverse bias of every MOSFET body junction, at every instant. The source is the diffusion with the smaller reverse bias, the drain the other | source-to-body ≤ 5.5 V; drain-to-body ≤ 10.5 V | source: the `VBS` model-validity range of §3.2. Drain: **an imposed design screen**, not a qualified junction limit. It borrows SOA.1's 10.5 V `VDS` figure. §3.2 publishes `VDS`, `VGS` and `VBS` ranges and no drain-to-body range; `V_DB` = `V_DS` + `V_SB` in magnitude, so the two coincide only at `V_SB` = 0. The n-well-to-substrate reverse voltage has no published bound here; the hand-written well-precharge probe reports it, the harness checker does not. It stays outside SOA.6 and is proposed. | RATIFIED |
+| SOA.6 | reverse bias of every MOSFET body junction, source- and drain-to-body, at every instant | ≤ 5.5 V | the `VBS` model-validity range of §3.2, applied to both diffusions. SOA.1 does not cover these pairs, and this row is tighter than SOA.1 wherever the drain stands more than 5.5 V from the body. The n-well-to-substrate reverse voltage has no published bound here; the hand-written well-precharge probe reports it, the harness checker does not. It stays outside SOA.6 and is proposed. | RATIFIED |
 
 For an NMOS junction the p-substrate is the anode and the source or drain
 is the cathode. For a PMOS the p+ source and drain are anodes against the
 n-well, which is also the cathode of the well-to-substrate junction.
-The harness checker takes source and drain from netlist terminal order
-and compares each with its SOA.6 bound. A pass from it satisfies SOA.6.
-When either diffusion exceeds 10.5 V, the electrical drain fails. If both
-peaks are within 10.5 V and the smaller individual peak is within 5.5 V,
-both limits pass even if the diffusions exchange roles. If both peaks exceed
-5.5 V, their times matter. The well-bias report uses the measured
-drain–source difference to bound the other diffusion at each peak. A lower
-bound above 5.5 V on both at one instant proves a source failure. Resolve
-the remaining cases from simultaneous voltages.
+Both diffusions share the SOA.6 bound, so the grade does not depend on which
+terminal is acting as the source.
+
+**Recorded misses.** The tested well-bias selectors miss SOA.2 (every
+candidate), and the `pump` candidate also misses SOA.1 and SOA.6
+([results](../sim/well-bias/results/summary.md)). The limits stand. Issues #34
+(well bias) and #3 (converter schematic) track the repairs.
 
 Keep each SOA.2 signed peak with its associated current. The 0 V bound
 prevents operating the body or well junction in the injection direction
@@ -263,7 +261,7 @@ goals are outside the grade.
 | IN.1 | Input supply `VIN` | 3.3 V ± 10 % (2.97–3.63 V) across −40 °C to 125 °C | 2.7–3.63 V | grid axis | RATIFIED |
 | IN.2 | Enable `EN` | 3.3 V CMOS: `VIH` ≥ 0.7·`VIN`, `VIL` ≤ 0.3·`VIN`; `EN` = 0 V is shutdown | — | input current ≤ 1 µA at either level | proposed |
 | IN.3 | Reference `VREF` | 1.200 V ± 1 % at the loaded pin, source impedance ≤ 1 kΩ | — | verify at the block pin (§2); the stretch needs ± 0.5 % there | RATIFIED |
-| OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0–10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners with 100 pF on-die ∥ 100 nF external | ± 2.5 % | At each P45 corner, verify enabled steady-state `V̄OUT` at 0, 5 and 10 mA for each loaded reference voltage in §2. These are sampled points: reporting OUT.1 met over 0–10 mA also needs a swept or finely stepped load run covering the regulator's pulse-skipping changes, or an argument bounding the mean between samples. Otherwise report a pass at the sampled loads only. Statistical accuracy requires separate mismatch evidence (§5). | proposed |
+| OUT.1 | Regulated output `VOUT`, `I_LOAD` = 0–10 mA | 5.00 V ± 4 % (4.80–5.20 V) across all 45 PVT corners with 100 pF on-die ∥ 100 nF external. Additional proposed grade with 1 nF external (§2). | ± 2.5 % | Grade each capacitance at 0, 5 and 10 mA over P45, plus the two R/C skews at 10 mA, using enabled steady-state `V̄OUT` for each loaded reference voltage in §2. These are sampled points: reporting OUT.1 met over 0–10 mA also needs a swept or finely stepped load run covering the regulator's pulse-skipping changes, or an argument bounding the mean between samples. Otherwise report a pass at the sampled loads only. Statistical accuracy requires separate mismatch evidence (§5). | proposed |
 | OUT.2 | Continuous load current `I_LOAD,max` | ≥ 10 mA across all PVT corners | ≥ 15 mA | The largest external load at which OUT.1 holds at each point. Verify at 10 mA. | proposed |
 | OUT.3 | Output peak-to-peak voltage ripple | ≤ 60 mVpp at `I_LOAD` = 10 mA with 100 pF on-die ∥ 100 nF external | ≤ 30 mVpp | every point; steady-state window | proposed |
 | REG.1 **(proposed)** | Line regulation | `V̄OUT` moves ≤ ±0.5 % (25 mV) over `VIN` 2.97 → 3.63 V | — | at each load; N0 and S1; inside the OUT.1 envelope (§5) | proposed |
@@ -271,7 +269,7 @@ goals are outside the grade.
 | REG.3 **(proposed)** | Load transient | 5 ↔ 10 mA, 1 µs edges: \|Δ`VOUT`\| ≤ 150 mV, back inside the OUT.1 band within 20 µs | — | N0, S1, S3; 100 nF decoupling | proposed |
 | EFF.1 | Peak power conversion efficiency | ≥ 60 % at `VIN` = 3.3 V, `I_LOAD` = 5 mA **and** 10 mA, `tt`, 27 °C | ≥ 68 % | η = `V̄OUT`·`I_LOAD` / `P_IN` (§2); 100 nF external decoupling. Both loads must pass. At nominal 5 V the ideal 2:1 ceiling is 75.8 %. The 60 % target allows 8.67 and 17.33 mW of additional input loss at 5 and 10 mA (§7). | proposed |
 | EFF.2 **(proposed)** | No-load input current | `ĪIN` ≤ 1 mA at N0, ≤ 2.5 mA at every point, `EN` high, `I_LOAD` = 0 | ≤ 0.5 mA | after 1 ms at no load | proposed |
-| ST.1 | Startup settling time | `t_start` ≤ 50 µs (`C_LOAD` = 100 pF ∥ 1 nF), with peak device `VGS`, `VGD` ≤ 5.5 V and `VDS` ≤ 10.5 V | — | No load at every point, from 0 V and each pre-bias in §2. Time from `EN` crossing 0.5·`VIN` to `VOUT` entering 4.80–5.20 V and staying there. Audit SOA.1–3 and SOA.6 and record the proposed SOA.5 peak. The 50 µs target covers only the 1 nF external load. Settling at the 100 nF operating load is unbounded by this row. | proposed |
+| ST.1 | Startup settling time | `t_start` ≤ 50 µs (`C_LOAD` = 100 pF ∥ 1 nF), with peak device `VGS`, `VGD` ≤ 5.5 V and `VDS` ≤ 10.5 V | — | No load at every point, from 0 V and each pre-bias in §2. Time from `EN` crossing 0.5·`VIN` to `VOUT` entering 4.80–5.20 V and staying there. SOA.1–SOA.5 hold through the transient; SOA.6 is audited on the same traces. Also run the two R/C skews (§2). The 50 µs target covers only the 1 nF external load. Settling at the 100 nF operating load is unbounded by this row. | proposed |
 | ST.2 **(proposed)** | Startup inrush and overshoot | `I_IN,peak` ≤ 50 mA; `VOUT` ≤ max(5.10 V, the same run's settled steady-state peak) at any time, and ≤ 5.20 V (SOA.5) | — | `C_LOAD` = 100 pF ∥ 1 nF, at no load and at 10 mA; every point; restart into 5.0 V pre-biased output included | proposed |
 | SD.1 | Shutdown leakage | `I_Q,off` ≤ 1 µA at `EN` = 0, 27 °C, `VIN` = 3.3 V | — | `ĪIN` over the last 100 µs of a 1 ms window after `EN` falls; all five process sections, no load, 100 nF external. Proposed addition: ≤ 5 µA at 125 °C, every point | proposed |
 | SD.2 **(proposed)** | Output leakage and discharge | `I(VOUT)` ≤ 1 µA with `EN` = 0 and `VOUT` held at 5.0 V, `VIN` = 3.3 V or 0 V; with `VIN` = 3.3 V and no external capacitor `VOUT` < 0.5 V within 10 µs of `EN` falling | — | `I(VOUT)` averaged over the last 100 µs of a 1 ms window after `EN` falls, so a discharge pulse of a few µs is outside it; the divider is disconnected when off. With `VIN` = 0 V nothing can discharge the on-die capacitance, and only the leakage is graded | proposed |
@@ -428,9 +426,10 @@ issue #3, are in
 6. **Proposed rows and conditions.** OUT.1–3, EFF.1, ST.1, SD.1 and SOA.5
    await complete-converter measurements. AREA.1 awaits layout. IN.2,
    REG.1–3, EFF.2, ST.2, SD.2, SOA.4, the n-well-to-substrate reverse
-   bound and layout efficiency (`Area-Eff`) also remain proposed. Record
-   the 125 °C SD.1 current, R/C skews, mismatch Monte Carlo and the 1 nF
-   OUT.1 sweep separately from the nominal-capacitance results.
+   bound and layout efficiency (`Area-Eff`) also remain proposed, as do the
+   R/C-skewed points and the 1 nF OUT.1 grade, which belong to the OUT.1
+   row. Record the 125 °C SD.1 current and the mismatch Monte Carlo
+   separately.
 7. **Startup under load.** ST.1 proposes a settling time at no load with
    1 nF external. Start-up with 100 nF external has no settling-time bound.
    ST.2 adds a 10 mA inrush test.

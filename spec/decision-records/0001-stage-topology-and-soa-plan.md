@@ -12,8 +12,7 @@
 
 Record [0002](0002-partial-ratification.md) partially ratifies this record:
 D1, the accounting rule of D7, and the audit and grid of D8 and D9 in the scope
-it states, and replaces one D8 metric and one sentence on the SOA.6 well
-margin. D2–D6, the numeric parasitic budgets and the appendices stay
+it states. D2–D6, the numeric parasitic budgets and the appendices stay
 `proposed` and bind nothing. The body below is unchanged from its review,
 including statements that ratification is still to come. Append-only: a later
 record supersedes a decision, never edits it. Nothing in this record is

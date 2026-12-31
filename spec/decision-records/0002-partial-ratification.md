@@ -33,12 +33,11 @@ the complete converter. Every block compliance grade remains `unmet`.
 | SOA.1 | `\|VGS\|`, `\|VGD\|` ≤ 5.5 V, `\|VDS\|` ≤ 10.5 V | every device, P45, every state of specification §6 | — |
 | SOA.2 | signed anode − cathode ≤ 0 V on every body, well and diode junction | as SOA.1 | — |
 | SOA.3 | `g5v0d10v5` devices only | every MOSFET | — |
-| SOA.6 | at every instant, source-to-body reverse bias ≤ 5.5 V and drain-to-body ≤ 10.5 V on every MOSFET; the source is the less reverse-biased diffusion | as SOA.1 | — |
+| SOA.6 | at every instant, source-to-body and drain-to-body reverse bias ≤ 5.5 V on every MOSFET | as SOA.1 | — |
 
 `P45`, the evaluation definitions, the model pin and the input, enable and
-reference sources are those of specification §2, except the points listed
-as still proposed below (R/C skews, mismatch Monte Carlo, the 1 nF OUT.1
-grade).
+reference sources are those of specification §2. The R/C skews and the 1 nF
+grade belong to proposed rows, and mismatch Monte Carlo stays proposed.
 
 ### Decisions of record 0001
 
@@ -48,8 +47,8 @@ grade).
   numeric budgets (α_bp ≤ 0.015, α_fn ≤ 0.01) are sizing inputs and stay
   proposed.
 - **D8**, the states and metrics of the terminal-stress audit, for the
-  ratified SOA rows, with the replacement stated under
-  [Superseded text of record 0001](#superseded-text-of-record-0001).
+  ratified SOA rows. Its metrics and bounds are unchanged, including
+  `vbs_reverse` and `vbd_reverse` ≤ 5.5 V on every MOSFET.
 - **D9**, the grid and loads, without the R/C skews and mismatch Monte Carlo.
 
 ## Still proposed
@@ -62,11 +61,11 @@ of the routed, DRC-clean, LVS-matched macro.
 
 | Row | Proposed bound | Verification points | Load and capacitance |
 |---|---|---|---|
-| OUT.1 | steady-window mean `VOUT` 4.80–5.20 V throughout the 0–10 mA load range | all of P45 | verify at 0, 5 and 10 mA with 100 pF on-die ∥ 100 nF external |
+| OUT.1 | steady-window mean `VOUT` 4.80–5.20 V throughout the 0–10 mA load range | all of P45, plus the two R/C skews at 10 mA | 0, 5 and 10 mA with 100 pF on-die ∥ 100 nF external, and an additional grade with 1 nF external |
 | OUT.2 | OUT.1 still holds at 10 mA | all of P45 | 10 mA; 100 pF ∥ 100 nF |
-| OUT.3 | ripple ≤ 60 mVpp (maximum − minimum, steady window) | all of P45 | 10 mA; 100 pF ∥ 100 nF |
+| OUT.3 | ripple ≤ 60 mVpp (maximum − minimum, steady window) | all of P45 and the two R/C skews | 10 mA; 100 pF ∥ 100 nF |
 | EFF.1 | η ≥ 60 % at **each** of 5 and 10 mA | `tt`, 27 °C, `VIN` = 3.30 V | 100 pF ∥ 100 nF |
-| ST.1 | `t_start` ≤ 50 µs, SOA held | all of P45 | **no load**, from 0 V and each §2 pre-bias with 100 pF ∥ 1 nF. Start-up with 100 nF external has no time bound |
+| ST.1 | `t_start` ≤ 50 µs; SOA.1–SOA.5 hold through the transient | all of P45 and the two R/C skews | **no load**, from 0 V and each §2 pre-bias with 100 pF ∥ 1 nF. Start-up with 100 nF external has no time bound |
 | SD.1 | `I_Q,off` ≤ 1 µA | 27 °C, `VIN` = 3.30 V, all five process sections | `EN` = 0, no load, 100 pF ∥ 100 nF |
 | AREA.1 | ≤ 0.65 mm² | the finished DRC-clean, LVS-matched layout | flying capacitors on-die, inside the area |
 | SOA.5 | instantaneous `VOUT` ≤ 5.20 V | every transient, P45 | — |
@@ -100,7 +99,7 @@ The stretch values in specification §4 are design goals.
 | SOA.4 MiM plates ≤ 5.5 V | no published basis | report plate voltage |
 | n-well-to-substrate reverse voltage | no published bound here; SOA.6 does not cover it | report it |
 | `Area-Eff`, the layout-efficiency companion of AREA.1 | no layout exists to set analog bounds from. Setting them needs the DRC-clean, LVS-matched block's `klt economy` report: per-edge dead margins, bounding-box tightness and utilization, with the guard rings, spacing and MiM plate placement that account for them | record the report with the AREA.1 measurement |
-| OUT.1 with 1 nF external; R/C skews; mismatch Monte Carlo | additional points | run them; report separately from the grade |
+| mismatch Monte Carlo | additional runs | run them; report separately from the grade |
 | **D2** switch drive | not shown to deliver | free to change, by a new record |
 | **D3** well bias | **no circuit meets SOA.2** (below) | blocks an SOA.2 pass |
 | **D4** regulation, **D5** start-up and shutdown | unverified | starting point only |
@@ -182,54 +181,30 @@ These supersede no evidence in record 0001.
 | SOA.2 | staged edge +141.2 / +143.4 mV; restart precharge +0.15 mV; pre-charge well +305.8 / +275.3 mV (B.5–B.7); B.9 control +149.2 mV | circuit-fragment probes |
 | Well supply | B.8–B.9 pass junctions only with a separate bias source that has no circuit | circuit-fragment probes |
 | EFF.1 with routing under the plates | 53.76 % at 5 mA with α_bp = 4.616 % | analytical model at a test-plate ratio |
-| SOA.6, `pump` selector | **fails** the 5.5 V electrical-source limit on the clamp and two served switches. See the [per-device corner counts](../../sim/well-bias/results/summary.md) and attribution below. | circuit-fragment probes |
+| SOA.6, `pump` selector | **misses** the 5.5 V limit on all eight selector and served devices at start-up and collapse; peaks up to 7.281 V. See the [per-device corner counts](../../sim/well-bias/results/summary.md). | circuit-fragment probes |
+| SOA.1, `pump` selector | **misses**: `VGS` up to 6.985 V; 7/45 start-up and 0/45 collapse corners pass | circuit-fragment probes |
 | `VREF` power | excluded from EFF.1 under a 20 µW budget that no ratified row bounds | definition |
 | AREA.1 | 0.60–0.65 of 0.65 mm² before guard rings and routing | estimate |
 | 15 mA stretch | needs 0.812 / 1.043 V of transfer drive, cap 0.75 V | analytical model |
 
-At start-up and collapse, respectively, the source limit fails on clamp
-NMOS `xcl0_pump` at 15/45 and 15/45 corners, on served PMOS `xsw1_pump`
-at 37/45 and 45/45, and on `xsw2_pump` at 37/45 and 37/45. At start-up
-(`ss`, 125 °C, 3.63 V) both clamp diffusions reach at least 5.850 V together.
-At start-up (`ff`, 125 °C, 3.63 V), `xpc2_pump` has individual peaks of
-7.281192703 V and 3.631834006 V. At this corner its electrical source
-stays below 3.632 V and its drain below 7.282 V. This device passes in
-all 45 corners of both records. Only one start-up corner on each served
-switch and eight collapse corners on `xsw2_pump` remain unresolved. No
-device exceeds the 10.5 V drain limit in these records. The `pump` candidate
-also fails SOA.1 and SOA.2. The restart record omits it.
+At start-up and collapse, respectively, SOA.6 fails on `xsw1_pump`,
+`xsw2_pump`, `xpre_pump` and `xvout_pump` at 38/45 and 45/45 corners, on
+`xpc1_pump`, `xpc2_pump` and `xcl0_pump` at 45/45 and 45/45, and on
+`xcl1_pump` at 15/45 and 15/45. The restart record omits this candidate.
 
-SOA.2 remains **unmet**. The operator must review the recorded failures
-before ratification. Any positive peak fails the 0 V criterion. Changing
-the bound needs a new record and both reviews.
+These are disclosed misses: SOA.1, SOA.2 and SOA.6 keep their limits and
+remain **unmet**. Issues #34 (well bias) and #3 (converter schematic) track
+the repairs. The operator's ruling of 2026-12-31 is that a limit is not
+relaxed to absorb a miss
+([PR #40](https://github.com/2AMLogic/sky130-charge-pump/pull/40)). Changing
+a bound needs a new record and both reviews.
 
-## SOA.6 limits
+## SOA.6 and SOA.1
 
-An earlier head of this record's pull request applied 5.5 V to both
-diffusions. That would flag operating points SOA.1 permits: with source
-and body together, a 10 V `VDS` is a 10 V drain-to-body reverse bias. The 5.5 V basis is the
-`VBS` range, which covers the source only.
-
-The 10.5 V drain bound is an imposed design screen, not a qualified junction
-limit. The specification §3.2 ranges cover `VDS`, `VGS` and `VBS` only. In
-magnitude `V_DB` = `V_DS` + `V_SB`, so SOA.1's `VDS` figure carries over
-exactly only at `V_SB` = 0, and at independent body bias nothing published
-here rates the drain-body junction. A pass shows the screen was met, not
-that the junction is rated.
-
-## Superseded text of record 0001
-
-Record 0001 was written when SOA.6 was `proposed` at 5.5 V on both
-diffusions. SOA.6 is ratified here with a 10.5 V drain bound, for the reason
-above, so two passages of record 0001 no longer hold. Its body is not edited;
-these replace them.
-
-| Passage | Record 0001 says | Replaced by |
-|---|---|---|
-| D8, "Metrics and bounds" (ratified) | score `vbs_reverse` and `vbd_reverse` ≤ 5.5 V on every MOSFET | score `vbs_reverse` and `vbd_reverse` on every MOSFET against SOA.6: 5.5 V on the source and 10.5 V on the drain. The harness screens these by netlist terminal (specification §3.4) |
-| Well-bias discussion of the B.8 / B.9 rail (proposed) | at 0 V on a body terminal, a 5.45 V well leaves only 50 mV to SOA.6 | one diffusion of a 5.45 V well may reach 0 V while the other stays within 5.5 V of the well; only with both at 0 V is the margin 50 mV |
-
-The D8 states and measurements apply to every device. SOA.4 and SOA.5 remain proposed.
+SOA.6 bounds both diffusions at 5.5 V, the `VBS` model-validity range of
+specification §3.2 and the figure record 0001 D8 uses. It is tighter than
+SOA.1's 10.5 V `VDS` wherever a drain stands more than 5.5 V from the body,
+so a design that meets SOA.1 can still fail SOA.6.
 
 ## Consequences
 

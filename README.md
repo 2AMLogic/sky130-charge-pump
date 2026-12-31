@@ -58,7 +58,8 @@ using sky130, not just this repo.
 Record 0002 submits the input supply and reference conditions (IN.1, IN.3)
 and device screens (SOA.1–3, SOA.6) for ratification. They bind on merge.
 Output, efficiency, settling, shutdown, peak-output and area targets remain
-proposed. Every block compliance grade remains **unmet**.
+proposed. Every block compliance grade remains **unmet**, and the recorded
+well-selector misses of SOA.1, SOA.2 and SOA.6 stand (issues #34 and #3).
 [Ratification scope](spec/decision-records/0002-partial-ratification.md) ·
 [Target specification](spec/target-spec.md)
 
@@ -74,7 +75,8 @@ proposed. Every block compliance grade remains **unmet**.
 
 At each PVT corner, verify the steady-state mean output at 0, 5 and 10 mA
 with 100 nF external decoupling. A full 0–10 mA pass also needs the loads
-between those samples covered, as specification §4 states. The proposed
+between those samples covered, as specification §4 states. The row also
+carries a grade with 1 nF external and the two R/C skews at 10 mA. The proposed
 instantaneous ceiling is 5.20 V. The 50 µs start-up target covers no load
 and 1 nF external across all 45 corners. Settling with the 100 nF operating
 capacitor remains unbounded. The 1 µA shutdown target covers 27 °C and

@@ -53,61 +53,20 @@ def test_pump_node_names_do_not_collide_with_the_body_node(scenario):
     assert on_body == {"xsw1_pump", "xsw2_pump", "xpre_pump"}
 
 
-@pytest.mark.parametrize("model", [soa.NMOS_5V, soa.PMOS_5V])
-@pytest.mark.parametrize("diffusions,expected,counts", [
-    ([(7.0, 5.75), (4.0, 5.0)], (5.75, 5.75, 7.0), ("0/1", "1/1", "0/1")),
-    ([(7.0, 3.0), (3.0, 7.0)], (3.0, 7.0, 7.0), ("0/1", "0/1", "1/1")),
-    ([(7.0, 3.0), (3.0, 7.0), (6.0, 6.0)], (3.0, 7.0, 7.0), ("0/1", "0/1", "1/1")),
-    ([(5.5, 10.5)], (5.5, 5.5, 10.5), ("1/1", "0/1", "0/1")),
-    ([(10.6, 4.0)], (4.0, 4.0, 10.6), ("0/1", "1/1", "0/1")),
-    ([(10.6, 5.75)], (5.75, 5.75, 10.6), ("0/1", "1/1", "0/1")),
-    ([(10.500001, 5.500001)], (5.500001, 5.500001, 10.500001), ("0/1", "1/1", "0/1")),
-], ids=["source-fail", "alternating-peaks", "same-extrema-with-overlap", "at-limits",
-        "drain-only-fail", "both-limits-fail", "small-violations"])
-def test_soa6_from_simultaneous_voltages(model, diffusions, expected, counts):
-    inventory = soa.inventory(f"x1 d g s b {model}\n")
-    # Translate reverse biases into simultaneous terminal voltages, reversing
-    # polarity at the well of a PMOS. All pair extrema come from this trace.
-    body, sign = (0.0, 1.0) if model == soa.NMOS_5V else (11.0, -1.0)
-    samples = [{"0": 0.0, "b": body, "d": body + sign * d, "s": body + sign * s,
-                "g": body + sign * 5.3} for d, s in diffusions]
-    extrema = {}
-    for a, b in soa.TerminalPairs.of(inventory).pairs:
-        differences = [sample[a] - sample[b] for sample in samples]
-        extrema[a, b] = (min(differences), max(differences))
-
-    bias = report.soa6_bounds(inventory, extrema)["x1"]
-    assert (bias.source_lower, bias.source_upper, bias.drain_peak) == pytest.approx(expected)
-    device, passed, failed, unresolved, source, drain = report.soa6_row("x1", {"corner": bias})
-    assert device == "x1"
-    assert (passed, failed, unresolved) == counts
-    if expected[0] > 5.5:
-        low, high = source.removeprefix("1 (").removesuffix(" V, worst at corner)").split("–")
-        assert 5.5 < float(low) <= float(high)
-        assert float(high) == pytest.approx(expected[0], abs=1e-8)
-    else:
-        assert source == "—"
-    if expected[2] > 10.5:
-        peak = float(drain.removeprefix("1 (").removesuffix(" V at corner)"))
-        assert peak > 10.5
-        assert peak == pytest.approx(expected[2], abs=1e-8)
-    else:
-        assert drain == "—"
-
-
-@pytest.mark.parametrize("scenario,record,grades", [
+@pytest.mark.parametrize("scenario,record,failures", [
     ("startup", "20261229-202408-07effcc",
-     {"xpc2_pump": (45, 0, 0), "xcl0_pump": (30, 15, 0),
-      "xsw1_pump": (7, 37, 1), "xsw2_pump": (7, 37, 1)}),
+     {"xsw1_pump": 38, "xpc2_pump": 45, "xcl0_pump": 45, "xcl1_pump": 15, "xvin_pump": 0}),
     ("collapse", "20261229-201800-07effcc",
-     {"xpc2_pump": (45, 0, 0), "xcl0_pump": (30, 15, 0),
-      "xsw1_pump": (0, 45, 0), "xsw2_pump": (0, 37, 8)}),
+     {"xsw1_pump": 45, "xpc2_pump": 45, "xcl0_pump": 45, "xcl1_pump": 15, "xvin_pump": 0}),
 ])
-def test_recorded_soa6_attribution(scenario, record, grades):
+def test_recorded_soa6_failures(scenario, record, failures):
     rows = report.soa6_table(scenario, record)
-    for device, (passed, failed, unresolved) in grades.items():
-        prefix = f"| {device} | {passed}/45 | {failed}/45 | {unresolved}/45 |"
-        assert any(row.startswith(prefix) for row in rows), device
+    for device, failed in failures.items():
+        found = [row for row in rows if row.startswith(f"| {device} |")]
+        if failed:
+            assert found and found[0].startswith(f"| {device} | {failed}/45 |"), device
+        else:
+            assert not found, device
 
 
 @pytest.mark.parametrize("metric", ["served_vgs_vgd_max", "served_vds_max"])
