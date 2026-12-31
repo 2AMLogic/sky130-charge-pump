@@ -47,13 +47,13 @@ current and reference power come from integrals on that same window.
 | [steps.py](steps.py) | Bidirectional 0↔10 or 5↔10 mA load steps with 1 µs edges, and 2.97↔3.63 V line steps with 100 ns edges. Each post-step window starts 200 µs after the edge midpoint. P45 line tests start at the requested corner's VIN before dwelling at the first endpoint. |
 | [handoff.py](handoff.py) | Series 0 V ammeters in both output switches, the precharge path and the well-reservoir branch. The loaded bench lets VOUT move. The other two hold it at VIN + 0.8 V or 5 V to measure backflow. |
 
-The startup inrush observer copies the input current into a matched, 100 ns
-lossless LTRA transmission line through an unloaded current-controlled
-voltage source. Unit inductance and capacitance per unit length give 1 Ω
-characteristic impedance and a 100 ns delay at the specified length. The
-integral of instantaneous current minus its delayed copy, divided by 100 ns,
-plus the initial settled current gives the trailing mean on the actual
-adaptive time grid. Settling uses the first saved sample following the last
+The startup observer copies VIN current into an isolated capacitor, scaled
+so its voltage represents accumulated input charge divided by 100 ns. A
+unity-gain buffer drives a matched lossless line. Subtracting the charge
+100 ns ago from the present charge gives the trailing mean. The initial
+settled current supplies the part of a window before t = 0. This method
+avoids accumulating delay-interpolation errors over thousands of cycles.
+Settling uses the first saved sample following the last
 band excursion and also requires the final sample in band. It gives an upper
 bound on the crossing time. First-delivery and clock timestamps in the handoff
 bench are valid only when their respective `*_seen` flag is 1.

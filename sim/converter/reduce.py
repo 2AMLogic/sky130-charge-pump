@@ -148,6 +148,7 @@ def reduce_record(record: Path):
     if "Toolchain pins: **satisfied**" not in report:
         raise ValueError(f"{record}: missing pinned environment")
     measurements = recorded_values(tb, points, bundle)
+    legacy_inrush = b"hsense sensed_draw 0 vin -1" in tb.captured_netlist().lower()
     results = {name: [] for name in ("junctions", "stress", "observations", "conditions")}
     for point in points:
         corner = point.corner_id
@@ -177,9 +178,12 @@ def reduce_record(record: Path):
             value = values[name]
             bounds = tb.checks.get(name, {})
             within = bounds.get("min", -math.inf) <= value <= bounds.get("max", math.inf)
+            grade = ("met" if within else "unmet") if bounds else "measured"
+            if name == "inrush_100ns_a" and legacy_inrush:
+                grade = "unverified (cumulative observer drift)"
             results["observations"].append({
                 **ident, "metric": name, "value": value, "min": bounds.get("min", ""),
-                "max": bounds.get("max", ""), "grade": ("met" if within else "unmet") if bounds else "measured",
+                "max": bounds.get("max", ""), "grade": grade,
             })
     return results
 
@@ -189,7 +193,9 @@ def control_rows(collected):
     runs = {}
     for row in collected["observations"]:
         key = row["experiment"], row["corner"]
-        runs.setdefault(key, {"record": row["record"]})[row["metric"]] = row["value"]
+        run = runs.setdefault(key, {"record": row["record"]})
+        if not row["grade"].startswith("unverified"):
+            run[row["metric"]] = row["value"]
     for row in collected["junctions"]:
         if row["device"] == "xdut.xleg1.xout" and row["metric"] == "vbs_forward":
             run = runs[row["experiment"], row["corner"]]

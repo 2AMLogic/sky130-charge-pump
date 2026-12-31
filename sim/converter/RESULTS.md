@@ -88,9 +88,14 @@ and names it as superseded.
 
 The first settling and hard-start attempts reached 5.179 and 97.430 µs
 respectively before ngspice reported a timestep error. Neither reached the
-300.005 µs endpoint. The retry uses the same 100 ns measurement with a
-matched lossless LTRA observer. A triangular-current regression yields
-40 mA. In the candidate’s first 10 µs the observer returned 45.192 mA.
+300.005 µs endpoint. The first lossless-LTRA retry reached 300.005 µs. Its 5.212481 V steady
+mean and 5.212496 V peak exceed the proposed regulation band and ceiling.
+The final sample was outside the band, so it has no qualifying settling
+time. A repeated-pulse test exposed drift in the former method of
+integrating the difference of instantaneous and delayed current. The
+reducer excludes that inrush value from control grading. The replacement
+differences accumulated input charge across the window.
+[First complete settling trace](../converter-settling-n0-zero-0ma-1nf/records/20261231-180248-0f4dc99.md)
 [First settling attempt](../converter-settling-n0-zero-0ma-1nf/records/20261231-175252-986c38f.md) ·
 [First hard-start attempt](../converter-nc4-n0-zero-0ma-1nf/records/20261231-175332-986c38f.md)
 

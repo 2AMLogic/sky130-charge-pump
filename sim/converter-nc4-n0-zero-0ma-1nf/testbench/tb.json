@@ -13,7 +13,7 @@
   ],
   "supply_tolerance": 0,
   "analyses": [
-    "tran 0.5n 300.005u 0 0.5n"
+    "tran 0.25n 300.005u 0 0.25n"
   ],
   "measure": {
     "end_s": "time[length(time)-1]",
@@ -1106,7 +1106,7 @@
     "load_energy_j": "(integ(0m*v(vout))[length(time)-1] - integ(0m*v(vout))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))])",
     "vref_mean_draw_a": "(integ(-i(vreference))[length(time)-1] - integ(-i(vreference))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]) / (time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))])",
     "vref_mean_draw_w": "(integ(-v(vref)*i(vreference))[length(time)-1] - integ(-v(vref)*i(vreference))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]) / (time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))])",
-    "inrush_100ns_a": "vecmax((-i(vin)[0] + integ(v(sensed_draw)-v(delayed_draw))/100n))",
+    "inrush_100ns_a": "vecmax((v(scaled_q)-v(delayed_q)-i(vin)[0]*(1-time/100n)*(time lt 100n)))",
     "settle_upper_s": "(abs((time[(vecmax(vector(length(time))*((v(vout) lt 4.8) + (v(vout) gt 5.2)))+1-(vecmax(vector(length(time))*((v(vout) lt 4.8) + (v(vout) gt 5.2))) eq (length(time)-1)))]-5n))+(time[(vecmax(vector(length(time))*((v(vout) lt 4.8) + (v(vout) gt 5.2)))+1-(vecmax(vector(length(time))*((v(vout) lt 4.8) + (v(vout) gt 5.2))) eq (length(time)-1)))]-5n))/2",
     "ending_in_band": "1-((v(vout) lt 4.8) + (v(vout) gt 5.2))[length(time)-1]",
     "overshoot_excess_v": "vecmax(v(vout)) - (5.1+(vecmax(v(vout)-((2*vecmax(abs(v(vout)))+1)*(time lt 200.005u-1e-15))))+abs(5.1-(vecmax(v(vout)-((2*vecmax(abs(v(vout)))+1)*(time lt 200.005u-1e-15))))))/2"

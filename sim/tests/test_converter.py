@@ -462,3 +462,45 @@ def test_shutdown_supply_accounting_keeps_each_consumers_vin_pins_together():
     assert len(measured) >= 8
     assert all("1100.01u" in tb["measure"][k] for k in measured)
     assert tb["checks"]["off_kcl_error_a"]["max"] == 1e-9
+
+
+@pytest.mark.skipif(not shutil.which("ngspice"), reason="requires ngspice, no PDK needed")
+def test_inrush_peak_does_not_drift_over_thousands_of_clock_cycles(tmp_path):
+    from converter.startup import AVERAGE_PROBE, AVERAGE
+    # A 100 ns window can contain two complete pulses with 5.5 ns of
+    # equivalent full-amplitude area each: 20 mA + 2*150 mA*5.5/100.
+    deck = """Current peak at opposite ends of the settling transient
+vin vin 0 3.3
+iload vin 0 pulse(20m 170m 5n 1n 2n 4n 52.191n)
+.options method=gear
+""" + AVERAGE_PROBE + """.save i(vin)
+.control
+set numdgt=12
+tran .25n 300.005u 0 .25n
+let avg = """ + AVERAGE + """
+let m_early = vecmax(avg-(time gt 1u))
+let m_late = vecmax(avg-(time lt 299u))
+print m_early
+print m_late
+quit
+.endc
+.end
+"""
+    path = tmp_path / "pulse-train.spice"
+    path.write_text(deck)
+    run = subprocess.run(["ngspice", "-b", path.name], cwd=tmp_path, capture_output=True, text=True, check=True)
+    vals = checked_values(run.stdout + run.stderr, {"early", "late"})
+    for peak in vals.values():
+        assert peak == pytest.approx(.0365, abs=5e-6)
+    assert vals["early"] == pytest.approx(vals["late"], abs=1e-8)
+
+
+def test_old_inrush_measurement_cannot_verify_nc4():
+    from converter.reduce import control_rows
+    record = SIM / "converter-settling-n0-zero-0ma-1nf/records/20261231-180248-0f4dc99.md"
+    result = reduce_record(record)
+    current = next(row for row in result["observations"] if row["metric"] == "inrush_100ns_a")
+    assert "observer drift" in current["grade"]
+    row = next(r for r in control_rows(result) if r["control"] == "NC-4")
+    assert "inrush_100ns_a" not in json.loads(row["baseline_values"])
+    assert row["grade"].startswith("unverified")

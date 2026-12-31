@@ -831,8 +831,12 @@ vwindow mark 0 pwl(0 0 200.005u 0 300.005u 1)
 .save @m.xdut.xwell.xlift_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
 .save @m.xdut.xwell.xwellpre.msky130_fd_pr__nfet_g5v0d10v5[ibd]
 .save @m.xdut.xwell.xwellpre.msky130_fd_pr__nfet_g5v0d10v5[ibs]
-hsense sensed_draw 0 vin -1
-odelay sensed_draw 0 delayed_draw 0 inrush_delay
+finrush 0 inrush_q vin -1
+cinrush inrush_q 0 100n
+rinrush inrush_q 0 1e14
+.ic v(inrush_q)=0
+einrush scaled_q 0 inrush_q 0 1
+odelay scaled_q 0 delayed_q 0 inrush_delay
 .model inrush_delay ltra(r=0 l=1 g=0 c=1 len=100n)
-rterm delayed_draw 0 1
-.save v(sensed_draw) v(delayed_draw)
+rterm delayed_q 0 1
+.save v(scaled_q) v(delayed_q)

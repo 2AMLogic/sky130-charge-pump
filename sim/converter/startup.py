@@ -10,17 +10,22 @@ sys.path.insert(0, str(SIM))
 from converter.bench import testbench, write_bench
 from converter.controls import replace_one
 
-# An unloaded CCVS copies the VIN pin current into a matched delay line. With
-# I0 the settled pin current at t=0, the trailing average is
-# I0 + integral_0^t [I(u)-I(u-T)] du / T. The matched line supplies I(u-T)
-# continuously. This includes switching spikes on ngspice's adaptive grid.
-AVERAGE_PROBE = """hsense sensed_draw 0 vin -1
-odelay sensed_draw 0 delayed_draw 0 inrush_delay
+# The isolated test capacitor integrates -I(VIN) with C=100 ns in SI
+# units. Subtract its delayed voltage to obtain the trailing mean directly.
+# Buffer the integrator so the matched line cannot load it. R*C=10^7 s.
+AVERAGE_PROBE = """finrush 0 inrush_q vin -1
+cinrush inrush_q 0 100n
+rinrush inrush_q 0 1e14
+.ic v(inrush_q)=0
+einrush scaled_q 0 inrush_q 0 1
+odelay scaled_q 0 delayed_q 0 inrush_delay
 .model inrush_delay ltra(r=0 l=1 g=0 c=1 len=100n)
-rterm delayed_draw 0 1
-.save v(sensed_draw) v(delayed_draw)
+rterm delayed_q 0 1
+.save v(scaled_q) v(delayed_q)
 """
-AVERAGE = "(-i(vin)[0] + integ(v(sensed_draw)-v(delayed_draw))/100n)"
+# Before the first full window the missing history has the settled pin
+# current at t=0. The delayed line's initial charge is zero.
+AVERAGE = "(v(scaled_q)-v(delayed_q)-i(vin)[0]*(1-time/100n)*(time lt 100n))"
 
 
 def startup_measures():
@@ -54,6 +59,8 @@ def make(design: str, *, grid: str, prebias: str, load_ma: int, fault: bool, ext
                                       case="steady", load_ma=load_ma, external_nf=external_nf, reference_mv=1200, half=False)
     slug = slug.replace("steady", "nc4" if fault else "settling")
     manifest.update(name=slug, claim="Nominated startup conditions, assessed through the end of the steady window.")
+    # Resolve the charge difference on the long pulse-train regression.
+    manifest["analyses"] = ["tran 0.25n 300.005u 0 0.25n"]
     manifest["measure"].update(startup_measures())
     m = manifest["measure"]
     peak = m["out_max_v"]
