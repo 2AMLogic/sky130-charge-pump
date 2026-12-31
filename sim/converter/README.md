@@ -43,7 +43,9 @@ current and reference power come from integrals on that same window.
 | [handoff.py](handoff.py) | Series 0 V ammeters in both output switches, the precharge path and the well-reservoir branch. The loaded bench lets VOUT move. The other two hold it at VIN + 0.8 V or 5 V to measure backflow. |
 
 The startup inrush observer copies the input current into a matched, 100 ns
-transmission line through an unloaded current-controlled voltage source. The
+lossless LTRA transmission line through an unloaded current-controlled
+voltage source. Unit inductance and capacitance per unit length give 1 Ω
+characteristic impedance and a 100 ns delay at the specified length. The
 integral of instantaneous current minus its delayed copy, divided by 100 ns,
 plus the initial settled current gives the trailing mean on the actual
 adaptive time grid. Settling uses the first saved sample following the last

@@ -15,7 +15,8 @@ from converter.controls import replace_one
 # I0 + integral_0^t [I(u)-I(u-T)] du / T. The matched line supplies I(u-T)
 # continuously. This includes switching spikes on ngspice's adaptive grid.
 AVERAGE_PROBE = """hsense sensed_draw 0 vin -1
-tdelay sensed_draw 0 delayed_draw 0 z0=1 td=100n
+odelay sensed_draw 0 delayed_draw 0 inrush_delay
+.model inrush_delay ltra(r=0 l=1 g=0 c=1 len=100n)
 rterm delayed_draw 0 1
 .save v(sensed_draw) v(delayed_draw)
 """
