@@ -582,7 +582,8 @@ def _simulate_and_record(
     prints its analysis and saves nothing; a recorded run has its snapshot and
     record written. Returns the exit code, the run's verdict either way."""
     results = run_grid(
-        tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads
+        tb, pdk, points, workdir, jobs=args.jobs, log_dir=log_dir, num_threads=args.num_threads,
+        timeout_s=args.timeout_s,
     )
 
     if record_id is None:
@@ -895,7 +896,7 @@ def build_parser() -> argparse.ArgumentParser:
                        help="batch only: whole-job wall bound; states that the units run concurrently, "
                             "so the grid is not split by timeout x points")
     p_run.add_argument("--timeout-s", type=_int_at_least(1), default=DEFAULT_TIMEOUT_S,
-                       help="batch only: per-point timeout; timeout x points must fit the fleet's "
+                       help="per-point simulator timeout in seconds; on batch, timeout x points must fit the fleet's "
                             "whole-job ceiling or the grid is split into several jobs")
     p_run.set_defaults(func=cmd_run)
 
