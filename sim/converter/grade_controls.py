@@ -19,6 +19,8 @@ def grade(control: str, *, baseline: dict, fault: dict) -> str:
         return min(fly1, fly2) < -.3 or current > .05
 
     def steady_well(row):
+        if "steady_leg1_source_well_v" in row:
+            return value(row, "steady_leg1_source_well_v")
         peak = value(row, "xdut_xleg1_xout_vbs_forward")
         at = value(row, "xdut_xleg1_xout_vbs_forward_at_s")
         # A nonpositive peak over the whole run also bounds the steady

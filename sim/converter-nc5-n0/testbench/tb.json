@@ -1106,7 +1106,8 @@
     "load_energy_j": "(integ(10m*v(vout))[length(time)-1] - integ(10m*v(vout))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))])",
     "vref_mean_draw_a": "(integ(-i(vreference))[length(time)-1] - integ(-i(vreference))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]) / (time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))])",
     "vref_mean_draw_w": "(integ(-v(vref)*i(vreference))[length(time)-1] - integ(-v(vref)*i(vreference))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]) / (time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))])",
-    "efficiency": "(integ(10m*v(vout))[length(time)-1] - integ(10m*v(vout))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]) / (((integ(v(vin))[length(time)-1] - integ(v(vin))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]) / (time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))])) * (integ(-i(vin))[length(time)-1] - integ(-i(vin))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]))"
+    "efficiency": "(integ(10m*v(vout))[length(time)-1] - integ(10m*v(vout))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]) / (((integ(v(vin))[length(time)-1] - integ(v(vin))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]) / (time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))])) * (integ(-i(vin))[length(time)-1] - integ(-i(vin))[vecmin(vector(length(time)) + length(time)*(abs(time - 200.005u) ne vecmin(abs(time - 200.005u))))]))",
+    "steady_leg1_source_well_v": "vecmax((v(xdut.raw)-v(vin))-(2*vecmax(abs((v(xdut.raw)-v(vin))))+1)*(time lt 200.005u-1e-15))"
   },
   "checks": {
     "xdut_xcontrol_xdivider_en_vbs_forward": {
@@ -2646,6 +2647,10 @@
     "efficiency": {
       "min": 0.6,
       "description": "EFF.1 at this load"
+    },
+    "steady_leg1_source_well_v": {
+      "max": 0,
+      "description": "NC-5 signed steady-window peak"
     }
   },
   "options": [

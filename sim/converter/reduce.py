@@ -201,7 +201,7 @@ def control_rows(collected):
         ("NC-4", "settling-n0-zero-0ma-1nf", "nc4-n0-zero-0ma-1nf", n0,
          ("f1_min_v", "f2_min_v", "inrush_100ns_a")),
         ("NC-5", "steady-n0-zero-10ma-100nf", "nc5-n0", n0,
-         ("xdut_xleg1_xout_vbs_forward", "xdut_xleg1_xout_vbs_forward_at_s")),
+         ("xdut_xleg1_xout_vbs_forward", "xdut_xleg1_xout_vbs_forward_at_s", "steady_leg1_source_well_v")),
         ("NC-6", "nc6-active-n0", "nc6-n0", n0, ("out_mean_v",)),
         ("NC-7", "off-load-n0", "nc7-n0", n0, ("off_vin_mean_draw_a", "off_out_mean_v")),
         ("NC-8", "collapse-n0", "nc8-n0", n0, ("off_output_mean_draw_a",)),

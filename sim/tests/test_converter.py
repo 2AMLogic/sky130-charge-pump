@@ -255,6 +255,15 @@ def test_negative_controls_require_both_sides(name, baseline, fault):
     assert "invalid" in grade(name, baseline={}, fault=fault)
 
 
+def test_nc5_records_a_positive_steady_peak_despite_a_larger_startup_peak():
+    from converter.grade_controls import grade
+    baseline = {"xdut_xleg1_xout_vbs_forward": -0.5, "xdut_xleg1_xout_vbs_forward_at_s": 1e-6}
+    fault = {"xdut_xleg1_xout_vbs_forward": 0.2, "xdut_xleg1_xout_vbs_forward_at_s": 2e-6,
+             "steady_leg1_source_well_v": 0.05}
+    assert grade("NC-5", baseline=baseline, fault=fault) == "verified"
+    assert "fault missed" in grade("NC-5", baseline=baseline, fault=dict(fault, steady_leg1_source_well_v=0))
+
+
 def test_nc3_peak_alone_and_nc5_startup_fault_are_inconclusive():
     from converter.grade_controls import grade
 

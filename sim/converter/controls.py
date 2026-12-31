@@ -50,6 +50,13 @@ def make(design: str, case: str, grid: str = "n0"):
     if case == "nc5":
         _, manifest, deck = testbench(fault_circuit(design, case), prebias="zero", load_ma=10,
                                       external_nf=100, half=False, grid="n0", case="steady", reference_mv=1200)
+        # The mutant leg's source is raw and its well is VIN. Ignore
+        # startup even when the global extremum occurs before regulation.
+        delta = "(v(xdut.raw)-v(vin))"
+        outside = "(time lt 200.005u-1e-15)"
+        manifest["measure"]["steady_leg1_source_well_v"] = (
+            f"vecmax({delta}-(2*vecmax(abs({delta}))+1)*{outside})")
+        manifest["checks"]["steady_leg1_source_well_v"] = {"max": 0, "description": "NC-5 signed steady-window peak"}
         description = "NC-5, full-load free output with leg one's output-switch well tied to VIN."
     else:
         hold = case in ("hold", "collapse", "nc8")
