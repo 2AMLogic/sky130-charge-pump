@@ -85,6 +85,18 @@ mean VIN draw. This misses the proposed SD.1 limit of 1 µA at N0. Mean VOUT
 in that interval was 4.71438 V. SD.2 discharge uses a different load.
 [Free nominal shutdown](../converter-off-n0/records/20261231-171949-76ae3af.md)
 
+A separate equilibrium diagnostic held EN low from the initial DC solve,
+left VOUT free and supplied the same 100 nF external capacitance. VOUT
+settled to 1.683543 V and VIN supplied 610.238 µA. The direct VIN feed to
+the driver-rail circuit took 437.914 µA, the logic supply PMOS took
+142.673 µA, the well block took 18.399 µA and the logic foot-bias divider
+took 11.246 µA. Summing every signed feed reconciled to pin draw within
+3.30 pA. The two largest paths account for 95.14% of the static draw.
+The SD.1 grade above uses the EN-fall record. A prior equilibrium attempt
+lacked the physical VIN trace after the series meters were inserted.
+[Complete equilibrium record](../converter-off-equilibrium-n0/records/20261231-184702-774ee5d.md) ·
+[Incomplete first extraction](../converter-off-equilibrium-n0/records/20261231-184302-90af90f.md)
+
 Five earlier supplementary attempts ended with simulator interruption during
 local memory pressure and carry an error verdict. They contribute zero
 completed conditions. Any repeated experiment retains the earlier bundle
