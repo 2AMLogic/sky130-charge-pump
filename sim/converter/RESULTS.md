@@ -90,9 +90,13 @@ device/metric violations beside the smoke deck's known startup violation.
 [Raw simulator output](results/nc1-20261231-173125/ngspice.txt) ·
 [Composed deck](results/nc1-20261231-173125/tt_27c_3.30v.spice)
 
-NC-2 has an existing normal/sabotaged harness self-test. A new live paired
-corner-sensitivity record is outstanding. The full-converter NC-3 through
-NC-8 benches each have a metric-specific control grade.
+NC-2 ran the harness self-test on the original bring-up netlist at 27 °C
+and 3.30 V. The output peaks at the normal `tt` and `ff` sections were
+5.170996 V and 5.119281 V. Sabotaging section selection made both peaks
+5.170996 V and collapsed the process sensitivity. These four diagnostic
+points verify NC-2. The frozen control manifest and digest table identify
+the inputs and outputs. [Harness verdict](results/nc2-20261231-180338/selftest.txt) ·
+[Section selection and peaks](results/nc2-20261231-180338/vout-peaks.csv)
 
 ## Steady load and efficiency at N0
 
