@@ -120,13 +120,23 @@ have the details.
   for 1.188 V and 1.212 V exist but have no recorded run, so SOA.5 is open at
   both ends of the tolerance.
 
-Issue #3 also needs to check convergence of the signed junction and falling-edge
-peaks, measure ST.2 inrush with the 100 ns moving average, and test SD.2
+The [nominal VREF traces](../../sim/nmos-pump/results/20270101-free-driver/conditions.csv)
+show up to 128.5 mA drawn at VIN (sf, −40 °C, 3.63 V, VOUT initially 0 V).
+That instantaneous peak cannot grade ST.2. The proposed 50 mA limit applies
+to the maximum **100 ns moving average**. Issue #3 must measure it, check
+convergence of the signed junction and falling-edge peaks, and test SD.2
 discharge with only the on-die capacitor. The shutdown-current bench uses
 100 nF and cannot establish the discharge time. NC-3, NC-5 and NC-8 need
 controls suited to the new regulator, well and off-state switches.
 
-Issue #3 keeps load capability, ripple, efficiency, settling, VIN collapse,
-and the R/C skews and mismatch runs. Regulation under load is the largest of
-these for this topology. If the output resistance cannot be brought down, VOUT
-has to be sensed in the rail loop.
+Decision 2 covers unloaded start-up only. Issue #3 must reconcile the
+pulse-skipping regulator in [specification §1](../target-spec.md#1-block-function-and-interface)
+and the [§5 divider and comparator allocation](../target-spec.md#5-regulation-budget-and-the-dropout-screen)
+with a rail loop that never senses VOUT. The
+[capacitor estimate](../../design/nmos_pump/README.md#load-sensitivity)
+alone predicts 463–650 mV of droop at 10 mA under the two sizing assumptions.
+OUT.1 and OUT.2 remain open pending the loaded P45 sweeps. Report the full
+0–10 mA change in mean VOUT separately for REG.2. Its proposed 25 mV budget
+allows an effective slope of only 2.5 Ω. If the pump cannot meet that budget,
+the rail loop needs VOUT feedback. Issue #3 also keeps ripple, efficiency,
+settling, VIN collapse, R/C skews and mismatch.

@@ -46,7 +46,9 @@ The [shutdown record](../nmos-pump-off/records/20270101-104622-47ed7f8.md)
 measures the final 100 µs of 1 ms with EN low. VOUT moves freely on 100 nF
 external plus 100 pF on die. The [table](results/20270101-free-driver/shutdown.csv)
 includes its mean voltage and the total draw at VIN, including both well
-bias circuits.
+bias circuits. A system requiring at most 2 µA at 125 °C would miss that
+budget at all three `ff` supplies (2.175–2.391 µA), even though each meets
+the proposed 5 µA hot limit.
 
 ### Device stress in the shutdown run
 
@@ -61,14 +63,20 @@ is independent. The following peaks span the complete 100 nF traces.
 | Gate of the plate pull-up `pup` | SOA.1, 5.5 V | 32 | 5.853 V |
 | Driver output `gn`, below VSS | SOA.2, 0 V | 38 (leg 1 at 29, leg 2 at 26) | 0.554 V |
 | `gp`, `q`, `b` and clock nodes, below VSS | SOA.2, 0 V | 45 | 0.373 V |
+| `gbx`, below VSS | SOA.2, 0 V | 30 | 29.93 mV |
+| `gb`, below VSS | SOA.2, 0 V | 30 | 3.94 mV |
+| `vx`, below VSS | SOA.2, 0 V | 17 | 0.127 mV |
 | `gb`, on `gbd`, `gbp` and both `gbs` | SOA.6, 5.5 V | 1 | 5.518 V |
 | MiM plate voltage on `Xcgb` and `Xjgb` | SOA.4 (proposed), 5.5 V | 1 each | 5.518 V |
+
+The logic supply `vhi` also dips below VSS at 37 points, by up to 5.81 mV
+across `Xchi`. Its PMOS diffusions sit in wells tied to VIN. A negative
+excursion on that node increases reverse bias at those junctions.
 
 At [fs, 27 °C, 3.63 V](../nmos-pump-off/corners/20270101-104622-47ed7f8/fs_27c_3.63v.log),
 the peak on `gb` breaks SOA.1 for `gbd` from gate to source. It also puts
 5.518073 V across both `Xcgb` (between `gb` and VSS) and `Xjgb` (between
-EN and `gb`). The proposed SOA.4 limit applies to each plate pair. At 30
-points `gbx` falls below VSS by up to 30 mV.
+EN and `gb`). The proposed SOA.4 limit applies to each plate pair.
 
 The shutdown record stores extrema without times. Local diagnostic probes
 at fs, 27 °C, 3.63 V show two separate problems for #3. With 100 nF, the

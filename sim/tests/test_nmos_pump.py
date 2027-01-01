@@ -6,6 +6,7 @@ where the pinned PDK and ngspice are not installed.
 from __future__ import annotations
 
 import copy
+import csv
 import gzip
 import hashlib
 import importlib.util
@@ -265,6 +266,19 @@ def test_records_still_reduce_to_their_published_tables(tmp_path, capsys, revisi
         assert notes.count("superseded initial conditions") == 3
     else:
         assert not notes
+
+
+def test_nominal_peak_draw_and_hot_shutdown_budget():
+    published = SIM / "nmos-pump/results/20270101-free-driver"
+    with (published / "conditions.csv").open() as f:
+        peak = max(csv.DictReader(f), key=lambda row: float(row["vin_peak_draw_a"]))
+    assert peak["experiment"] == "nmos-pump-start-zero"
+    assert (peak["process"], float(peak["temp_c"]), float(peak["vin_v"])) == ("sf", -40, 3.63)
+    assert round(1e3 * float(peak["vin_peak_draw_a"]), 1) == 128.5  # instantaneous, not ST.2
+    with (published / "shutdown.csv").open() as f:
+        over_2ua = {(row["process"], float(row["vin_v"])) for row in csv.DictReader(f)
+                    if float(row["temp_c"]) == 125 and float(row["off_vin_mean_draw_a"]) > 2e-6}
+    assert over_2ua == {("ff", vin) for vin in (2.97, 3.30, 3.63)}
 
 
 def _copy_run(tmp_path, monkeypatch, source):
@@ -571,9 +585,9 @@ def test_shutdown_record_shows_the_device_stress_the_notes_list():
     _, pairs, _, points, measured = reduce.verified_record(SIM / slug / "records" / f"{record}.md")
     peaks = [soa.score(pairs.inventory, pairs.extrema(measured[p.corner_id])).peaks for p in points]
 
-    def misses(limit, metrics, *devices):
+    def misses(limit, metrics, *devices, digits=3):
         worst = [max(at[f"xdut.{d}"][m] for d in devices for m in metrics) for at in peaks]
-        return sum(v > limit for v in worst), round(max(worst), 3)
+        return sum(v > limit for v in worst), round(max(worst), digits)
     forward = ["vbd_forward"]
     assert misses(0, forward, "xleg1.xpdn", "xleg2.xpdn") == (45, 0.997)
     assert misses(0, ["vbs_forward"], "xser") == (45, 0.804)
@@ -584,6 +598,12 @@ def test_shutdown_record_shows_the_device_stress_the_notes_list():
     assert misses(0, forward, "xleg1.xgn_n", "xleg2.xgn_n") == (38, 0.554)
     assert misses(0, forward, *(f"xleg{leg}.{d}" for leg in (1, 2) for d in ("xgp_n", "xqdn", "xbn")),
                   "xclock.xbm1_n", "xclock.xbm2_n", "xclock.xbx_n", "xclock.xh1_n") == (45, 0.373)
+    assert misses(0, ["vbs_forward"], "xleg1.xgbs", digits=5) == (30, 0.02993)
+    assert misses(0, ["vbs_forward"], "xgbd", digits=5) == (30, 0.00394)
+    assert misses(0, forward, "xleg1.xqup", digits=6) == (17, 0.000127)
+    # VSS to vhi is measured across Xchi, not an NMOS body junction.
+    dips = [pairs.extrema(measured[p.corner_id])[("0", "xdut.vhi")][1] for p in points]
+    assert (sum(v > 0 for v in dips), round(max(dips), 5)) == (37, 0.00581)
     assert misses(5.5, ["vbs_reverse"], "xgbd") == misses(5.5, ["vgs"], "xgbd") == (1, 5.518)
     plate_misses = {(p.corner_id, name): at[name]["plate"] for p, at in zip(points, peaks, strict=True)
                     for name in pairs.inventory.capacitors if at[name]["plate"] > 5.5}

@@ -7,9 +7,10 @@ control and its logic supplies. Open
 [charge_pump_nmos.sch](charge_pump_nmos.sch) with the SKY130A xschem library.
 The netlist the simulations use is [charge_pump_nmos.spice](charge_pump_nmos.spice).
 
-This netlist passes the 1 nF start-up screens of issue #50 at all 45 P45 points
-and the shutdown-current screen at its 20 graded points. It still overstresses
-devices when it starts into 100 nF and when EN falls. The
+At nominal VREF (1.200 V) this netlist passes the 1 nF start-up screens of
+issue #50 at all 45 P45 points and the shutdown-current screen at its 20
+graded points. It still overstresses devices when it starts into 100 nF
+and when EN falls. The
 [experiments](../../sim/nmos-pump/README.md) have the results. The reasons for
 the topology are in
 [record 0004](../../spec/decision-records/0004-all-nmos-converter.md).
@@ -87,12 +88,30 @@ bottom plate and 1 % at the top, the
 [same estimates](../../sim/mim_parasitics.json) as the first candidate. The
 netlist has 93 MOSFETs, all `g5v0d10v5` (60 NMOS and 33 PMOS).
 
+## Load sensitivity
+
+Each leg transfers charge once per clock period. With complete charge
+transfer the capacitive contribution to output resistance is
+`1 / (f_clk × C_fly)`, with **both** main banks in `C_fly`
+([record 0001, D6](../../spec/decision-records/0001-stage-topology-and-soa-plan.md#d6--sizing-budget)).
+The earlier 44–70 Ω estimate would require 25.3–15.9 MHz at 900 pF from
+this term alone. We have no measured clock range under load. Using D6's
+explicit clock and capacitance assumptions with this design's bank sizes gives
+the following estimates.
+
+| Assumptions | Total flying capacitance | Capacitive resistance | Drop at 10 mA | VOUT from 5.10 V |
+|---|---|---|---|---|
+| 24 MHz, nominal MiM | 2 × 450 pF | 46.3 Ω | 463 mV | 4.64 V |
+| 19.2 MHz, MiM −11 % | 2 × 400.5 pF | 65.0 Ω | 650 mV | 4.45 V |
+
+Both estimates fall below the proposed 4.80 V minimum before allowing for
+switch and plate-driver losses. The load sweep in #3 must measure the actual
+clock, free output and change in mean VOUT from 0 to 10 mA.
+
 ## Limits of this revision
 
-- The load capability, ripple, efficiency and settling have not been
-  measured. They belong to issue #3. VOUT is not sensed, so it will sag with
-  load through the switch and capacitor resistance. A hand estimate of
-  44–70 Ω puts the 10 mA output below the proposed 4.80 V limit.
+- Issue #3 retains load capability, ripple, efficiency and settling.
+  The unloaded start-up runs cannot establish any of these.
 - The two main banks draw 0.45 mm² of MiM plate before routing. AREA.1 needs
   a layout.
 - The well bias and rest-offset sinks need VREF present while VIN is present. The
