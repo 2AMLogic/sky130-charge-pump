@@ -42,8 +42,11 @@ is high.
 margin against the 0 V screen, because any coupled edge pushes it past the
 rail. Three measures move such nodes inside the rails first: the logic runs
 from `vhi` and `vlo`, about 0.1 V inside VIN and VSS; small MiM capacitors
-from EN inject charge of the safe sign on the enable edge; and high-value
-resistors or long-channel devices set a small rest offset.
+from EN or `vhi` inject charge of the safe sign at enable; and high-value
+resistors or long-channel devices set a small rest offset. The largest such
+capacitor, `jr` on the plate rail (about 3.9 pF), has to supply the charge that
+the compensation capacitor `cc` takes out of the rail while the pass gate falls
+by about a threshold.
 
 **Shutdown.** EN low opens the VIN header, the sense divider and the mirror.
 What remains is leakage and two VREF-gated rest-offset sinks.
@@ -83,8 +86,14 @@ netlist has 91 MOSFETs, all `g5v0d10v5`: 58 NMOS and 33 PMOS.
   a layout.
 - The rest-offset sinks need VREF present while VIN is present. The
   specification supplies both, settled, before EN.
+- Starting into a 100 nF output overstresses the plate switches. At tt, 27 °C,
+  3.30 V the plates go 0.88 V below VSS and `pup` sees 5.61 V from gate to
+  source. The start-up screens use 1 nF and do not show it. Issue #3 has to
+  solve it.
 - VIN collapse with a charged output is not covered here. Device stress on the
-  falling EN edge is not either: the shutdown run measures current only.
+  falling EN edge is not either: the shutdown run grades current only. An EN
+  pulse too short for the plate rail to rise is also unchecked. Its falling edge
+  takes back the charge that holds the rail above VSS.
 
 ## Export
 

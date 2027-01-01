@@ -1,9 +1,17 @@
-"""Hermetic checks of the all-NMOS converter bench and its record reducer."""
+"""Checks of the all-NMOS converter bench and its record reducer.
+
+Hermetic, except for the last test: two single-corner ngspice runs, skipped
+where the pinned PDK and ngspice are not installed.
+"""
 from __future__ import annotations
 
 import copy
+import gzip
+import hashlib
 import importlib.util
+import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -11,7 +19,9 @@ import pytest
 
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
-from harness import soa
+from harness import charge_pump, runner, soa, testbench
+from harness.pdk import find_pdk
+from test_smoke_live import UNPINNED
 
 
 def _load(name):
@@ -78,8 +88,8 @@ def test_junction_checks_use_the_ratified_bound():
     assert all(manifest["checks"][key]["max"] == 0 for key in keys)
 
 
-def _report(**override):
-    """A passing synthetic fleet report for the committed circuit."""
+def _row(**override):
+    """The graded row of one synthetic start-up point that passes by default."""
     _, manifest, deck = _bench()
     inventory = soa.inventory(deck)
     pairs = soa.TerminalPairs.of(inventory)
@@ -95,56 +105,195 @@ def _report(**override):
         low, high = extrema.get(pair, (-1.0, 1.0))
         values[f"soa_p{i}_min"], values[f"soa_p{i}_max"] = low, high
     values.update(override)
-    report = {"corners": [
-        {"process": p, "temperature_c": t, "params": {"vdd_val": v}, "status": "pass",
-         "measurements": [{"name": f"m_{k}", "value": x} for k, x in values.items()]}
-        for p, t, v in sorted(reduce.P45)]}
-    return report, manifest, inventory, pairs
+    return reduce.start_row(values, inventory, pairs)[0]
 
 
-def _rows(report, manifest, inventory, pairs):
-    names = [*manifest["measure"], *pairs.measures]
-    return [reduce.start_row(v, inventory, pairs)[0] for v in reduce.points(report, names, 1e-5).values()]
-
-
-def test_reducer_passes_a_clean_report():
-    rows = _rows(*_report())
-    assert len(rows) == 45
-    assert all(row[g] is True for row in rows for g in ("SOA.1", "SOA.2", "SOA.3", "SOA.5", "SOA.6"))
+def test_reducer_passes_a_clean_point():
+    assert all(_row()[g] is True for g in ("SOA.1", "SOA.2", "SOA.3", "SOA.5", "SOA.6"))
 
 
 def test_reducer_flags_planted_faults():
-    report, manifest, inventory, pairs = _report(vout_peak_v=5.2001)
-    assert all(row["SOA.5"] is False for row in _rows(report, manifest, inventory, pairs))
+    inventory = _inventory()
+    pairs = soa.TerminalPairs.of(inventory)
+    assert _row(vout_peak_v=5.2001)["SOA.5"] is False
     # One microvolt of forward bias on one junction is a miss.
-    key, _, _, anode, cathode, _ = next(j for j in bench.junctions(inventory) if j[3] != j[4])
+    _, _, _, anode, cathode, _ = next(j for j in bench.junctions(inventory) if j[3] != j[4])
     pair = soa.pair_key(anode, cathode)
     i = pairs.pairs.index(pair)
     limits = {f"soa_p{i}_max": 1e-6} if pair == (anode, cathode) else {f"soa_p{i}_min": -1e-6}
     same = {k: 1e-6 for k, _, _, a, c, _ in bench.junctions(inventory) if (a, c) == (anode, cathode)}
-    rows = _rows(*_report(**limits, **same))
-    assert all(row["SOA.2"] is False and row["forward_peak_v"] == 1e-6 for row in rows)
+    row = _row(**limits, **same)
+    assert row["SOA.2"] is False and row["forward_peak_v"] == 1e-6
     # Gate and reverse-body stress just above 5.5 V.
+    deep = {f"soa_p{i}_min": -5.501} if pair == (anode, cathode) else {f"soa_p{i}_max": 5.501}
+    assert _row(**deep)["SOA.6"] is False
     gate = next(d for d in inventory.mos.values() if d.nets[1] != d.nets[2])
     i = pairs.pairs.index(soa.pair_key(gate.nets[1], gate.nets[2]))
-    assert all(row["SOA.1"] is False for row in _rows(*_report(**{f"soa_p{i}_max": 5.501})))
-    i = pairs.pairs.index(pair)
-    deep = {f"soa_p{i}_min": -5.501} if pair == (anode, cathode) else {f"soa_p{i}_max": 5.501}
-    assert all(row["SOA.6"] is False for row in _rows(*_report(**deep)))
+    assert _row(**{f"soa_p{i}_max": 5.501})["SOA.1"] is False
 
 
-@pytest.mark.parametrize("damage, message", [
-    (lambda c: c.pop(), "missing"),
-    (lambda c: c.append(copy.deepcopy(c[0])), "twice"),
-    (lambda c: c[3].update(status="error"), "status"),
-    (lambda c: c[3]["measurements"][5].update(value=None), "non-finite"),
-    (lambda c: next(m for m in c[3]["measurements"] if m["name"] == "m_end_s").update(value=9e-6), "truncated"),
+def test_an_event_that_never_happens_is_not_given_a_time():
+    row = _row(first_clock_s=1.0, first_delivery_s=1.0)
+    assert row["first_clock_s"] == row["first_delivery_s"] == "not seen"
+
+
+# --- timing measurements, evaluated on planted waveforms ---------------------
+
+class _Vector(list):
+    """Just enough of an ngspice vector to evaluate the bench's expressions."""
+
+    def _each(self, other, op):
+        other = other if isinstance(other, _Vector) else [other] * len(self)
+        return _Vector(float(op(a, b)) for a, b in zip(self, other, strict=True))
+
+    def __add__(self, o): return self._each(o, lambda a, b: a + b)
+    def __sub__(self, o): return self._each(o, lambda a, b: a - b)
+    def __mul__(self, o): return self._each(o, lambda a, b: a * b)
+    def __gt__(self, o): return self._each(o, lambda a, b: a > b)
+    def __lt__(self, o): return self._each(o, lambda a, b: a < b)
+    def __eq__(self, o): return self._each(o, lambda a, b: a == b)
+    __rmul__ = __mul__
+
+
+def _evaluate(expression: str, signals: dict) -> float:
+    """``expression`` over ``signals``, keyed by the text that names each one."""
+    vectors = {"vecmin": min}
+    for i, (text, wave) in enumerate(signals.items()):
+        assert text in expression
+        expression = expression.replace(text, f"s{i}")
+        vectors[f"s{i}"] = _Vector(wave)
+    for word, symbol in ((" gt ", " > "), (" lt ", " < "), (" eq ", " == "), (" 1m)", " 1e-3)")):
+        expression = expression.replace(word, symbol)
+    return eval(expression, {"__builtins__": {}}, vectors)
+
+
+def _delivery(i1, f1, vout, i2=(0, 0, 0), f2=(0, 0, 0)):
+    readback = "@m.xdut.xleg{}.xout.m" + soa.NMOS_5V + "[id]"
+    return _evaluate(bench.FIRST_DELIVERY, {
+        "time": (0.0, 1e-9, 2e-9), "v(vout)": vout, "v(xdut.xleg1.f)": f1, "v(xdut.xleg2.f)": f2,
+        readback.format(1): i1, readback.format(2): i2})
+
+
+def test_first_delivery_counts_only_net_current_into_vout():
+    assert _delivery((0, 0, 2e-3), (0, 4, 5), (4, 4, 4)) == 2e-9
+    # VOUT at 5 V flowing back into an empty flying capacitor reads the same magnitude.
+    assert _delivery((0, 2e-3, 2e-3), (0, 0.4, 0.5), (5, 5, 5)) >= 1
+    # One leg delivers while the other takes the same current back.
+    assert _delivery((0, 2e-3, 2e-3), (0, 5, 5), (4, 4, 4), (0, 2e-3, 0), (0, 3, 3)) == 2e-9
+    assert _delivery((0, 9e-4, 9e-4), (0, 5, 5), (4, 4, 4)) >= 1
+
+
+@pytest.mark.parametrize("hold, m2, expected", [
+    ((0, 0, 3, 3, 0, 0), (0, 0, 0, 0, 0, 3), 5.0),    # rests low, set, released, then clocks
+    ((0, 0, 0, 0, 0, 0), (0, 0, 0, 3, 0, 3), None),   # never set: nothing was released
+    ((0, 0, 3, 3, 3, 3), (0, 0, 0, 3, 0, 3), None),   # never released
+    ((0, 0, 3, 3, 0, 0), (0, 3, 3, 0, 0, 0), None),   # released, but no clock edge follows
 ])
-def test_reducer_refuses_incomplete_runs(damage, message):
-    report, manifest, inventory, pairs = _report()
-    damage(report["corners"])
-    with pytest.raises(reduce.Incomplete, match=message):
-        _rows(report, manifest, inventory, pairs)
+def test_first_clock_needs_an_edge_after_the_hold_is_released(hold, m2, expected):
+    found = _evaluate(bench.FIRST_CLOCK, {"time": [k * 1e-9 for k in range(6)], bench.HOLD: hold,
+                                          "v(xdut.m2)": m2, "v(vin)": (3.3,) * 6})
+    assert found >= 1 if expected is None else found == pytest.approx(expected * 1e-9)
+
+
+# --- recorded runs -----------------------------------------------------------
+
+OFF = "nmos-pump-off/20270101-073345-e5dbece"
+FIRST_REVISION = ("nmos-pump-start-charged/20270101-073344-e5dbece",
+                  "nmos-pump-start-threshold/20270101-073334-e5dbece", OFF)
+
+
+def test_historical_records_still_reduce_to_their_published_tables(tmp_path, capsys):
+    assert reduce.main([str(tmp_path / "out"), *FIRST_REVISION]) == 1  # SOA.2 misses
+    published = SIM / "nmos-pump/results/20270101-first-revision"
+    assert {p.name for p in published.iterdir()} == {p.name for p in (tmp_path / "out").iterdir()}
+    for path in published.iterdir():
+        a, b = path.read_bytes(), (tmp_path / "out" / path.name).read_bytes()
+        assert (gzip.decompress(a) == gzip.decompress(b)) if path.suffix == ".gz" else a == b
+    notes = capsys.readouterr().err
+    assert notes.count("not the checked-in design") == notes.count("unreliable") == 3
+
+
+@pytest.fixture
+def shutdown(tmp_path, monkeypatch):
+    """A writable copy of the recorded shutdown run: ``edit(report)`` changes
+    its worker report, ``grade()`` reduces it."""
+    slug, record = OFF.split("/")
+    shutil.copytree(SIM / slug, tmp_path / slug,
+                    ignore=shutil.ignore_patterns("*.log", "*_*c_*.spice", "_build", "testbench"))
+    monkeypatch.setattr(reduce, "SIM", tmp_path)
+
+    class Run:
+        bundle = tmp_path / slug / "corners" / record
+        path = tmp_path / slug / "records" / f"{record}.md"
+
+        def edit(self, change):
+            packed = self.bundle / "report.json.gz"
+            report = json.loads(gzip.decompress(packed.read_bytes()))
+            change(report)
+            packed.write_bytes(gzip.compress(json.dumps(report).encode(), 1))
+
+        def grade(self, *sources):
+            return reduce.main([str(tmp_path / "out"), *(sources or (OFF,))])
+    yield Run()
+    # A refused record writes nothing at all.
+    assert (tmp_path / "out").exists() is False or (tmp_path / "out/shutdown.csv").is_file()
+
+
+def _measured(name, **change):
+    def edit(report):
+        next(m for m in report["corners"][7]["measurements"] if m["name"] == "m_" + name).update(change)
+    return edit
+
+
+def test_the_unedited_shutdown_copy_grades(shutdown):
+    assert shutdown.grade() == 0
+
+
+@pytest.mark.parametrize("change, message", [
+    (_measured("off_window_s", value=1e-6), "off_window_s is"),
+    (_measured("off_start_error_s", value=99e-6), "off_start_error_s is"),
+    (_measured("end_s", value=9e-4), "end_s is"),
+    (_measured("vref_min_v", value=1.1), "vref_min_v is"),
+    (_measured("vin_max_v", value=3.7), "vin_max_v is"),
+    (_measured("vout_initial_v", value=5.0), "vout_initial_v is"),
+    (_measured("off_vin_mean_draw_a", status="error"), "not usable"),
+    (_measured("off_vin_mean_draw_a", value=None), "missing"),
+    (lambda r: r["corners"][7]["measurements"].append(dict(r["corners"][7]["measurements"][0])), "repeated batch"),
+    (lambda r: r["corners"][7].pop("engine_exit_code"), "simulator exit"),
+    (lambda r: r["corners"][7].update(status="error"), "status 'error'"),
+    (lambda r: r.update(status="error"), "did not complete"),
+    (lambda r: r["corners"].pop(), ""),
+    (lambda r: r["corners"].append(copy.deepcopy(r["corners"][0])), ""),
+    (lambda r: r["environment"].pop("remote"), "does not state the worker"),
+])
+def test_an_invalid_run_is_refused_before_grading(shutdown, capsys, change, message):
+    shutdown.edit(change)
+    assert shutdown.grade() == 2
+    err = capsys.readouterr().err
+    assert "refused, nothing graded" in err and message in err
+
+
+def test_a_report_cannot_certify_another_circuit(shutdown, capsys):
+    """The current testbench beside the old report, with the record's own
+    hashes brought into line: only the worker's circuit digest gives it away."""
+    text = shutdown.path.read_text()
+    for name in ("converter.spice", "tb.json"):
+        old = shutdown.bundle / "frozen" / name
+        new = (SIM / "nmos-pump-off/testbench" / name).read_bytes()
+        text = text.replace(hashlib.sha256(old.read_bytes()).hexdigest(), hashlib.sha256(new).hexdigest())
+        old.write_bytes(new)
+    assert shutdown.grade() == 2 and "disagrees with record" in capsys.readouterr().err
+    shutdown.path.write_text(text)
+    assert shutdown.grade() == 2 and "snapshot differs" in capsys.readouterr().err
+    snapshot, = shutdown.path.parents[1].glob("netlist-snapshots/*.spice")
+    header = b"\n".join(snapshot.read_bytes().split(b"\n", 3)[:3])
+    snapshot.write_bytes(header + b"\n" + (shutdown.bundle / "frozen/converter.spice").read_bytes())
+    assert shutdown.grade() == 2 and "circuit digest" in capsys.readouterr().err
+
+
+def test_the_same_conditions_are_never_counted_twice(shutdown, capsys):
+    assert shutdown.grade(OFF, OFF) == 2
+    assert "given twice" in capsys.readouterr().err
 
 
 def test_shutdown_grades_only_the_named_points():
@@ -153,3 +302,46 @@ def test_shutdown_grades_only_the_named_points():
     assert reduce.off_row(("tt", 27.0, 3.3), values)["SD.1"] is False
     assert reduce.off_row(("tt", 125.0, 3.63), values)["SD.1"] is True
     assert reduce.off_row(("tt", 27.0, 3.63), values)["SD.1"] == "characterization"
+
+
+# --- rest offsets at the enable edge -----------------------------------------
+
+def _mim_pf(name: str, sheet: str) -> float:
+    body = re.search(rf"(?ms)^\.subckt {sheet} .*?^\.ends", DESIGN)[0]
+    w, l, m = re.search(rf"(?m)^X{name} .* W=(\S+) L=(\S+) MF=(\d+)", body).groups()
+    return float(w) * float(l) * int(m) * 2e-3
+
+
+def test_enable_edge_charge_covers_what_pulls_the_plate_rail_down():
+    """The pass gate falls about 1 V before the pass device conducts, and the
+    compensation capacitor takes that charge out of the resting rail."""
+    assert 2.97 * _mim_pf("jr", "np_rail_main") > 1.0 * _mim_pf("cc", "np_rail_main")
+
+
+def test_each_leg_lifts_its_plate_while_the_pull_down_turns_on():
+    assert re.search(r"(?m)^Xjp vhi p sky130_fd_pr__cap_mim_m3_1 ", DESIGN)
+    assert _mim_pf("jp", "np_leg") >= 0.5
+
+
+@pytest.mark.skipif(UNPINNED is not None, reason=UNPINNED or "pinned")
+@pytest.mark.parametrize("prebias", ["zero", "charged"])
+def test_plate_rail_and_plates_stay_above_vss_at_the_worst_start(tmp_path, prebias):
+    """ss, -40 C, 2.97 V is where both nodes once went below VSS: the rail at
+    144 ns from a 0 V output, leg 2's plate at 15 ns from either start."""
+    _, manifest, deck = _bench(prebias=prebias)
+    manifest["analyses"] = ["tran 0.5n 250n 0 0.5n"]
+    manifest["checks"] = {"end_s": {"min": 249e-9}}
+    watched = {"vpr": "v(xdut.vpr)", "plate1": "v(xdut.xleg1.p)", "plate2": "v(xdut.xleg2.p)"}
+    settled = "(time lt 11n)"  # the rails rest at 0 V until the enable edge ends
+    manifest["measure"] = {"end_s": manifest["measure"]["end_s"],
+                           **{k: f"vecmin({v})" for k, v in watched.items()},
+                           **{k + "_after": f"vecmin({v} + {settled})" for k, v in watched.items()}}
+    (tmp_path / "converter.spice").write_text(deck)
+    (tmp_path / "tb.json").write_text(json.dumps(manifest))
+    tb = testbench.load(tmp_path)
+    result = runner.run_point(tb, find_pdk(), charge_pump.probe_point("ss", -40.0, 2.97), tmp_path / "run",
+                              num_threads=1)
+    assert result.status == "ok", result.message
+    assert all(result.measurements[k] >= 0 for k in watched), result.measurements
+    assert result.measurements["vpr_after"] > 0.03
+    assert min(result.measurements["plate1_after"], result.measurements["plate2_after"]) > 1e-4

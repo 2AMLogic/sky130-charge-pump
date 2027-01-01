@@ -2,9 +2,11 @@
 
     python3 nmos-pump/reduce.py OUT_DIR SLUG/RECORD_ID [SLUG/RECORD_ID ...]
 
-Reads each record's frozen testbench and the fleet report kept beside it,
-refuses anything but the 45 requested points run once each to the requested
-end with finite measurements, and writes
+Each record is first bound to its own frozen circuit, manifest, request and
+worker report by the checks of converter/reduce.py. A record is then refused
+unless it holds the 45 P45 points once each, run to the requested end, from
+the initial VOUT its name states, with settled pins and a valid averaging
+window. Nothing is written if any record is refused. Writes
 
     conditions.csv     one row per start-up condition: peaks, limiting device, verdicts
     shutdown.csv       one row per shutdown condition: VIN draw and verdict
@@ -16,46 +18,43 @@ from __future__ import annotations
 import csv
 import gzip
 import io
-import json
-import math
 from pathlib import Path
 import sys
 
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bench
 from bench import junctions
+from converter.reduce import graded, verified_record
 from harness import soa
 
 PROCESSES = ("tt", "ff", "ss", "fs", "sf")
 P45 = {(p, t, v) for p in PROCESSES for t in (-40.0, 27.0, 125.0) for v in (2.97, 3.3, 3.63)}
 VOUT_CEILING_V = 5.2
 SD_LIMITS_A = {"p5": 1e-6, "hot": 5e-6}
+#: Manifest checks that decide whether a point is usable at all. The others
+#: are the limits being graded.
+VALIDITY = {"start": ("end_s", "vref_min_v", "vref_max_v")}
+VALIDITY["off"] = (*VALIDITY["start"], "off_window_s", "off_start_error_s")
+#: Largest departure of VIN, or of the initial VOUT, from its stated value.
+PIN_TOLERANCE_V = 1e-3
 
 
 class Incomplete(ValueError):
     """A record that cannot support a verdict."""
 
 
-def points(report: dict, names, end_s: float) -> dict:
-    """``(process, temp, vin) -> measurements``, or :class:`Incomplete`."""
-    out = {}
-    for corner in report["corners"]:
-        key = (corner["process"], float(corner["temperature_c"]), round(float(corner["params"]["vdd_val"]), 6))
-        if key in out:
-            raise Incomplete(f"{key}: returned twice")
-        if corner.get("status") != "pass" or corner.get("engine_exit_code", 0) != 0:
-            raise Incomplete(f"{key}: status {corner.get('status')!r}")
-        values = {m["name"].removeprefix("m_"): m.get("value") for m in corner["measurements"]}
-        bad = [n for n in names if not isinstance(values.get(n), (int, float)) or not math.isfinite(values[n])]
-        if bad:
-            raise Incomplete(f"{key}: missing or non-finite {bad[:3]}")
-        if values["end_s"] < end_s * (1 - 1e-9):
-            raise Incomplete(f"{key}: truncated at {values['end_s']} s")
-        out[key] = values
-    if set(out) != P45:
-        raise Incomplete(f"missing {sorted(P45 - set(out))[:3]}, unexpected {sorted(set(out) - P45)[:3]}")
-    return out
+def check_conditions(tb, case: str, prebias: str, vin: float, values: dict) -> None:
+    """Refuse a point whose timing or pin conditions are not the stated ones."""
+    for name in VALIDITY[case]:
+        bounds = tb.checks.get(name, {})
+        if name not in values or graded(values[name], bounds) != "met":
+            raise Incomplete(f"{name} is {values.get(name)!r}, required {bounds or 'a manifest limit'}")
+    for name, expected in (("vin_min_v", vin), ("vin_max_v", vin),
+                           ("vout_initial_v", bench.prebias_v(prebias, vin))):
+        if abs(values[name] - expected) > PIN_TOLERANCE_V:
+            raise Incomplete(f"{name} is {values[name]!r}, expected {expected:g} V")
 
 
 def start_row(values: dict, inventory: soa.Inventory, pairs: soa.TerminalPairs):
@@ -95,8 +94,7 @@ def start_row(values: dict, inventory: soa.Inventory, pairs: soa.TerminalPairs):
         "reverse_peak_v": reverse, "reverse_device": reverse_at,
         "vout_peak_v": values["vout_peak_v"], "vout_peak_at_s": values["vout_peak_at_s"],
         "vout_min_v": values["vout_min_v"],
-        "first_clock_s": values["first_clock_s"],
-        "first_delivery_s": values["first_delivery_s"] if values["first_delivery_s"] < 1 else "not seen",
+        **{name: values[name] if values[name] < 1 else "not seen" for name in ("first_clock_s", "first_delivery_s")},
         **{f"vout_{us}us_v": values[f"vout_{us}us_v"] for us in range(1, 10)},
         "vout_10us_v": values["vout_final_v"], "vin_peak_draw_a": values["vin_peak_draw_a"],
         "SOA.1": gate <= 5.5 and drain <= 10.5,
@@ -121,35 +119,57 @@ def off_row(key: tuple, values: dict) -> dict:
     }
 
 
-def load(slug: str, record: str):
-    bundle = SIM / slug / "corners" / record
-    manifest = json.loads((bundle / "frozen/tb.json").read_text())
-    path = bundle / "report.json"
-    text = path.read_text() if path.is_file() else gzip.decompress((bundle / "report.json.gz").read_bytes()).decode()
-    return manifest, (bundle / "frozen" / manifest["netlist"]).read_text(), json.loads(text)
+def case_of(slug: str) -> tuple[str, str]:
+    """``(case, prebias)`` of an experiment name written by bench.py."""
+    if slug == "nmos-pump-off":
+        return "off", "zero"
+    prebias = slug.removeprefix("nmos-pump-start-")
+    if prebias == slug or prebias not in bench.PREBIAS:
+        raise Incomplete(f"{slug}: not a P45 experiment of this bench")
+    return "start", prebias
 
 
 def reduce(sources: list[str]):
     conditions, junction_rows, stress_rows = [], [], []
+    seen = {}
     for source in sources:
         slug, record = source.strip("/").split("/")
-        manifest, deck, report = load(slug, record)
-        end = float(manifest["checks"]["end_s"]["min"])
-        inventory = soa.inventory(deck)
-        pairs = soa.TerminalPairs.of(inventory)
-        start = "first_delivery_s" in manifest["measure"] and "off_window_s" not in manifest["measure"]
-        names = [*manifest["measure"], *(pairs.measures if start else ())]
-        for key, values in sorted(points(report, names, end).items()):
+        if slug in seen:  # the same conditions again would be counted twice
+            raise Incomplete(f"{slug}: given twice ({seen[slug]} and {record})")
+        seen[slug] = record
+        case, prebias = case_of(slug)
+        tb, pairs, _, points, measurements = verified_record(SIM / slug / "records" / f"{record}.md")
+        found = {(p.corner.name, float(p.temp_c), round(p.vdd, 6)): measurements[p.corner_id] for p in points}
+        if set(found) != P45:
+            raise Incomplete(f"{source}: missing {sorted(P45 - set(found))[:3]}, "
+                             f"unexpected {sorted(set(found) - P45)[:3]}")
+        for key, values in sorted(found.items()):
+            try:
+                check_conditions(tb, case, prebias, key[2], values)
+            except Incomplete as exc:
+                raise Incomplete(f"{source} {key}: {exc}") from None
             identity = {"experiment": slug, "record": record, "process": key[0], "temp_c": key[1], "vin_v": key[2],
                         "vout_initial_v": values["vout_initial_v"]}
-            if start:
-                row, js, ss = start_row(values, inventory, pairs)
+            if case == "start":
+                row, js, ss = start_row(values, pairs.inventory, pairs)
                 junction_rows += [{**identity, **j} for j in js]
                 stress_rows += [{**identity, **s} for s in ss]
             else:
                 row = off_row(key, values)
             conditions.append({**identity, **row})
+        for note in notes(tb):
+            print(f"note: {source}: {note}", file=sys.stderr)
     return conditions, junction_rows, stress_rows
+
+
+def notes(tb) -> list[str]:
+    """What a reader must know about a record that is valid for its own inputs."""
+    found = []
+    if not tb.captured_netlist().decode().startswith(bench.DESIGN.read_text().rstrip() + "\n"):
+        found.append("its circuit is not the checked-in design")
+    if (tb.measure["first_clock_s"], tb.measure["first_delivery_s"]) != (bench.FIRST_CLOCK, bench.FIRST_DELIVERY):
+        found.append("first_clock_s and first_delivery_s use a superseded definition and are unreliable")
+    return found
 
 
 def table(rows: list[dict]) -> str:
@@ -162,7 +182,11 @@ def table(rows: list[dict]) -> str:
 
 def main(argv: list[str]) -> int:
     out = Path(argv[0])
-    conditions, junction_rows, stress_rows = reduce(argv[1:])
+    try:
+        conditions, junction_rows, stress_rows = reduce(argv[1:])
+    except ValueError as exc:
+        print(f"refused, nothing graded: {exc}", file=sys.stderr)
+        return 2
     groups = {"conditions.csv": [c for c in conditions if "SOA.2" in c],
               "shutdown.csv": [c for c in conditions if "SD.1" in c]}
     out.mkdir(parents=True)  # a reduction is never overwritten

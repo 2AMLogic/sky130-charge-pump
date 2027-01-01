@@ -37,6 +37,22 @@ limit.
 Record: [20270101-073345-e5dbece](../nmos-pump-off/records/20270101-073345-e5dbece.md),
 [table](results/20270101-first-revision/shutdown.csv).
 
+"All pass" here means shutdown current (SD.1) only. **The same record has
+status fail, for device stress.** Its worst values are +1.03 V of forward bias,
+5.92 V from gate to source and 5.76 V of reverse body voltage. Stress in this
+bench starts while the converter charges the 100 nF output, before EN falls.
+The checked-in design still does it: a local tt, 27 °C, 3.30 V run gave
++0.880 V of forward bias and 5.61 V from gate to source on leg 2's plate
+pull-up `xpup`, both within the first microsecond. The start-up runs use 1 nF
+and do not show this. It has to be solved in issue #3, which owns the loaded
+and 100 nF cases.
+
+**Do not use `first_clock_s` and `first_delivery_s` in the first-revision
+tables and records.** The clock time was already true at time zero, and the
+delivery time counted current flowing back out of VOUT. Both are redefined in
+the current bench (see [Timing columns](#timing-columns)). The records stay as
+they were written.
+
 Changes since those runs:
 
 - The gates of the output switches are emptied in shutdown, so a charged VOUT
@@ -45,6 +61,14 @@ Changes since those runs:
 - The plate reservoir is four times larger.
 - The auxiliary rail has twice the rest offset, and more of the resting nodes
   get charge of the safe sign on the enable edge.
+- The plate rail `vpr` gets four times the enable-edge charge, and each plate
+  gets charge from the rising logic supply. Before this, the rail went 7.1 mV
+  below VSS and leg 2's plate 0.45 mV below it at ss, −40 °C, 2.97 V.
+
+After the last change, 13 single corners were run locally for the full 10 µs as
+debug checks, not as evidence. All six starts at ss, −40 °C, 2.97 V and seven
+other corner and start pairs had no junction above 0 V. The highest VOUT was
+5.165 V, at fs, 125 °C, 3.63 V from 0 V.
 
 The larger rest offset adds an estimated 0.2 µA to the shutdown current, so
 that result has to be measured again too.
@@ -79,12 +103,25 @@ n-well-to-substrate junctions, whose current is left blank.
 Shutdown current is the mean VIN current over the last 100 µs of the
 millisecond after EN falls.
 
+### Timing columns
+
+- `first_clock_s` is the first rise of clock phase `m2` after the clock hold has
+  gone high and been released.
+- `first_delivery_s` is the first time the two output switches together pass at
+  least 1 mA into VOUT. It uses channel current, with its direction taken from
+  the switch's own drain-source voltage. Current flowing back out of VOUT counts
+  against it. Gate-overlap displacement current is left out: in a start from
+  5.0 V it exceeds 1 mA at a clock edge while the flying node is almost 1 V
+  below VOUT.
+
+An event that does not happen in the trace reads "not seen".
+
 ## Files
 
 | File | What it is |
 |---|---|
 | [bench.py](bench.py) | writes one experiment's testbench from the exported netlist |
-| [reduce.py](reduce.py) | turns recorded runs into the tables in `results/`; stops if a point is missing, repeated, truncated or not finite |
+| [reduce.py](reduce.py) | turns recorded runs into the tables in `results/`; refuses a record whose report belongs to another circuit or request, or that has a missing, repeated, failed or truncated point, a wrong averaging window, or wrong pin conditions |
 | `results/*/shutdown.csv` | one row per shutdown condition: VIN draw, VOUT and verdict |
 | `results/*/conditions.csv` | one row per start-up condition: peaks, limiting device, first delivery, VOUT at each microsecond, verdicts |
 | `results/*/junctions.csv.gz` | every junction at every condition: signed peak, its time and its current |

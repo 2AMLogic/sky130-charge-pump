@@ -73,6 +73,9 @@ confirmed by the same runs.
 
 ## Open
 
+Starting into 100 nF forward-biases the plate switches by 0.88 V at tt, 27 °C,
+3.30 V. That breaks SOA.1 and SOA.2, and issue #3 has to resolve it.
+
 Issue #3 keeps load capability, ripple, efficiency, settling, VIN collapse,
 and the R/C skews and mismatch runs. Regulation under load is the largest of
 these for this topology. If the output resistance cannot be brought down, VOUT

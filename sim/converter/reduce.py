@@ -370,7 +370,12 @@ def recorded_values(tb, points, bundle, request, report):
     return found
 
 
-def reduce_record(record: Path):
+def verified_record(record: Path):
+    """Bind a finished record to its own frozen inputs, request and outputs.
+
+    Returns ``(tb, pairs, grid, points, {corner_id: values})``, or raises when
+    any of them belongs to another run or a requested point has no usable
+    result."""
     experiment = record.parent.parent
     bundle = experiment / "corners" / record.stem
     tb = testbench.load(bundle / "frozen")
@@ -391,7 +396,11 @@ def reduce_record(record: Path):
     points = requested_points(record, bundle, report, grid, request)
     if "Toolchain pins: **satisfied**" not in report:
         raise ValueError(f"{record}: missing pinned environment")
-    measurements = recorded_values(tb, points, bundle, request, report)
+    return tb, pairs, grid, points, recorded_values(tb, points, bundle, request, report)
+
+
+def reduce_record(record: Path):
+    tb, pairs, grid, points, measurements = verified_record(record)
     legacy_inrush = b"hsense sensed_draw 0 vin -1" in tb.captured_netlist().lower()
     results = {name: [] for name in ("junctions", "stress", "observations", "conditions")}
     results["coverage"] = [{
