@@ -5,8 +5,9 @@ the start-up and shutdown criteria of issue #50.
 
 ## Status
 
-**The checked-in design passes all six start-up screens and the shutdown-current
-screen of issue #50.** It still overstresses devices when it starts into a
+**With VREF at its nominal 1.200 V, the checked-in design passes all six start-up
+screens and the shutdown-current screen of issue #50.** The ends of the VREF
+tolerance have no recorded run yet. The design still overstresses devices when it starts into a
 100 nF output and when EN falls. The shutdown run shows both.
 
 | Start of VOUT, 1 nF | SOA.1, SOA.2, SOA.3, SOA.5, SOA.6 | Highest VOUT | Record |
@@ -29,8 +30,11 @@ VOUT peaks at fs, 125 °C, 3.63 V, 35 mV below the proposed 5.20 V ceiling
 at the nominal 1.200 V VREF required by #50. Two local diagnostic probes
 starting from 0 V at that corner gave 5.117 V at VREF = 1.188 V and 5.213 V
 at VREF = 1.212 V. The latter exceeds SOA.5 by 13 mV. These probes cover
-one start at each endpoint, outside the nominal P45 records. Issue #3
-retains the reference tolerance check.
+one start at each endpoint, outside the nominal P45 records.
+
+**No start-up result is recorded at 1.188 V or 1.212 V.** The benches for both
+ends of IN.3 are in `sim/nmos-pump-start-*-vref-low` and `-vref-high`, each
+over the same 45 points. SOA.5 stays open at those references until they run.
 
 | Shutdown | Points | VIN draw | Limit (proposed) |
 |---|---|---|---|
@@ -157,7 +161,8 @@ Changes since those runs:
 
 Every run covers the 45 P45 points: tt, ff, ss, fs and sf; −40, 27 and 125 °C;
 VIN of 2.97, 3.30 and 3.63 V. The bench drives only the five pins. VREF is
-1.200 V at the pin. VOUT is free and unloaded.
+1.200 V at the pin. An experiment name ending in `-vref-low` or `-vref-high`
+means 1.188 V or 1.212 V instead. VOUT is free and unloaded.
 
 | Experiment | Start of VOUT | External capacitor | Trace |
 |---|---|---|---|
@@ -199,7 +204,8 @@ millisecond after EN falls.
 Every junction and VOUT peak must have a time in `[0, end_s]`. The same
 holds for the first clock and delivery unless their measurement is exactly
 1 s, the sentinel that the table prints as “not seen”. The reducer checks
-both VREF extrema against 1.200 V even for older manifests that allowed ±1 %.
+both VREF extrema against the value the experiment name stands for, even for
+older manifests that allowed ±1 %.
 A bad condition or timestamp prevents writing any tables.
 
 ## Files
@@ -223,6 +229,9 @@ python3 -m harness.cli run nmos-pump-start-charged --backend batch \
   --timeout-s 1500 --job-timeout-s 3300
 python3 nmos-pump/reduce.py OUT_DIR nmos-pump-start-charged/RECORD_ID
 ```
+
+Add `--vref low` or `--vref high` to `bench.py` for the ends of the VREF
+tolerance. The experiment name then ends in `-vref-low` or `-vref-high`.
 
 The runs at `47ed7f8` used the local harness with the pinned PDK and ngspice
 47. On a development host the equivalent command for the charged start is

@@ -80,7 +80,8 @@ level-shifter junction went forward at every P45 point
 ## Evidence
 
 The checked-in netlist passes SOA.1, SOA.2, SOA.3, SOA.6 and the proposed SOA.5
-at all 45 P45 points from each of the six starting voltages, with 1 nF on VOUT.
+at all 45 P45 points from each of the six starting voltages, with 1 nF on VOUT
+and VREF at its nominal 1.200 V. No pass is claimed at 1.188 V or 1.212 V.
 Shutdown current passes the proposed SD.1 at all 20 graded points. The
 [experiment notes](../../sim/nmos-pump/README.md) link the records.
 
@@ -115,7 +116,9 @@ have the details.
 - **The VOUT limit of decision 2 has no room for the VREF tolerance.** IN.3
   allows ± 1 %, which moves the limit by about 50 mV. The worst start-up peak is
   5.165 V at nominal VREF, 35 mV below the proposed SOA.5 ceiling of 5.20 V. A
-  probe of that point with VREF at 1.212 V peaks at 5.213 V.
+  probe of that point with VREF at 1.212 V peaks at 5.213 V. Start-up benches
+  for 1.188 V and 1.212 V exist but have no recorded run, so SOA.5 is open at
+  both ends of the tolerance.
 
 Issue #3 also needs to check convergence of the signed junction and falling-edge
 peaks, measure ST.2 inrush with the 100 ns moving average, and test SD.2

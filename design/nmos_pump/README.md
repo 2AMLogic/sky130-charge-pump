@@ -110,7 +110,8 @@ netlist has 93 MOSFETs, all `g5v0d10v5` (60 NMOS and 33 PMOS).
   has the details. Issue #3 has to solve this and the 100 nF start.
 - The output limit has no room for the ± 1 % VREF tolerance of IN.3. At nominal
   VREF the highest peak is 5.165 V, against the proposed 5.20 V. With VREF at
-  1.212 V, a local probe of the same point peaks at 5.213 V.
+  1.212 V, a local probe of the same point peaks at 5.213 V. The start-up
+  sweeps at 1.188 V and 1.212 V have not run yet.
 - VIN collapse with a charged output is not covered here. An EN pulse too short
   for the plate rail to rise is also unchecked. Its falling edge takes back the
   charge that holds the rail above VSS.
