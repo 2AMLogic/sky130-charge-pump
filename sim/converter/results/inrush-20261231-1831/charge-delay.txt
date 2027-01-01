@@ -1,0 +1,26 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: 100 ns average of the specified periodic input pulse
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vin                                        3.3
+inrush_q                                 2e-12
+scaled_q                                 2e-12
+delayed_q                                2e-12
+vin#branch                               -0.02
+einrush#branch                          -2e-12
+
+No. of Data Rows : 1270370
+m_early = 3.650150187170e-02
+m_late = 3.650150187195e-02
+ngspice-47 done

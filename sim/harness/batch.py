@@ -108,6 +108,19 @@ def _axes(points: list[PvtPoint]) -> tuple[list[str], list[float], list[float]]:
     return names, temps, supplies
 
 
+def analysis_and_measurements(tb: Testbench) -> dict:
+    """The worker definitions for the frozen (SOA-instrumented) testbench."""
+    if len(tb.analyses) != 1:
+        raise BatchError(f"{tb.name}: a klt sim request runs one analysis, the manifest has "
+                         f"{len(tb.analyses)}")
+    kind, _, args = tb.analyses[0].strip().partition(" ")
+    return {
+        "analysis": {"kind": kind.lower(), "args": args.strip()},
+        "measurements": [{"name": MEASURE_VECTOR + name, "expr": expr}
+                         for name, expr in tb.measure.items()],
+    }
+
+
 def build_request(
     tb: Testbench,
     points: list[PvtPoint],
@@ -122,10 +135,6 @@ def build_request(
     """The ``klt sim`` request for ``points`` (the netlist is ``circuit.spice``
     beside it). Model paths are PDK-variant-relative: the worker resolves them."""
     names, temps, supplies = _axes(points)
-    if len(tb.analyses) != 1:
-        raise BatchError(f"{tb.name}: a klt sim request runs one analysis, the manifest has "
-                         f"{len(tb.analyses)}")
-    kind, _, args = tb.analyses[0].strip().partition(" ")
     process = []
     for name in names:
         corner = next(p.corner for p in points if p.corner.name == name)
@@ -145,9 +154,7 @@ def build_request(
             "temperature_param": "temp_c",
             "params": {"vdd_val": supplies},
         },
-        "analysis": {"kind": kind.lower(), "args": args.strip()},
-        "measurements": [{"name": MEASURE_VECTOR + name, "expr": expr}
-                         for name, expr in tb.measure.items()],
+        **analysis_and_measurements(tb),
         "options": {
             "ngspice_init": init_lines(spiceinit or spiceinit_source()),
             "timeout_s": timeout_s,

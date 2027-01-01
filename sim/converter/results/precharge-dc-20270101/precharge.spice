@@ -1,0 +1,24 @@
+Precharge NMOS at the nominal 5 mA and 10 mA steady VOUT extrema
+* From a scratch directory, copy this deck and sim/spiceinit (as .spiceinit),
+* link sky130A to the pinned PDK variant, then run ngspice -b precharge.spice.
+* open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7, ngspice 47.
+.lib sky130A/libs.tech/combined/sky130.lib.spice tt
+.temp 27
+Vinput VIN 0 3.30
+Venable EN 0 3.30
+Vbody VSS 0 0
+Vhold VOUT 0 0
+* Instance and terminal order from design/charge_pump.spice.
+Xprecharge VIN EN VOUT VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0
++ sb=0 sd=0 mult=12 m=12
+.control
+set numdgt=10
+* Vhold absorbs the signed current supplied by Xprecharge to VOUT.
+foreach bias 4.5596399035 4.5608851296 1.9511347494 1.9513830508
+  alter Vhold $bias
+  op
+  print v(vout) i(vhold)
+end
+quit
+.endc
+.end

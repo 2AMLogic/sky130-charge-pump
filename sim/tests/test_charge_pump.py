@@ -303,6 +303,7 @@ class TestCli:
         planted = {"pg": 6.0, "pd": 11.0, "pn": -0.45, "pw": -0.45}
 
         def run_grid(tb, pdk, points, workdir, **kwargs):
+            assert kwargs["timeout_s"] == (601 if recorded else cli.DEFAULT_TIMEOUT_S)
             results = []
             for point in points:
                 voltages = planted if point.temp_c == 27 else {}
@@ -314,7 +315,8 @@ class TestCli:
             return results
 
         monkeypatch.setattr(cli, "run_grid", run_grid)
-        options = ["--subset-reason", "planted fault regression"] if recorded else ["--no-write"]
+        options = (["--subset-reason", "planted fault regression", "--timeout-s", "601"]
+                   if recorded else ["--no-write"])
         assert cli.main(["run", str(experiment), *options]) == 1
         diagnostic = capsys.readouterr().err
         failures = diagnostic.splitlines()
