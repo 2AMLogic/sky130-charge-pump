@@ -42,6 +42,9 @@ from .testbench import Testbench, validate_fragment_param_ownership
 KLT = "klt"
 #: Seconds a submission waits for fleet capacity before it is refused.
 CAPACITY_WAIT_S = 600
+#: Seconds one launch command may run. A busy fleet can take longer than klt's
+#: 900 s default to admit it, which leaves the job in an unknown state.
+LAUNCH_TIMEOUT_S = 3000
 
 NETLIST_NAME = "circuit.spice"
 REQUEST_NAME = "request.json"
@@ -156,7 +159,8 @@ def build_request(
         },
         # "split": a grid whose timeouts could outrun the fleet's whole-job
         # ceiling goes out as several jobs instead of being killed part-way.
-        "batch": {"capacity_wait_s": CAPACITY_WAIT_S, "job_ceiling_check": "split"},
+        "batch": {"capacity_wait_s": CAPACITY_WAIT_S, "launch_timeout_s": LAUNCH_TIMEOUT_S,
+                  "job_ceiling_check": "split"},
     }
     # A stated whole-job wall bound replaces klt's serial one (timeout x units),
     # so units that run concurrently on one instance need not be split.
