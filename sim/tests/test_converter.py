@@ -1,8 +1,10 @@
 """Converter capture, polarity, extraction and bounded N0 row grades."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from types import SimpleNamespace
@@ -262,6 +264,18 @@ def test_nc5_records_a_positive_steady_peak_despite_a_larger_startup_peak():
              "steady_leg1_source_well_v": 0.05}
     assert grade("NC-5", baseline=baseline, fault=fault) == "verified"
     assert "fault missed" in grade("NC-5", baseline=baseline, fault=dict(fault, steady_leg1_source_well_v=0))
+
+
+def test_controls_can_use_independently_sufficient_whole_trace_evidence():
+    from converter.grade_controls import grade
+
+    healthy = {"f1_min_v": 0, "f2_min_v": 0, "inrush_100ns_a": .04}
+    for fault in ({"f1_min_v": -.31}, {"inrush_100ns_a": .06}):
+        assert grade("NC-4", baseline=healthy, fault=fault) == "verified"
+        assert grade("NC-4", baseline={"f1_min_v": 0}, fault=fault).startswith("unverified")
+    healthy = {"xdut_xleg1_xout_vbs_forward": 0}
+    fault = {"xdut_xleg1_xout_vbs_forward": .01, "xdut_xleg1_xout_vbs_forward_at_s": 250e-6}
+    assert grade("NC-5", baseline=healthy, fault=fault) == "verified"
 
 
 def test_nc3_peak_alone_and_nc5_startup_fault_are_inconclusive():
@@ -529,71 +543,156 @@ def _p45_bundle():
     return record, record.parent.parent / "corners" / record.stem
 
 
+@pytest.mark.parametrize("field", ["measure", "analyses"])
+@pytest.mark.parametrize("change_request", [False, True])
+def test_changed_frozen_definition_cannot_reuse_a_worker_report(tmp_path, field, change_request):
+    src = SIM / "converter-off-p5"
+    dst = tmp_path / src.name
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("_build", "testbench"))
+    record, = (dst / "records").glob("*.md")
+    bundle = dst / "corners" / record.stem
+    manifest_file = bundle / "frozen/tb.json"
+    old_digest = hashlib.sha256(manifest_file.read_bytes()).hexdigest()
+    manifest = json.loads(manifest_file.read_text())
+    request_file = bundle / "request.json"
+    request = json.loads(request_file.read_text())
+    if field == "measure":
+        manifest["measure"]["out_peak_v"] = "0"
+        next(m for m in request["measurements"] if m["name"] == "m_out_peak_v")["expr"] = "0"
+    else:
+        manifest["analyses"] = ["tran 1n 2u"]
+        request["analysis"] = {"kind": "tran", "args": "1n 2u"}
+    manifest_file.write_text(json.dumps(manifest))
+    new_digest = hashlib.sha256(manifest_file.read_bytes()).hexdigest()
+    record.write_text(record.read_text().replace(old_digest, new_digest))
+    if change_request:
+        request_file.write_text(json.dumps(request))
+    with pytest.raises(ValueError, match="request_identity" if change_request else "frozen manifest"):
+        reduce_record(record)
+
+
+@pytest.mark.parametrize("damage", ["restart", "corner", "missing", "conflicting"])
+def test_reducer_checks_local_log_title_against_experiment_and_corner(tmp_path, damage):
+    src = SIM / "converter-start-n0-zero-0ma-1nf-half"
+    dst = tmp_path / src.name
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("_build", "testbench"))
+    record, = (dst / "records").glob("*.md")
+    log, = (dst / "corners" / record.stem).glob("*.log")
+    if damage == "restart":
+        restart, = (SIM / "converter-start-n0-charged-0ma-1nf-half/corners").glob("*/*.log")
+        shutil.copyfile(restart, log)
+    elif damage == "corner":
+        log.write_text(log.read_text().replace("@ tt_27c_3.30v", "@ ss_27c_3.30v"))
+    elif damage == "missing":
+        log.write_text(re.sub(r"(?m)^Circuit:.*$", "", log.read_text()))
+    else:
+        log.write_text(log.read_text() + "\nCircuit: a different deck\n")
+    with pytest.raises(ValueError, match="log circuit"):
+        reduce_record(record)
+
+
+def test_invalid_window_cannot_grade_overshoot_or_verify_the_well_fault(tmp_path):
+    from converter.reduce import control_rows
+
+    def short_window(experiment, record_id, changes):
+        src = SIM / experiment
+        dst = tmp_path / experiment
+        shutil.copytree(src, dst, ignore=shutil.ignore_patterns("_build", "testbench"))
+        log, = (dst / "corners" / record_id).glob("*.log")
+        contents = log.read_text()
+        for name, value in changes.items():
+            contents, count = re.subn(rf"(?m)^m_{name} = .*?$", f"m_{name} = {value}", contents)
+            assert count == 1
+        log.write_text(contents)
+        return reduce_record(dst / "records" / (record_id + ".md"))
+
+    settling = short_window("converter-settling-n0-zero-0ma-1nf", "20261231-180248-0f4dc99",
+                            {"window_s": 2e-6})
+    observations = {r["metric"]: r["grade"] for r in settling["observations"]}
+    assert observations["overshoot_excess_v"].startswith("unverified")
+    assert observations["out_peak_v"] == "unmet"
+    fault = short_window("converter-nc5-n0", "20261231-180652-3d59e6e",
+                         {"window_s": 2e-6, "steady_leg1_source_well_v": .01})
+    baseline = reduce_record(SIM / "converter-steady-n0-zero-10ma-100nf/records/20261231-171404-7de0305.md")
+    combined = {k: baseline[k] + fault[k] for k in ("observations", "junctions")}
+    row = next(r for r in control_rows(combined) if r["control"] == "NC-5")
+    assert row["grade"].startswith("unverified")
+    assert "steady_leg1_source_well_v" not in json.loads(row["fault_values"])
+    assert json.loads(row["fault_values"])["xdut_xleg1_xout_vbs_forward"] < 0
+
+
 def test_reducer_binds_a_batch_report_to_the_frozen_circuit_and_measurements():
     """A report file is evidence about this bundle only if the circuit the
     worker hashed is the body composed here and the measurements are ours."""
     import gzip
-    import json as _json
-    from harness import testbench
     from converter.reduce import check_report_identity
 
     _, bundle = _p45_bundle()
-    tb = testbench.load(bundle / "frozen")
-    report = _json.loads(gzip.decompress((bundle / "report.json.gz").read_bytes()))
-    check_report_identity(tb, report)  # the committed report binds
+    tb = load(bundle / "frozen")
+    charge_pump.soa_testbench(tb)
+    request = json.loads((bundle / "request.json").read_text())
+    report = json.loads(gzip.decompress((bundle / "report.json.gz").read_bytes()))
+    check_report_identity(tb, request, report)
 
-    swapped = _json.loads(_json.dumps(report))
-    swapped["environment"]["netlist_sha256"] = "0" * 64
+    environment = report["environment"]
     with pytest.raises(ValueError, match="circuit digest"):
-        check_report_identity(tb, swapped)
+        check_report_identity(tb, request, dict(report, environment=dict(environment, netlist_sha256="0" * 64)))
 
-    reprovenanced = _json.loads(_json.dumps(report))
-    reprovenanced["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
     with pytest.raises(ValueError, match="input provenance"):
-        check_report_identity(tb, reprovenanced)
+        check_report_identity(tb, request, dict(report, provenance={"input": {"content_hash": "sha256:" + "0" * 64}}))
+    for bad_identity in (None, "sha256:", "sha256:" + "0" * 64):
+        with pytest.raises(ValueError, match="request_identity"):
+            check_report_identity(tb, request, dict(report, environment=dict(environment, request_identity=bad_identity)))
 
-    unidentified = _json.loads(_json.dumps(report))
-    unidentified["environment"].pop("request_identity")
-    with pytest.raises(ValueError, match="request_identity"):
-        check_report_identity(tb, unidentified)
-
-    renamed = _json.loads(_json.dumps(report))
-    renamed["measurements"][0]["name"] = "m_not_requested"
+    report["measurements"][0]["name"] = "m_not_requested"
     with pytest.raises(ValueError, match="measurement identity"):
-        check_report_identity(tb, renamed)
+        check_report_identity(tb, request, report)
 
 
 def test_reducer_voids_window_derived_grades_when_the_window_is_unestablished():
     """An integral over an unestablished window grades neither met nor unmet."""
-    from types import SimpleNamespace
-    from converter.reduce import invalid_windows, window_family
+    from converter.reduce import observation_grade
 
     checks = {"window_start_error_s": {"max": 1e-15},
               "window_s": {"min": 100e-6 - 1e-15, "max": 100e-6 + 1e-15},
               "off_start_error_s": {"max": 1e-15},
               "off_window_s": {"min": 100e-6 - 1e-15, "max": 100e-6 + 1e-15}}
-    tb = SimpleNamespace(checks=checks)
     good = {"window_start_error_s": 0.0, "window_s": 100e-6,
             "off_start_error_s": 0.0, "off_window_s": 100e-6}
-    assert invalid_windows(tb, good) == {}
-    short = dict(good, window_s=2e-6, window_start_error_s=1e-9)
-    assert invalid_windows(tb, short) == {"": "window_start_error_s"}
-    assert invalid_windows(tb, dict(good, off_window_s=2e-6)) == {"off_": "off_window_s"}
+    for name, guard in (("efficiency", "window_s"), ("out_min_v", "window_start_error_s"),
+                        ("off_vin_mean_draw_a", "off_window_s"), ("off_output_mean_draw_a", "off_start_error_s")):
+        values = dict(good, **{name: 1})
+        assert observation_grade(name, values, checks) == "measured"
+        assert guard in observation_grade(name, dict(values, **{guard: 2e-6}), checks)
+        del values[guard]
+        assert guard in observation_grade(name, values, checks)
+    for name in ("out_peak_v", "f1_min_v", "inrush_100ns_a", "end_s"):
+        assert observation_grade(name, {name: 1}, {}) == "measured"
 
-    # window integrals and extrema depend on the window; whole-trace peaks do not
-    for name in ("out_mean_v", "ripple_v", "efficiency", "vin_mean_draw_w", "out_min_v"):
-        assert window_family(name) == ""
-    for name in ("off_out_mean_v", "off_vin_mean_draw_a", "off_output_mean_draw_a"):
-        assert window_family(name) == "off_"
-    for name in ("out_peak_v", "f1_min_v", "inrush_100ns_a", "end_s",
-                 "window_s", "off_window_s", "off_start_error_s"):
-        assert window_family(name) is None
+
+@pytest.mark.parametrize("metric,guard", [
+    ("discharged", "discharge_sample_error_s"), ("post_step_excursion_v", "pre_step_sample_error_s"),
+    ("skip_dwell_s", "skip_cycle_seen"), ("clock_period_s", "clock_cycle_seen"),
+    ("precharge_at_delivery_a", "delivery_seen"), ("settle_upper_s", "ending_in_band"),
+])
+def test_timed_sample_requires_its_own_marker(metric, guard):
+    from converter.reduce import observation_grade
+
+    checks = {"window_s": {"min": 100e-6}, "window_start_error_s": {"max": 1e-15},
+              metric: {"max": 1}}
+    valid, invalid = 1, 0
+    if guard.endswith("error_s"):
+        checks[guard] = {"max": 1e-15}
+        valid, invalid = 0, 2e-6
+    values = {"window_s": 100e-6, "window_start_error_s": 0, metric: 0, guard: valid}
+    assert observation_grade(metric, values, checks) == "met"
+    values[guard] = invalid
+    assert guard in observation_grade(metric, values, checks)
 
 
 def test_reducer_uses_the_grid_each_run_requested_and_reports_grid_coverage(tmp_path):
     """`--corners` narrows one submission: completeness is judged against the
     recorded request, and manifest-grid coverage is reported beside it."""
-    import json as _json
     from harness import corners as corners_mod
     from converter.reduce import requested_points
 
@@ -601,20 +700,20 @@ def test_reducer_uses_the_grid_each_run_requested_and_reports_grid_coverage(tmp_
                                   corners_mod.supply_points(3.3, 0.1))
     assert len(grid) == 45
     bundle = tmp_path
-    (bundle / "request.json").write_text(_json.dumps({"corners": {
+    request = {"corners": {
         "process": ["tt"], "temperature_c": [-40.0, 27.0, 125.0],
-        "params": {"vdd_val": [2.97, 3.3, 3.63]}}}))
+        "params": {"vdd_val": [2.97, 3.3, 3.63]}}}
     shard = "9 of 9 requested points completed (9 results supplied)"
-    points = requested_points(Path("rec.md"), bundle, shard, grid)
+    points = requested_points(Path("rec.md"), bundle, shard, grid, request)
     assert len(points) == 9 and {p.corner.name for p in points} == {"tt"}
 
     # the manifest's own 45 points are not what this run asked for
     with pytest.raises(ValueError, match="requested point"):
         requested_points(Path("rec.md"), bundle,
-                         "45 of 45 requested points completed (45 results supplied)", grid)
+                         "45 of 45 requested points completed (45 results supplied)", grid, request)
     with pytest.raises(ValueError, match="incomplete simulator results"):
         requested_points(Path("rec.md"), bundle,
-                         "3 of 9 requested points completed (9 results supplied)", grid)
+                         "3 of 9 requested points completed (9 results supplied)", grid, request)
 
 
 def test_reducer_carries_the_soa3_device_family_grade_per_mosfet():

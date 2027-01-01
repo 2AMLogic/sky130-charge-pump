@@ -18,14 +18,14 @@ python3 converter/bench.py --grid n0 --case start --prebias charged --half
 python3 -m harness.cli run converter-start-n0-charged-0ma-1nf-half --num-threads 1 \
   --subset-reason 'N0, freely moving 5 V prebias, first 10 us only'
 
-python3 converter/bench.py --grid p45 --case steady --load-ma 10 --external-nf 100
-# one process section per submit: 9 points fit inside the 3600 s job ceiling
-python3 -m harness.cli run converter-steady-p45-zero-10ma-100nf --backend batch \
-  --corners tt --timeout-s 3500 --job-timeout-s 3600 \
-  --subset-reason 'tt section of the full-load P45 grid'
+python3 converter/bench.py --grid p45 --case start --prebias zero --half
+python3 -m harness.cli run converter-start-p45-zero-0ma-1nf-half --backend batch \
+  --timeout-s 900 --job-timeout-s 3600
 ```
 
 The fleet command requires an authorized submitter with the batch provisioner.
+The [0 V startup record](../converter-start-p45-zero-0ma-1nf-half/records/20261231-215507-19c55fb.md)
+completed all 45 points and found forward-biased junctions at every corner.
 The [full-load P45 input](../converter-steady-p45-zero-10ma-100nf/testbench/tb.json)
 and [S1 R/C input](../converter-steady-s1rc-zero-10ma-100nf/testbench/tb.json)
 have generated batch requests for 45 and two unique points respectively.
@@ -82,8 +82,12 @@ Observation rows keep the manifest limits alongside the actual measurements.
 The four CSVs for observations, per-condition extrema, stress and junctions
 retain their numerical grades at the recorded condition. A fifth CSV grades
 the paired controls and flags any missing or inapplicable measurement.
-The reducer accepts either local ngspice logs or the frozen batch report
-and checks the complete requested point inventory in both cases.
+For local ngspice runs the reducer matches the log's circuit title to the
+experiment, corner and saved deck. For batch runs it checks the report's
+request identity against the retained request and compares its analysis
+and measurement expressions with the frozen manifest and SOA instrumentation.
+Timed observations require their window, sample or event guards to pass.
+Controls can still use independent whole-trace evidence.
 [grade_controls.py](grade_controls.py) compares each planted fault with its
 baseline on the quantity named in specification §6.
 

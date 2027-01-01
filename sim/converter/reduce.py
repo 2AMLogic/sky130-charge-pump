@@ -25,19 +25,29 @@ from harness import batch, charge_pump, corners, report as harness_report, runne
 #: terminal peaks carry no pass: they were never checked against a limit.
 UNRATED_GRADE = "unverified (device family not rated for the pumped path)"
 
-#: The measurement window each family of window quantities is taken over, and
-#: the checks that establish it: the window must start on a saved sample
-#: (``*start_error_s``) and run its full length (``*window_s``). An integral or
-#: extremum over an unestablished window is not evidence about the design.
-WINDOW_GUARDS: dict[str, tuple[str, ...]] = {
-    "": ("window_start_error_s", "window_s"),
-    "off_": ("off_start_error_s", "off_window_s"),
+# Frozen manifests store the guards alongside the measurements. Associate each
+# derived observation with the window or event that makes its value usable.
+STEADY_WINDOW = ("window_start_error_s", "window_s")
+OFF_WINDOW = ("off_start_error_s", "off_window_s")
+STEADY_MEASURES = (set(window_measures(1)) - set(STEADY_WINDOW)
+                   | {"vin_energy_j", "vin_mean_draw_w", "overshoot_excess_v",
+                      "steady_leg1_source_well_v", "skip_cycle_seen"})
+PREREQUISITES = {
+    **dict.fromkeys(STEADY_MEASURES, STEADY_WINDOW),
+    **dict.fromkeys(("skip_begin_s", "skip_end_s", "skip_dwell_s", "out_at_skip_v",
+                     "out_at_resume_v", "comparator_at_skip_v", "comparator_at_resume_v"),
+                    (*STEADY_WINDOW, "skip_cycle_seen")),
+    **dict.fromkeys(("first_delivery_s", "f1_at_delivery_v", "f2_at_delivery_v", "well_at_delivery_v",
+                     "gate1_at_delivery_v", "gate2_at_delivery_v", "transfer1_at_delivery_a",
+                     "transfer2_at_delivery_a", "precharge_at_delivery_a", "well_delta_q_at_delivery_c"),
+                    ("delivery_seen",)),
+    **dict.fromkeys(("clock_rise1_s", "clock_rise2_s", "clock_period_s",
+                     "transfer1_cycle_c", "transfer2_cycle_c"), ("clock_cycle_seen",)),
+    **dict.fromkeys(("discharge_v", "discharged"), ("discharge_sample_error_s",)),
+    "post_step_excursion_v": ("pre_step_sample_error_s",),
+    "settle_upper_s": ("ending_in_band",),
 }
-#: Quantities the steady window underwrites: window.window_measures minus its
-#: own guards, plus the two reduce-time derivations below. Every ``off_``
-#: measurement is underwritten by the off window, guards excepted.
-WINDOW_DERIVED: frozenset[str] = frozenset(
-    set(window_measures(1)) - set(WINDOW_GUARDS[""]) | {"vin_energy_j", "vin_mean_draw_w"})
+EVENT_FLAGS = {"skip_cycle_seen", "clock_cycle_seen", "delivery_seen", "ending_in_band"}
 
 _COVERAGE_RE = re.compile(r"(\d+) of (\d+) requested points completed \((\d+) results supplied\)")
 
@@ -49,28 +59,22 @@ def graded(value: float, bounds: dict) -> str:
     return "met" if bounds.get("min", -math.inf) <= value <= bounds.get("max", math.inf) else "unmet"
 
 
-def invalid_windows(tb, values: dict) -> dict[str, str]:
-    """Map each window family to the guard that leaves its window unestablished."""
-    failed = {}
-    for prefix, guards in WINDOW_GUARDS.items():
-        for guard in guards:
-            bounds = tb.checks.get(guard)
-            if not bounds:
-                continue
-            if guard not in values or graded(values[guard], bounds) != "met":
-                failed[prefix] = guard
-                break
-    return failed
+def observation_grade(name, values, checks):
+    """Grade a measurement only when its required timing evidence holds."""
+    guards = PREREQUISITES.get(name, ())
+    if name.startswith("off_") and name not in OFF_WINDOW:
+        guards = OFF_WINDOW
+    for guard in guards:
+        if guard in EVENT_FLAGS:
+            valid = values.get(guard) == 1
+        else:
+            valid = guard in values and graded(values[guard], checks.get(guard, {})) == "met"
+        if not valid:
+            return f"unverified (timing prerequisite: {guard})"
+    return graded(values[name], checks.get(name, {}))
 
 
-def window_family(name: str) -> str | None:
-    """The window a measurement is taken over, or None if it stands alone."""
-    if name.startswith("off_"):
-        return None if name in WINDOW_GUARDS["off_"] else "off_"
-    return "" if name in WINDOW_DERIVED else None
-
-
-def requested_points(record, bundle, report, grid):
+def requested_points(record, bundle, report, grid, request):
     """The PVT points this run actually requested, per its own recorded request.
 
     ``--corners`` narrows the manifest grid for one submission (the fleet's
@@ -82,9 +86,8 @@ def requested_points(record, bundle, report, grid):
     if (bundle / "INCOMPLETE").exists() or not match or len(set(match.groups())) != 1:
         raise ValueError(f"{record}: incomplete simulator results")
     asked = int(match.group(2))
-    request_path = bundle / batch.REQUEST_NAME
-    if request_path.is_file():
-        axes = batch.read_json(request_path).get("corners") or {}
+    if request is not None:
+        axes = request.get("corners") or {}
         processes = set(axes.get("process") or [])
         temps = {round(float(t), 6) for t in axes.get("temperature_c") or []}
         supplies = {round(float(v), 6) for v in (axes.get("params") or {}).get("vdd_val") or []}
@@ -117,7 +120,7 @@ def checked_values(log: str, expected: set[str]) -> dict[str, float]:
         raise ValueError(f"missing or invalid measurement {min(missing)}")
     if not all(math.isfinite(v) for v in values.values()):
         raise ValueError("nonfinite measurement")
-    return values
+    return {name: value for name, value in values.items() if name in expected}
 
 
 def point_rows(tb, pairs, identity, values):
@@ -185,14 +188,8 @@ def point_rows(tb, pairs, identity, values):
     return junction_rows, stress
 
 
-def check_report_identity(tb, report):
-    """Bind a worker report to the frozen inputs it claims to come from.
-
-    The report travels as its own file, so its values are evidence about this
-    experiment only if the circuit the worker hashed is the body composed from
-    this bundle's frozen netlist and manifest, and only if the measurements it
-    carries are the ones this manifest asked for.
-    """
+def check_report_identity(tb, request, report):
+    """Verify the frozen circuit, submitted definitions and klt report stamp."""
     body_sha = hashlib.sha256(batch.compose_body(tb).encode()).hexdigest()
     environment = report.get("environment") or {}
     reported = environment.get("netlist_sha256")
@@ -202,18 +199,26 @@ def check_report_identity(tb, report):
     claimed = ((report.get("provenance") or {}).get("input") or {}).get("content_hash")
     if claimed != "sha256:" + body_sha:
         raise ValueError(f"batch report input provenance {claimed!r} is not the frozen body")
-    for field in ("request_identity", "netlist_identity"):
-        if not str(environment.get(field) or "").startswith("sha256:"):
-            raise ValueError(f"batch report carries no {field}")
-    asked = {batch.MEASURE_VECTOR + name for name in tb.measure}
-    names = [m.get("name") for m in report.get("measurements") or []]
-    repeated = sorted(n for n in set(names) if names.count(n) > 1)
-    if repeated:
-        raise ValueError(f"batch report measurement identity is ambiguous: {repeated[0]} appears twice")
-    missing = sorted(asked - set(names))
-    if missing:
-        raise ValueError(f"batch report measurement identity differs from the manifest: "
-                         f"{missing[0]} was requested and is not reported")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", environment.get("netlist_identity") or ""):
+        raise ValueError("batch report carries no valid netlist_identity")
+    for field, definition in batch.analysis_and_measurements(tb).items():
+        if request.get(field) != definition:
+            raise ValueError(f"batch request {field} differs from the frozen manifest")
+
+    # klt sim_netlist_identity.request_identity (client 2996166) hashes the
+    # measurement definition separately from dispatch settings and corner axes.
+    # Harness measurement specs contain only name and expr, as checked above.
+    definition = {k: v for k, v in request.items()
+                  if k not in {"corners", "exclude", "backend", "remote", "batch", "options"}}
+    options = {k: v for k, v in request.get("options", {}).items() if k != "require_pdk_match"}
+    if options:
+        definition["options"] = options
+    canonical = json.dumps(definition, sort_keys=True, separators=(",", ":")).encode()
+    if environment.get("request_identity") != "sha256:" + hashlib.sha256(canonical).hexdigest():
+        raise ValueError("batch report request_identity differs from the submitted request")
+    if (Counter(m.get("name") for m in report.get("measurements") or [])
+            != Counter(m["name"] for m in request["measurements"])):
+        raise ValueError("batch report measurement identity differs from the submitted request")
 
 
 def batch_values(tb, points, report):
@@ -237,7 +242,7 @@ def batch_values(tb, points, report):
     return {r.point.corner_id: r.measurements for r in results}
 
 
-def recorded_values(tb, points, bundle):
+def recorded_values(tb, points, bundle, request):
     report_path = bundle / batch.REPORT_NAME
     packed = bundle / (batch.REPORT_NAME + ".gz")
     worker = None
@@ -248,17 +253,28 @@ def recorded_values(tb, points, bundle):
     if worker is not None:
         # A worker report travels as its own file: bind it to this bundle's
         # frozen inputs before any of its values become evidence.
-        check_report_identity(tb, worker)
+        if request is None:
+            raise ValueError(f"{bundle}: batch report is missing its submitted request")
+        check_report_identity(tb, request, worker)
         return batch_values(tb, points, worker)
+    if request is not None:
+        raise ValueError(f"{bundle}: missing batch report for the submitted request")
     if {p.stem for p in bundle.glob("*.log")} != {p.corner_id for p in points}:
         raise ValueError(f"{bundle}: raw corner inventory differs from the frozen manifest")
     found = {}
     for point in points:
         corner = point.corner_id
         deck = (bundle / (corner + ".spice")).read_text()
-        if f"* {tb.name} @ {corner} " not in deck:
+        title = deck.partition("\n")[0]
+        if not title.startswith(f"* {tb.name} @ {corner} "):
             raise ValueError(f"{bundle}: deck corner mismatch")
-        found[corner] = checked_values((bundle / (corner + ".log")).read_text(), set(tb.measure))
+        log = (bundle / (corner + ".log")).read_text()
+        # ngspice lowercases the deck title. A missing or conflicting title
+        # cannot identify this log, even when every measurement name matches.
+        titles = re.findall(r"(?im)^Circuit:[ \t]*(.*)$", log)
+        if not titles or any(line.strip().lower() != title.lower() for line in titles):
+            raise ValueError(f"{bundle}: log circuit does not match the deck for {tb.name} @ {corner}")
+        found[corner] = checked_values(log, set(tb.measure))
     return found
 
 
@@ -278,10 +294,12 @@ def reduce_record(record: Path):
     grid = corners.build_grid(corners.resolve_corners(tb.corners), tb.temperatures_c,
                               corners.supply_points(tb.nominal_supply_v, tb.supply_tolerance))
     corners.check_unique_artifact_ids(grid)
-    points = requested_points(record, bundle, report, grid)
+    request_path = bundle / batch.REQUEST_NAME
+    request = batch.read_json(request_path) if request_path.is_file() else None
+    points = requested_points(record, bundle, report, grid, request)
     if "Toolchain pins: **satisfied**" not in report:
         raise ValueError(f"{record}: missing pinned environment")
-    measurements = recorded_values(tb, points, bundle)
+    measurements = recorded_values(tb, points, bundle, request)
     legacy_inrush = b"hsense sensed_draw 0 vin -1" in tb.captured_netlist().lower()
     results = {name: [] for name in ("junctions", "stress", "observations", "conditions")}
     results["coverage"] = [{
@@ -311,17 +329,14 @@ def reduce_record(record: Path):
         results["conditions"].append(summary)
         if "vin_charge_c" in values:
             energy = values["vin_charge_c"] * values["vin_mean_v"]
-            values.update(vin_energy_j=energy, vin_mean_draw_w=energy / values["window_s"])
-        unestablished = invalid_windows(tb, values)
+            duration = values["window_s"]
+            values.update(vin_energy_j=energy, vin_mean_draw_w=energy / duration if duration > 0 else "")
         for name in values:
             if name.startswith(("xdut_", "soa_p")):
                 continue
             value = values[name]
             bounds = tb.checks.get(name, {})
-            grade = graded(value, bounds)
-            family = window_family(name)
-            if family is not None and family in unestablished:
-                grade = f"unverified (measurement window unestablished: {unestablished[family]})"
+            grade = observation_grade(name, values, tb.checks)
             if name == "inrush_100ns_a" and legacy_inrush:
                 grade = "unverified (cumulative observer drift)"
             results["observations"].append({

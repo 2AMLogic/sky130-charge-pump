@@ -47,7 +47,7 @@ Each process is a separate nine-point record. All four carry an `error`
 verdict because concurrent ngspice processes exceeded the worker's memory.
 The ss slice was refused for fleet capacity, and a one-job-per-point retry
 was refused because its serial time bound exceeds the fleet's one-hour ceiling.
-**14 of 45 points completed.**
+**The fleet completed 14 of 45 points.**
 
 | Process | Temperature (°C) | VIN (V) | Mean VOUT (V) | Ripple (mV) |
 |---|---:|---:|---:|---:|
@@ -247,21 +247,24 @@ beginning 200 µs after the EN midpoint. The proposed OUT.1 mean band is
 | 5 mA | 4.559640 / 4.560631 / 4.560885 | 0.254 mV | 1.245 mV | 1.346906 µC | 4.444790 / 2.280316 µJ | 51.303%, unmet |
 | 10 mA | 1.951135 / 1.951281 / 1.951383 | 0.103 mV | 0.248 mV | 2.047391 µC | 6.756391 / 1.951281 µJ | 28.881%, unmet |
 
-Both sampled means miss OUT.1. The 10 mA result also misses OUT.2. Neither
-figure is a pump-delivery or pump-efficiency result: `design/charge_pump.spice`
-gates the 240 µm precharge NMOS from the `EN` pin itself, so the enabled-state
-precharge path clamps VOUT near VIN − Vth and a pinned-model DC sweep of that
-transistor at the recorded 10 mA output extrema passes 2.602–2.607 mA through
-it. The 28.881% is a whole-block VIN-to-load ratio at a clamped 1.951 V output;
-the split between that path and the switched stages needs branch currents
-measured inside the 200–300 µs window, which these runs did not save. The ripple
-on the 10 mA trace is below the 60 mVpp OUT.3 target at this condition,
+Both means miss OUT.1. The 10 mA result also misses OUT.2. The efficiencies
+use total VIN energy and external load energy at these measured voltages.
+At 10 mA the ripple is below the 60 mVpp OUT.3 target at this condition,
 while its mean is 2.849 V below the bottom of the regulation band. Mean
 VREF current into the block was −4.686 nA at 5 mA and −3.102 nA at 10 mA,
 or −5.623 and −3.723 nW of reference-pin power respectively. EFF.1 uses
 the integral of total VIN charge times mean VIN for its denominator.
 [5 mA record](../converter-steady-n0-zero-5ma-100nf/records/20261231-171404-7de0305.md) ·
 [10 mA record](../converter-steady-n0-zero-10ma-100nf/records/20261231-171404-7de0305.md)
+
+A separate DC test uses the captured 240 µm precharge NMOS with VIN and EN
+at 3.30 V, VSS at 0 V, and VOUT held at each recorded steady minimum and
+maximum. At the 5 mA extrema it draws about 55 pA **from** VOUT. At the
+10 mA extrema it supplies 2.602–2.607 mA **to** VOUT. Determining the
+precharge and switched-stage contributions to steady load energy requires
+their branch currents throughout the same 200–300 µs window.
+[Pinned-model DC deck](results/precharge-dc-20270101/precharge.spice) ·
+[ngspice output](results/precharge-dc-20270101/ngspice.txt)
 
 ## VIN collapse with VOUT held at 5 V
 

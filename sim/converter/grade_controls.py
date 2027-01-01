@@ -13,21 +13,26 @@ def grade(control: str, *, baseline: dict, fault: dict) -> str:
         return raw
 
     def hard_start_bad(row):
-        fly1 = value(row, "f1_min_v")
-        fly2 = value(row, "f2_min_v")
-        current = value(row, "inrush_100ns_a")
-        return min(fly1, fly2) < -.3 or current > .05
+        # Either limit can catch the fault. Clearing the baseline requires
+        # both flying-node minima and a usable current observer.
+        if any(value(row, key) < -.3 for key in ("f1_min_v", "f2_min_v") if key in row):
+            return True
+        if "inrush_100ns_a" in row and value(row, "inrush_100ns_a") > .05:
+            return True
+        if not {"f1_min_v", "f2_min_v", "inrush_100ns_a"} <= row.keys():
+            raise ValueError("incomplete hard-start measurements")
+        return False
 
     def steady_well(row):
         if "steady_leg1_source_well_v" in row:
             return value(row, "steady_leg1_source_well_v")
         peak = value(row, "xdut_xleg1_xout_vbs_forward")
-        at = value(row, "xdut_xleg1_xout_vbs_forward_at_s")
         # A nonpositive peak over the whole run also bounds the steady
         # window. A positive value outside that window cannot prove NC-5.
-        if peak > 0 and not 200.005e-6 <= at <= 300.005e-6:
-            return None
-        return peak
+        if peak <= 0:
+            return peak
+        at = value(row, "xdut_xleg1_xout_vbs_forward_at_s")
+        return peak if 200.005e-6 <= at <= 300.005e-6 else None
 
     try:
         if control == "NC-3":
