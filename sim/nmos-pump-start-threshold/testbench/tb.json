@@ -21,6 +21,12 @@
     "method=gear"
   ],
   "measure": {
+    "xdut_xleg1_f_initial_v": "v(xdut.xleg1.f)[0]",
+    "xdut_xleg2_f_initial_v": "v(xdut.xleg2.f)[0]",
+    "xdut_a1_initial_v": "v(xdut.a1)[0]",
+    "xdut_a2_initial_v": "v(xdut.a2)[0]",
+    "xdut_xleg1_go_initial_v": "v(xdut.xleg1.go)[0]",
+    "xdut_xleg2_go_initial_v": "v(xdut.xleg2.go)[0]",
     "end_s": "time[length(time)-1]",
     "vout_initial_v": "v(vout)[0]",
     "vout_peak_v": "vecmax(v(vout))",
@@ -480,11 +486,17 @@
     "xdut_xleg1_xbp_vbs_forward": "0",
     "xdut_xleg1_xbp_vbs_forward_at_s": "time[0]",
     "xdut_xleg1_xbp_vbs_forward_current_a": "@m.xdut.xleg1.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]",
-    "xdut_xleg1_xbp_vbd_forward": "vecmax((v(xdut.xleg1.b) - v(xdut.a1)))",
-    "xdut_xleg1_xbp_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.b) - v(xdut.a1)) ne vecmax((v(xdut.xleg1.b) - v(xdut.a1)))))]",
-    "xdut_xleg1_xbp_vbd_forward_current_a": "@m.xdut.xleg1.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.b) - v(xdut.a1)) ne vecmax((v(xdut.xleg1.b) - v(xdut.a1)))))]",
-    "xdut_xleg1_xbp_well_forward": "vecmax((0 - v(xdut.a1)))",
-    "xdut_xleg1_xbp_well_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a1)) ne vecmax((0 - v(xdut.a1)))))]",
+    "xdut_xleg1_xbp_vbd_forward": "vecmax((v(xdut.xleg1.b) - v(xdut.xleg1.aw)))",
+    "xdut_xleg1_xbp_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.b) - v(xdut.xleg1.aw)) ne vecmax((v(xdut.xleg1.b) - v(xdut.xleg1.aw)))))]",
+    "xdut_xleg1_xbp_vbd_forward_current_a": "@m.xdut.xleg1.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.b) - v(xdut.xleg1.aw)) ne vecmax((v(xdut.xleg1.b) - v(xdut.xleg1.aw)))))]",
+    "xdut_xleg1_xbp_well_forward": "vecmax((0 - v(xdut.xleg1.aw)))",
+    "xdut_xleg1_xbp_well_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.aw)) ne vecmax((0 - v(xdut.xleg1.aw)))))]",
+    "xdut_xleg1_xseed_vbs_forward": "vecmax((0 - v(xdut.xleg1.aw)))",
+    "xdut_xleg1_xseed_vbs_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.aw)) ne vecmax((0 - v(xdut.xleg1.aw)))))]",
+    "xdut_xleg1_xseed_vbs_forward_current_a": "@m.xdut.xleg1.xseed.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.aw)) ne vecmax((0 - v(xdut.xleg1.aw)))))]",
+    "xdut_xleg1_xseed_vbd_forward": "vecmax((0 - v(vin)))",
+    "xdut_xleg1_xseed_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]",
+    "xdut_xleg1_xseed_vbd_forward_current_a": "@m.xdut.xleg1.xseed.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]",
     "xdut_xleg1_xin_vbs_forward": "vecmax((0 - v(xdut.xleg1.f)))",
     "xdut_xleg1_xin_vbs_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.f)) ne vecmax((0 - v(xdut.xleg1.f)))))]",
     "xdut_xleg1_xin_vbs_forward_current_a": "@m.xdut.xleg1.xin.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.f)) ne vecmax((0 - v(xdut.xleg1.f)))))]",
@@ -588,11 +600,17 @@
     "xdut_xleg2_xbp_vbs_forward": "0",
     "xdut_xleg2_xbp_vbs_forward_at_s": "time[0]",
     "xdut_xleg2_xbp_vbs_forward_current_a": "@m.xdut.xleg2.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]",
-    "xdut_xleg2_xbp_vbd_forward": "vecmax((v(xdut.xleg2.b) - v(xdut.a2)))",
-    "xdut_xleg2_xbp_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.b) - v(xdut.a2)) ne vecmax((v(xdut.xleg2.b) - v(xdut.a2)))))]",
-    "xdut_xleg2_xbp_vbd_forward_current_a": "@m.xdut.xleg2.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.b) - v(xdut.a2)) ne vecmax((v(xdut.xleg2.b) - v(xdut.a2)))))]",
-    "xdut_xleg2_xbp_well_forward": "vecmax((0 - v(xdut.a2)))",
-    "xdut_xleg2_xbp_well_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a2)) ne vecmax((0 - v(xdut.a2)))))]",
+    "xdut_xleg2_xbp_vbd_forward": "vecmax((v(xdut.xleg2.b) - v(xdut.xleg2.aw)))",
+    "xdut_xleg2_xbp_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.b) - v(xdut.xleg2.aw)) ne vecmax((v(xdut.xleg2.b) - v(xdut.xleg2.aw)))))]",
+    "xdut_xleg2_xbp_vbd_forward_current_a": "@m.xdut.xleg2.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.b) - v(xdut.xleg2.aw)) ne vecmax((v(xdut.xleg2.b) - v(xdut.xleg2.aw)))))]",
+    "xdut_xleg2_xbp_well_forward": "vecmax((0 - v(xdut.xleg2.aw)))",
+    "xdut_xleg2_xbp_well_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.aw)) ne vecmax((0 - v(xdut.xleg2.aw)))))]",
+    "xdut_xleg2_xseed_vbs_forward": "vecmax((0 - v(xdut.xleg2.aw)))",
+    "xdut_xleg2_xseed_vbs_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.aw)) ne vecmax((0 - v(xdut.xleg2.aw)))))]",
+    "xdut_xleg2_xseed_vbs_forward_current_a": "@m.xdut.xleg2.xseed.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.aw)) ne vecmax((0 - v(xdut.xleg2.aw)))))]",
+    "xdut_xleg2_xseed_vbd_forward": "vecmax((0 - v(vin)))",
+    "xdut_xleg2_xseed_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]",
+    "xdut_xleg2_xseed_vbd_forward_current_a": "@m.xdut.xleg2.xseed.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]",
     "xdut_xleg2_xin_vbs_forward": "vecmax((0 - v(xdut.xleg2.f)))",
     "xdut_xleg2_xin_vbs_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.f)) ne vecmax((0 - v(xdut.xleg2.f)))))]",
     "xdut_xleg2_xin_vbs_forward_current_a": "@m.xdut.xleg2.xin.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.f)) ne vecmax((0 - v(xdut.xleg2.f)))))]",
@@ -664,15 +682,42 @@
     "vout_9us_v": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 9u))]"
   },
   "checks": {
+    "xdut_xleg1_f_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_xleg2_f_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_a1_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_a2_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_xleg1_go_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_xleg2_go_initial_v": {
+      "min": 0,
+      "max": 0
+    },
     "end_s": {
       "min": 9.999999990000001e-06,
+      "max": 1.0000000010000002e-05,
       "description": "transient reached the requested end"
     },
     "vref_min_v": {
-      "min": 1.188
+      "min": 1.2,
+      "max": 1.2
     },
     "vref_max_v": {
-      "max": 1.212
+      "min": 1.2,
+      "max": 1.2
     },
     "vout_peak_v": {
       "max": 5.2,
@@ -1300,15 +1345,23 @@
     },
     "xdut_xleg1_xbp_vbs_forward": {
       "max": 0,
-      "description": "SOA.2, V(xdut.a1) - V(xdut.a1)"
+      "description": "SOA.2, V(xdut.xleg1.aw) - V(xdut.xleg1.aw)"
     },
     "xdut_xleg1_xbp_vbd_forward": {
       "max": 0,
-      "description": "SOA.2, V(xdut.xleg1.b) - V(xdut.a1)"
+      "description": "SOA.2, V(xdut.xleg1.b) - V(xdut.xleg1.aw)"
     },
     "xdut_xleg1_xbp_well_forward": {
       "max": 0,
-      "description": "SOA.2, V(0) - V(xdut.a1)"
+      "description": "SOA.2, V(0) - V(xdut.xleg1.aw)"
+    },
+    "xdut_xleg1_xseed_vbs_forward": {
+      "max": 0,
+      "description": "SOA.2, V(0) - V(xdut.xleg1.aw)"
+    },
+    "xdut_xleg1_xseed_vbd_forward": {
+      "max": 0,
+      "description": "SOA.2, V(0) - V(vin)"
     },
     "xdut_xleg1_xin_vbs_forward": {
       "max": 0,
@@ -1448,15 +1501,23 @@
     },
     "xdut_xleg2_xbp_vbs_forward": {
       "max": 0,
-      "description": "SOA.2, V(xdut.a2) - V(xdut.a2)"
+      "description": "SOA.2, V(xdut.xleg2.aw) - V(xdut.xleg2.aw)"
     },
     "xdut_xleg2_xbp_vbd_forward": {
       "max": 0,
-      "description": "SOA.2, V(xdut.xleg2.b) - V(xdut.a2)"
+      "description": "SOA.2, V(xdut.xleg2.b) - V(xdut.xleg2.aw)"
     },
     "xdut_xleg2_xbp_well_forward": {
       "max": 0,
-      "description": "SOA.2, V(0) - V(xdut.a2)"
+      "description": "SOA.2, V(0) - V(xdut.xleg2.aw)"
+    },
+    "xdut_xleg2_xseed_vbs_forward": {
+      "max": 0,
+      "description": "SOA.2, V(0) - V(xdut.xleg2.aw)"
+    },
+    "xdut_xleg2_xseed_vbd_forward": {
+      "max": 0,
+      "description": "SOA.2, V(0) - V(vin)"
     },
     "xdut_xleg2_xin_vbs_forward": {
       "max": 0,

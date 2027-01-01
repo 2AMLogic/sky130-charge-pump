@@ -107,6 +107,8 @@ N 320 1150 350 1150 {}
 C {devices/lab_pin.sym} 350 1150 0 1 {name=l44 lab=a2}
 N 320 1180 350 1180 {}
 C {devices/lab_pin.sym} 350 1180 0 1 {name=l45 lab=a1}
+N 320 1210 350 1210 {}
+C {devices/lab_pin.sym} 350 1210 0 1 {name=l94 lab=VREF}
 C {np_leg.sym} 660 1150 0 0 {name=xleg2}
 N 520 1030 490 1030 {}
 C {devices/lab_pin.sym} 490 1030 0 0 {name=l46 lab=VIN}
@@ -134,6 +136,8 @@ N 800 1150 830 1150 {}
 C {devices/lab_pin.sym} 830 1150 0 1 {name=l57 lab=a1}
 N 800 1180 830 1180 {}
 C {devices/lab_pin.sym} 830 1180 0 1 {name=l58 lab=a2}
+N 800 1210 830 1210 {}
+C {devices/lab_pin.sym} 830 1210 0 1 {name=l95 lab=VREF}
 T {Plate rail follower: vpl stays a threshold below gb until gb is up} 0 1510 0 0 0.4 0.4 {}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 60 1610 0 0 {name=ser W=25 L=0.5 nf=1 mult=60 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 T {25/0.5 x60} 90 1622 0 0 0.2 0.2 {}

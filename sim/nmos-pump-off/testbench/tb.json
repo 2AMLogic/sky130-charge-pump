@@ -21,6 +21,12 @@
     "method=gear"
   ],
   "measure": {
+    "xdut_xleg1_f_initial_v": "v(xdut.xleg1.f)[0]",
+    "xdut_xleg2_f_initial_v": "v(xdut.xleg2.f)[0]",
+    "xdut_a1_initial_v": "v(xdut.a1)[0]",
+    "xdut_a2_initial_v": "v(xdut.a2)[0]",
+    "xdut_xleg1_go_initial_v": "v(xdut.xleg1.go)[0]",
+    "xdut_xleg2_go_initial_v": "v(xdut.xleg2.go)[0]",
     "end_s": "time[length(time)-1]",
     "vout_initial_v": "v(vout)[0]",
     "vout_peak_v": "vecmax(v(vout))",
@@ -49,15 +55,42 @@
     "vout_at_fall_v": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 2e-05))]"
   },
   "checks": {
+    "xdut_xleg1_f_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_xleg2_f_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_a1_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_a2_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_xleg1_go_initial_v": {
+      "min": 0,
+      "max": 0
+    },
+    "xdut_xleg2_go_initial_v": {
+      "min": 0,
+      "max": 0
+    },
     "end_s": {
       "min": 0.00102000999897999,
+      "max": 0.00102001000102001,
       "description": "transient reached the requested end"
     },
     "vref_min_v": {
-      "min": 1.188
+      "min": 1.2,
+      "max": 1.2
     },
     "vref_max_v": {
-      "max": 1.212
+      "min": 1.2,
+      "max": 1.2
     },
     "off_window_s": {
       "min": 9.9999e-05,

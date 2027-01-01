@@ -22,6 +22,9 @@ PREBIAS = {
     "zero": (0, 0), "below": (1, -0.11), "threshold": (1, -0.1),
     "above": (1, -0.09), "high": (1, 0.8), "charged": (0, 5),
 }
+VREF_V = 1.2
+# Xfly, Xax and Xcg top plates. Xcg's bottom plate b is a driver output.
+FLYING_NODES = ("xdut.xleg1.f", "xdut.xleg2.f", "xdut.a1", "xdut.a2", "xdut.xleg1.go", "xdut.xleg2.go")
 START_STOP_S = 10e-6
 #: shutdown: EN is high from 0 to 20 us, then falls; the graded window is the
 #: last 100 us of the millisecond that follows the falling edge.
@@ -54,7 +57,7 @@ def prebias_v(prebias: str, vin: float) -> float:
 
 def at_first(condition: str) -> str:
     """Time of the first saved sample that satisfies ``condition``; a value of
-    1 s or more means that no sample does."""
+    exactly 1 s means that no sample does (time starts at zero)."""
     return f"vecmin(time + (({condition}) eq 0))"
 
 
@@ -119,24 +122,27 @@ def manifest_and_deck(design: str, case: str, grid: str, prebias: str, step: str
     stop = START_STOP_S if case == "start" else OFF_STOP_S
     external = "1n" if case == "start" else "100n"
     fall = "" if case == "start" else f" {EN_FALL_S:g} {{vdd_val}} {EN_FALL_S + 10e-9:.9g} 0"
+    discharged = " ".join(f"v({node})=0" for node in FLYING_NODES)
     stimulus = f"""
 * Pins only. VIN and VREF are settled before EN rises at t = 0 in 10 ns.
 vin vin 0 {{vdd_val}}
 cin vin 0 100n
 ven en 0 pwl(0 0 10n {{vdd_val}}{fall})
-vreference vref 0 1.2
+vreference vref 0 {VREF_V}
 cload vout 0 {external}
 xdut vin 0 vout en vref {CELL}
 * Free output at its initial voltage; flying top plates discharged.
-.ic v(vout)={{{prebias_text(prebias, "vdd_val")}}} v(xdut.xleg1.f)=0 v(xdut.xleg2.f)=0 v(xdut.a1)=0 v(xdut.a2)=0
-+ v(xdut.xleg1.b)=0 v(xdut.xleg2.b)=0
+.ic v(vout)={{{prebias_text(prebias, "vdd_val")}}}
++ {discharged}
 """
     if case == "off":
         # Disconnected marker: puts a breakpoint at the start of the window.
         stimulus += f"vmark mark 0 pwl(0 0 {OFF_STOP_S - 100e-6:.9g} 0 {OFF_STOP_S:.9g} 1)\n"
     inventory = soa.inventory(design, stimulus)
     last = "length(time)-1"
+    initial = {node.replace(".", "_") + "_initial_v": f"v({node})[0]" for node in FLYING_NODES}
     measures = {
+        **initial,
         "end_s": f"time[{last}]",
         "vout_initial_v": "v(vout)[0]",
         "vout_peak_v": "vecmax(v(vout))",
@@ -154,8 +160,11 @@ xdut vin 0 vout en vref {CELL}
         "vin_min_v": "vecmin(v(vin))", "vin_max_v": "vecmax(v(vin))",
     }
     checks = {
-        "end_s": {"min": stop * (1 - 1e-9), "description": "transient reached the requested end"},
-        "vref_min_v": {"min": 1.188}, "vref_max_v": {"max": 1.212},
+        **{key: {"min": 0, "max": 0} for key in initial},
+        "end_s": {"min": stop * (1 - 1e-9), "max": stop * (1 + 1e-9),
+                  "description": "transient reached the requested end"},
+        "vref_min_v": {"min": VREF_V, "max": VREF_V},
+        "vref_max_v": {"min": VREF_V, "max": VREF_V},
         "vout_peak_v": {"max": 5.2, "description": "SOA.5, proposed output ceiling"},
     }
     saves = {f"@m.xdut.xleg{leg}.xout.m{soa.NMOS_5V}[id]" for leg in (1, 2)}

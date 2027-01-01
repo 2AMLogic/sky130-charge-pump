@@ -18,6 +18,7 @@ C {devices/iopin.sym} 100 -130 0 0 {name=p9 lab=gb}
 C {devices/iopin.sym} 200 -130 0 0 {name=p10 lab=gbx}
 C {devices/iopin.sym} 300 -130 0 0 {name=p11 lab=aop}
 C {devices/iopin.sym} 400 -130 0 0 {name=p12 lab=a}
+C {devices/iopin.sym} 500 -130 0 0 {name=p13 lab=vref}
 T {Skewed drivers: plate pull-down gp falls first and rises last} 0 -10 0 0 0.4 0.4 {}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 60 90 0 0 {name=gp_n W=20 L=0.5 nf=1 mult=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 T {20/0.5 x1} 90 102 0 0 0.2 0.2 {}
@@ -147,7 +148,7 @@ N 960 790 960 805 {}
 C {devices/lab_pin.sym} 960 805 0 0 {name=l48 lab=q}
 N 940 760 915 760 {}
 C {devices/lab_pin.sym} 915 760 0 0 {name=l49 lab=vss}
-T {Level shifter supplied by a; n-well tied to its own source} 0 970 0 0 0.4 0.4 {}
+T {Level shifter: seed biases the source and well aw above b with a discharged} 0 970 0 0 0.4 0.4 {}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 60 1070 0 0 {name=bn W=25 L=0.5 nf=1 mult=2 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 T {25/0.5 x2} 90 1082 0 0 0.2 0.2 {}
 N 80 1040 80 1025 {}
@@ -165,9 +166,9 @@ C {devices/lab_pin.sym} 380 1115 0 0 {name=l54 lab=b}
 N 340 1070 315 1070 {}
 C {devices/lab_pin.sym} 315 1070 0 0 {name=l55 lab=gn}
 N 380 1040 380 1025 {}
-C {devices/lab_pin.sym} 380 1025 0 0 {name=l56 lab=a}
+C {devices/lab_pin.sym} 380 1025 0 0 {name=l56 lab=aw}
 N 380 1070 415 1070 {}
-C {devices/lab_pin.sym} 415 1070 0 1 {name=l57 lab=a}
+C {devices/lab_pin.sym} 415 1070 0 1 {name=l57 lab=aw}
 C {sky130_fd_pr/res_high_po.sym} 660 1070 0 0 {name=rtr W=2 L=154 model=res_high_po spiceprefix=X mult=1}
 N 660 1040 660 1025 {}
 C {devices/lab_pin.sym} 660 1025 0 0 {name=l58 lab=b}
@@ -175,6 +176,23 @@ N 660 1100 660 1115 {}
 C {devices/lab_pin.sym} 660 1115 0 0 {name=l59 lab=vss}
 N 640 1070 615 1070 {}
 C {devices/lab_pin.sym} 615 1070 0 0 {name=l60 lab=vss}
+C {sky130_fd_pr/res_high_po.sym} 960 1070 0 0 {name=rwell W=2 L=2 model=res_high_po spiceprefix=X mult=48}
+N 960 1040 960 1025 {}
+C {devices/lab_pin.sym} 960 1025 0 0 {name=l103 lab=a}
+N 960 1100 960 1115 {}
+C {devices/lab_pin.sym} 960 1115 0 0 {name=l104 lab=aw}
+N 940 1070 915 1070 {}
+C {devices/lab_pin.sym} 915 1070 0 0 {name=l105 lab=vss}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 1260 1070 0 0 {name=seed W=2 L=0.5 nf=1 mult=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.07 nrs=0.07 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
+T {2/0.5 x1} 1290 1082 0 0 0.2 0.2 {}
+N 1280 1040 1280 1025 {}
+C {devices/lab_pin.sym} 1280 1025 0 0 {name=l106 lab=vin}
+N 1240 1070 1215 1070 {}
+C {devices/lab_pin.sym} 1215 1070 0 0 {name=l107 lab=vref}
+N 1280 1100 1280 1115 {}
+C {devices/lab_pin.sym} 1280 1115 0 0 {name=l108 lab=aw}
+N 1280 1070 1315 1070 {}
+C {devices/lab_pin.sym} 1315 1070 0 1 {name=l109 lab=vss}
 T {Main bank} 0 1280 0 0 0.4 0.4 {}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 60 1380 0 0 {name=in W=25 L=0.5 nf=1 mult=80 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 T {25/0.5 x80} 90 1392 0 0 0.2 0.2 {}
