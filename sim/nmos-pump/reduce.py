@@ -5,7 +5,8 @@
 converter/reduce.py checks the frozen inputs against the local logs or the
 batch request and worker report. Require each of the 45 P45 points once,
 run to the requested end, from the stated VOUT with settled pins and valid
-measurement times. Nothing is written if any record is refused. Writes
+measurement times. The experiment name gives VREF: nominal, or an end of IN.3
+after ``-vref-``. Nothing is written if any record is refused. Writes
 
     conditions.csv     one row per start-up condition: peaks, limiting device, verdicts
     shutdown.csv       one row per shutdown condition: VIN draw and verdict
@@ -46,7 +47,7 @@ class Incomplete(ValueError):
     """A record that cannot support a verdict."""
 
 
-def check_conditions(tb, case: str, prebias: str, vin: float, values: dict) -> None:
+def check_conditions(tb, case: str, prebias: str, reference: str, vin: float, values: dict) -> None:
     """Refuse a point whose timing or pin conditions are not the stated ones."""
     for name in VALIDITY[case]:
         bounds = tb.checks.get(name, {})
@@ -57,11 +58,12 @@ def check_conditions(tb, case: str, prebias: str, vin: float, values: dict) -> N
         if abs(values[name] - expected) > PIN_TOLERANCE_V:
             raise Incomplete(f"{name} is {values[name]!r}, expected {expected:g} V")
 
-    # Historical manifests allowed all of IN.3. Issue #50 uses an ideal
-    # nominal source throughout, independently of those older checks.
+    # Historical manifests allowed all of IN.3. The source is ideal, so VREF
+    # must sit exactly at the value the experiment name stands for.
+    vref = bench.VREF_V[reference]
     for name in ("vref_min_v", "vref_max_v"):
-        if values[name] != bench.VREF_V:
-            raise Incomplete(f"{name} is {values[name]!r}, expected {bench.VREF_V:g} V")
+        if values[name] != vref:
+            raise Incomplete(f"{name} is {values[name]!r}, expected {vref:g} V")
     end = values["end_s"]
     stop = bench.START_STOP_S if case == "start" else bench.OFF_STOP_S
     if abs(end - stop) > stop * 1e-9:
@@ -138,14 +140,13 @@ def off_row(key: tuple, values: dict) -> dict:
     }
 
 
-def case_of(slug: str) -> tuple[str, str]:
-    """``(case, prebias)`` of an experiment name written by bench.py."""
-    if slug == "nmos-pump-off":
-        return "off", "zero"
-    prebias = slug.removeprefix("nmos-pump-start-")
-    if prebias == slug or prebias not in bench.PREBIAS:
-        raise Incomplete(f"{slug}: not a P45 experiment of this bench")
-    return "start", prebias
+def case_of(slug: str) -> tuple[str, str, str]:
+    """``(case, prebias, reference)`` of a P45 experiment name written by bench.py."""
+    starts = [("start", prebias, reference) for prebias in bench.PREBIAS for reference in bench.VREF_V]
+    for case, prebias, reference in [("off", "zero", "nom"), *starts]:
+        if slug == bench.slug_of(case, "p45", prebias, reference):
+            return case, prebias, reference
+    raise Incomplete(f"{slug}: not a P45 experiment of this bench")
 
 
 def reduce(sources: list[str]):
@@ -156,7 +157,7 @@ def reduce(sources: list[str]):
         if slug in seen:  # the same conditions again would be counted twice
             raise Incomplete(f"{slug}: given twice ({seen[slug]} and {record})")
         seen[slug] = record
-        case, prebias = case_of(slug)
+        case, prebias, reference = case_of(slug)
         tb, pairs, _, points, measurements = verified_record(SIM / slug / "records" / f"{record}.md")
         found = {(p.corner.name, float(p.temp_c), round(p.vdd, 6)): measurements[p.corner_id] for p in points}
         if set(found) != P45:
@@ -164,7 +165,7 @@ def reduce(sources: list[str]):
                              f"unexpected {sorted(set(found) - P45)[:3]}")
         for key, values in sorted(found.items()):
             try:
-                check_conditions(tb, case, prebias, key[2], values)
+                check_conditions(tb, case, prebias, reference, key[2], values)
             except Incomplete as exc:
                 raise Incomplete(f"{source} {key}: {exc}") from None
             identity = {"experiment": slug, "record": record, "process": key[0], "temp_c": key[1], "vin_v": key[2],

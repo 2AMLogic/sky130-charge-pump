@@ -38,8 +38,8 @@ DESIGN = bench.DESIGN.read_text()
 STEP = {"start": "0.5n", "off": "10n"}
 
 
-def _bench(case="start", prebias="zero", grid="p45"):
-    return bench.manifest_and_deck(DESIGN, case, grid, prebias, STEP[case])
+def _bench(case="start", prebias="zero", grid="p45", reference="nom"):
+    return bench.manifest_and_deck(DESIGN, case, grid, prebias, STEP[case], reference)
 
 
 def _inventory():
@@ -89,9 +89,10 @@ def test_bench_drives_pins_only(prebias):
     assert manifest["corners"] == ["mos"] and manifest["temperatures_c"] == [-40, 27, 125]
 
 
-@pytest.mark.parametrize("case,prebias", [("start", p) for p in bench.PREBIAS] + [("off", "zero")])
-def test_initial_conditions_only_discharge_flying_top_plates(case, prebias):
-    slug, manifest, deck = _bench(case, prebias)
+@pytest.mark.parametrize("case,prebias,reference", [
+    *(("start", p, r) for r in bench.VREF_V for p in bench.PREBIAS), ("off", "zero", "nom")])
+def test_initial_conditions_only_discharge_flying_top_plates(case, prebias, reference):
+    slug, manifest, deck = _bench(case, prebias, reference=reference)
     # Include every continuation and check against the actual capacitor terminals.
     cards = [line.split()[1:] for _, line in testbench._logical_lines(deck.lower()) if line.startswith(".ic ")]
     tops = [dev.nets[0] for name, dev in soa.inventory(deck).capacitors.items()
@@ -104,11 +105,23 @@ def test_initial_conditions_only_discharge_flying_top_plates(case, prebias):
         key = node.replace(".", "_") + "_initial_v"
         assert manifest["measure"][key] == f"v({node})[0]"
         assert manifest["checks"][key] == {"min": 0, "max": 0}
+    vref = {"nom": 1.2, "low": 1.188, "high": 1.212}[reference]  # IN.3
+    assert f"\nvreference vref 0 {vref}\n" in deck
     for key in ("vref_min_v", "vref_max_v"):
-        assert manifest["checks"][key] == {"min": 1.2, "max": 1.2}
+        assert manifest["checks"][key] == {"min": vref, "max": vref}
+    assert manifest["checks"].get("vout_peak_v", {}).get("max") == (5.2 if case == "start" else None)
+    assert reduce.case_of(slug) == (case, prebias, reference)
     published = SIM / slug / "testbench"
     assert (published / "converter.spice").read_text() == deck
     assert json.loads((published / "tb.json").read_text()) == manifest
+
+
+@pytest.mark.parametrize("slug", [
+    "nmos-pump-start-zero-vref-nom", "nmos-pump-start-zero-vref-1212", "nmos-pump-start-zero-n0",
+    "nmos-pump-start-vref-high", "nmos-pump-off-vref-high", "converter-start-zero"])
+def test_an_experiment_name_outside_the_bench_is_refused(slug):
+    with pytest.raises(reduce.Incomplete, match="not a P45 experiment"):
+        reduce.case_of(slug)
 
 
 def test_junction_checks_use_the_ratified_bound():
