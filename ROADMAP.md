@@ -64,9 +64,11 @@ Not done:
 - **Spec only partly ratified.** Record 0002 covers IN.1, IN.3, SOA.1–3
   and SOA.6. The performance and area targets, the SOA.5 output ceiling,
   sizing and well bias stay proposed under #1.
-- **No schematic** ([design/](design/README.md)). The harness builds the
-  45-corner grid, but the full converter still needs a simulation record
-  ([sim/README.md](sim/README.md)).
+- **No qualified schematic.** The [first candidate](design/README.md) failed its
+  device screens. Its replacement, the
+  [all-NMOS converter](design/nmos_pump/README.md) (#50), still
+  needs its [start-up and shutdown runs](sim/nmos-pump/README.md). Load, ripple,
+  efficiency and settling follow under #3.
 - **No layout, and no DRC sign-off path yet.** In the current smoke record the
   curated deck answers `clean_partial` with zero violations: it names the
   `capm` MiM rules and the thick-oxide rules it has not transcribed

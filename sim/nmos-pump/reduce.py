@@ -6,7 +6,8 @@ Reads each record's frozen testbench and the fleet report kept beside it,
 refuses anything but the 45 requested points run once each to the requested
 end with finite measurements, and writes
 
-    conditions.csv     one row per condition: peaks, limiting device, verdicts
+    conditions.csv     one row per start-up condition: peaks, limiting device, verdicts
+    shutdown.csv       one row per shutdown condition: VIN draw and verdict
     junctions.csv.gz   every junction: signed peak, its time, its current
     stress.csv.gz      every MOSFET: |VGS|, |VGD|, |VDS| and both reverse biases
 """
@@ -162,18 +163,22 @@ def table(rows: list[dict]) -> str:
 def main(argv: list[str]) -> int:
     out = Path(argv[0])
     conditions, junction_rows, stress_rows = reduce(argv[1:])
+    groups = {"conditions.csv": [c for c in conditions if "SOA.2" in c],
+              "shutdown.csv": [c for c in conditions if "SD.1" in c]}
     out.mkdir(parents=True)  # a reduction is never overwritten
-    (out / "conditions.csv").write_text(table(conditions))
+    for name, rows in groups.items():
+        if rows:
+            (out / name).write_text(table(rows))
     for name, rows in (("junctions", junction_rows), ("stress", stress_rows)):
         if rows:
             (out / f"{name}.csv.gz").write_bytes(gzip.compress(table(rows).encode(), mtime=0))
-    graded = [k for k in conditions[0] if k.startswith(("SOA.", "SD."))]
     failures = 0
-    for name in graded:
-        misses = [c for c in conditions if c[name] is False]
-        passed = sum(c[name] is True for c in conditions)
-        failures += len(misses)
-        print(f"{name}: {passed} pass, {len(misses)} miss, {len(conditions) - passed - len(misses)} ungraded")
+    for rows in groups.values():
+        for name in [k for k in (rows[0] if rows else ()) if k.startswith(("SOA.", "SD."))]:
+            misses = sum(c[name] is False for c in rows)
+            passed = sum(c[name] is True for c in rows)
+            failures += misses
+            print(f"{name}: {passed} pass, {misses} miss, {len(rows) - passed - misses} ungraded")
     return 1 if failures else 0
 
 

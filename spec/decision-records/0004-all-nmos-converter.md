@@ -44,7 +44,14 @@ runs about 0.1 V inside VIN and VSS. Enable-edge injection and small standing
 offsets cover the nodes that switched logic cannot. The cost is a standing
 current of a few tenths of a microamp in shutdown, which counts against SD.1.
 
-**4. Separate name and evidence.** The new design is
+**4. Switches off at rest.** The output-switch gates are emptied in shutdown.
+In the first revision they rested near VOUT. A prebiased restart then charged
+the discharged flying capacitors through switches that were already on, and a
+level-shifter junction went forward at every P45 point
+([5.0 V start](../../sim/nmos-pump-start-charged/records/20270101-073344-e5dbece.md),
+[VIN − 0.10 V start](../../sim/nmos-pump-start-threshold/records/20270101-073334-e5dbece.md)).
+
+**5. Separate name and evidence.** The new design is
 [`design/nmos_pump/`](../../design/nmos_pump/README.md) and its runs are
 `sim/nmos-pump-*`. The first candidate and its records stay as they are.
 
@@ -57,9 +64,12 @@ current of a few tenths of a microamp in shutdown, which counts against SD.1.
 
 ## Evidence
 
-The start-up and shutdown screens, with a verdict for every condition, are in
-the [experiment notes](../../sim/nmos-pump/README.md). This record makes no
-claim beyond them.
+The checked-in netlist has no P45 record yet, so this record claims no screen
+as passed. The [experiment notes](../../sim/nmos-pump/README.md) give the
+results of the first revision. In its two start-up runs VOUT peaked at 5.193 V
+and SOA.1 and SOA.6 held at every point, but SOA.2 failed at every point.
+Decision 4 and the larger plate reservoir answer those failures and have to be
+confirmed by the same runs.
 
 ## Open
 
