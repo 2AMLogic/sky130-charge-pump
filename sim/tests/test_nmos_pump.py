@@ -1,6 +1,6 @@
 """Checks of the all-NMOS converter bench and its record reducer.
 
-Hermetic, except for the last test: two single-corner ngspice runs, skipped
+Hermetic, except for the single-corner ngspice regressions, skipped
 where the pinned PDK and ngspice are not installed.
 """
 from __future__ import annotations
@@ -50,7 +50,12 @@ def test_only_thick_oxide_devices_and_one_pumped_well_per_leg():
     inventory = _inventory()
     wells = {d.name: d.nets[3] for d in inventory.mos.values()
              if d.model != soa.NMOS_5V and d.nets[3] != "vin"}
-    assert wells == {"xdut.xleg1.xbp": "xdut.a1", "xdut.xleg2.xbp": "xdut.a2"}
+    assert wells == {f"xdut.xleg{i}.xbp": f"xdut.xleg{i}.aw" for i in (1, 2)}
+    for i in (1, 2):
+        leg = f"xdut.xleg{i}"
+        well = wells[f"{leg}.xbp"]
+        assert inventory.mos[f"{leg}.xseed"].nets == ("vin", "vref", well, "0")
+        assert inventory.resistors[f"{leg}.xrwell"].nets == (well, f"xdut.a{i}", "0")
     assert {d.model for d in inventory.mos.values()} == set(soa.THICK_OXIDE_MOS)
     assert not inventory.diodes
     for device in inventory.mos.values():
@@ -82,6 +87,28 @@ def test_bench_drives_pins_only(prebias):
     assert {s[1] for s in sources} == {"vin", "en", "vref"}
     assert manifest["analyses"] == ["tran 0.5n 1e-05 0 0.5n"]
     assert manifest["corners"] == ["mos"] and manifest["temperatures_c"] == [-40, 27, 125]
+
+
+@pytest.mark.parametrize("case,prebias", [("start", p) for p in bench.PREBIAS] + [("off", "zero")])
+def test_initial_conditions_only_discharge_flying_top_plates(case, prebias):
+    slug, manifest, deck = _bench(case, prebias)
+    # Include every continuation and check against the actual capacitor terminals.
+    cards = [line.split()[1:] for _, line in testbench._logical_lines(deck.lower()) if line.startswith(".ic ")]
+    tops = [dev.nets[0] for name, dev in soa.inventory(deck).capacitors.items()
+            if name.endswith((".xfly", ".xax", ".xcg"))]
+    assert len(tops) == 6
+    vout = "v(vout)={" + bench.prebias_text(prebias, "vdd_val") + "}"
+    assert len(cards) == 1
+    assert sorted(cards[0]) == sorted([vout, *(f"v({node})=0" for node in tops)])
+    for node in tops:
+        key = node.replace(".", "_") + "_initial_v"
+        assert manifest["measure"][key] == f"v({node})[0]"
+        assert manifest["checks"][key] == {"min": 0, "max": 0}
+    for key in ("vref_min_v", "vref_max_v"):
+        assert manifest["checks"][key] == {"min": 1.2, "max": 1.2}
+    published = SIM / slug / "testbench"
+    assert (published / "converter.spice").read_text() == deck
+    assert json.loads((published / "tb.json").read_text()) == manifest
 
 
 def test_junction_checks_use_the_ratified_bound():
@@ -214,19 +241,22 @@ def test_historical_records_still_reduce_to_their_published_tables(tmp_path, cap
         assert (gzip.decompress(a) == gzip.decompress(b)) if path.suffix == ".gz" else a == b
     notes = capsys.readouterr().err
     assert notes.count("not the checked-in design") == notes.count("unreliable") == 3
+    assert notes.count("superseded initial conditions") == 3
 
 
-@pytest.fixture
-def shutdown(tmp_path, monkeypatch):
-    """A writable copy of the recorded shutdown run: ``edit(report)`` changes
-    its worker report, ``grade()`` reduces it."""
-    slug, record = OFF.split("/")
-    shutil.copytree(SIM / slug, tmp_path / slug,
-                    ignore=shutil.ignore_patterns("*.log", "*_*c_*.spice", "_build", "testbench"))
+def _copy_run(tmp_path, monkeypatch, source):
+    """Copy a recorded batch run so a test can edit and grade its worker report."""
+    slug, record = source.split("/")
+    bundle_path = Path(slug) / "corners" / record
+    shutil.copytree(SIM / bundle_path, tmp_path / bundle_path,
+                    ignore=shutil.ignore_patterns("*.log", "*_*c_*.spice"))
+    for name, suffix in (("records", ".md"), ("netlist-snapshots", ".spice")):
+        (tmp_path / slug / name).mkdir()
+        shutil.copy(SIM / slug / name / (record + suffix), tmp_path / slug / name)
     monkeypatch.setattr(reduce, "SIM", tmp_path)
 
     class Run:
-        bundle = tmp_path / slug / "corners" / record
+        bundle = tmp_path / bundle_path
         path = tmp_path / slug / "records" / f"{record}.md"
 
         def edit(self, change):
@@ -236,16 +266,56 @@ def shutdown(tmp_path, monkeypatch):
             packed.write_bytes(gzip.compress(json.dumps(report).encode(), 1))
 
         def grade(self, *sources):
-            return reduce.main([str(tmp_path / "out"), *(sources or (OFF,))])
-    yield Run()
-    # A refused record writes nothing at all.
-    assert (tmp_path / "out").exists() is False or (tmp_path / "out/shutdown.csv").is_file()
+            out = tmp_path / "out"
+            status = reduce.main([str(out), *(sources or (source,))])
+            if status == 2:
+                assert not out.exists()
+            return status
+
+    return Run()
+
+
+@pytest.fixture
+def shutdown(tmp_path, monkeypatch):
+    return _copy_run(tmp_path, monkeypatch, OFF)
+
+
+@pytest.fixture
+def startup(tmp_path, monkeypatch):
+    # This frozen manifest still permits the entire IN.3 range.
+    return _copy_run(tmp_path, monkeypatch, "nmos-pump-start-zero/20270101-084643-6c4851d")
 
 
 def _measured(name, **change):
     def edit(report):
         next(m for m in report["corners"][7]["measurements"] if m["name"] == "m_" + name).update(change)
     return edit
+
+
+@pytest.mark.parametrize("name, value", [
+    ("vref_min_v", 1.188), ("vref_max_v", 1.212),
+    ("xdut_xleg1_xain_vbs_forward_at_s", 1e-3),  # limiting junction
+    ("xdut_xleg2_xbp_vbd_forward_at_s", -1e-12),  # nonlimiting junction
+    ("vout_peak_at_s", 0.5), ("vout_peak_at_s", -1e-12),
+    ("first_clock_s", -1e-12), ("first_clock_s", 1.1),
+    ("first_delivery_s", 0.25), ("first_delivery_s", 10.001e-6),
+    ("end_s", 0.5),
+])
+def test_unusable_startup_is_refused_before_writing(startup, capsys, name, value):
+    startup.edit(_measured(name, value=value))
+    assert startup.grade() == 2
+    err = capsys.readouterr().err
+    assert "refused, nothing graded" in err and name in err
+
+
+def test_peak_times_include_both_endpoints_and_absent_events_are_allowed(startup):
+    def change(report):
+        for name, value in (("vout_peak_at_s", 0), ("xdut_xleg1_xain_vbs_forward_at_s", 10e-6),
+                            ("first_clock_s", 1.0), ("first_delivery_s", 1.0)):
+            _measured(name, value=value)(report)
+
+    startup.edit(change)
+    assert startup.grade() == 0
 
 
 def test_the_unedited_shutdown_copy_grades(shutdown):
@@ -326,28 +396,52 @@ def test_each_leg_lifts_its_plate_while_the_pull_down_turns_on():
     assert _mim_pf("jp", "np_leg") >= 0.5
 
 
+def _run_start(tmp_path, manifest, deck, point):
+    manifest["analyses"] = ["tran 0.5n 250n 0 0.5n"]
+    manifest["checks"] = {"end_s": {"min": 250e-9}}
+    (tmp_path / "converter.spice").write_text(deck)
+    (tmp_path / "tb.json").write_text(json.dumps(manifest))
+    result = runner.run_point(testbench.load(tmp_path), find_pdk(), point, tmp_path / "run", num_threads=1)
+    assert result.status == "ok", result.message
+    assert result.measurements["end_s"] >= 250e-9
+    return result.measurements
+
+
 @pytest.mark.skipif(UNPINNED is not None, reason=UNPINNED or "pinned")
 @pytest.mark.parametrize("prebias", ["zero", "charged"])
 def test_plate_rail_and_plates_stay_above_vss_at_the_worst_start(tmp_path, prebias):
     """ss, -40 C, 2.97 V is where both nodes once went below VSS: the rail at
     144 ns from a 0 V output, leg 2's plate at 15 ns from either start."""
     _, manifest, deck = _bench(prebias=prebias)
-    manifest["analyses"] = ["tran 0.5n 250n 0 0.5n"]
-    manifest["checks"] = {"end_s": {"min": 249e-9}}
     watched = {"vpr": "v(xdut.vpr)", "plate1": "v(xdut.xleg1.p)", "plate2": "v(xdut.xleg2.p)"}
     settled = "(time lt 11n)"  # the rails rest at 0 V until the enable edge ends
     manifest["measure"] = {"end_s": manifest["measure"]["end_s"],
                            **{k: f"vecmin({v})" for k, v in watched.items()},
                            **{k + "_after": f"vecmin({v} + {settled})" for k, v in watched.items()}}
-    (tmp_path / "converter.spice").write_text(deck)
-    (tmp_path / "tb.json").write_text(json.dumps(manifest))
-    tb = testbench.load(tmp_path)
-    result = runner.run_point(tb, find_pdk(), charge_pump.probe_point("ss", -40.0, 2.97), tmp_path / "run",
-                              num_threads=1)
-    assert result.status == "ok", result.message
-    assert all(result.measurements[k] >= 0 for k in watched), result.measurements
-    assert result.measurements["vpr_after"] > 0.03
-    assert min(result.measurements["plate1_after"], result.measurements["plate2_after"]) > 1e-4
+    measured = _run_start(tmp_path, manifest, deck, charge_pump.probe_point("ss", -40.0, 2.97))
+    assert all(measured[k] >= 0 for k in watched), measured
+    assert measured["vpr_after"] > 0.03
+    assert min(measured["plate1_after"], measured["plate2_after"]) > 1e-4
+
+
+@pytest.mark.skipif(UNPINNED is not None, reason=UNPINNED or "pinned")
+@pytest.mark.parametrize("original", [False, True], ids=["biased-well", "original-well"])
+def test_level_shifter_drain_with_go_discharged(tmp_path, original):
+    """Run the same corrected bench on the current design and a negative control."""
+    design = DESIGN
+    if original:
+        frozen = SIM / "nmos-pump-start-charged/corners/20270101-084210-6c4851d/frozen/converter.spice"
+        design = frozen.read_text().split("* Pins only.")[0]
+    _, manifest, deck = bench.manifest_and_deck(design, "start", "n0", "charged", STEP["start"])
+    peaks = [f"xdut_xleg{i}_xbp_vbd_forward" for i in (1, 2)]
+    watched = ["end_s", *peaks, *(f"xdut_xleg{i}_go_initial_v" for i in (1, 2))]
+    manifest["measure"] = {key: manifest["measure"][key] for key in watched}
+    measured = _run_start(tmp_path, manifest, deck, charge_pump.probe_point("tt", 27.0, 3.3))
+    assert measured["xdut_xleg1_go_initial_v"] == measured["xdut_xleg2_go_initial_v"] == 0
+    if original:
+        assert measured[peaks[1]] == pytest.approx(65.2e-6, rel=0.01)
+    else:
+        assert max(measured[key] for key in peaks) < 0
 
 
 def test_shutdown_record_shows_the_device_stress_the_notes_list():

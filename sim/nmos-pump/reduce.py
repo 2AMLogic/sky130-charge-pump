@@ -1,12 +1,11 @@
-"""Reduce recorded fleet runs to per-condition verdicts.
+"""Reduce recorded converter runs to per-condition verdicts.
 
     python3 nmos-pump/reduce.py OUT_DIR SLUG/RECORD_ID [SLUG/RECORD_ID ...]
 
-Each record is first bound to its own frozen circuit, manifest, request and
-worker report by the checks of converter/reduce.py. A record is then refused
-unless it holds the 45 P45 points once each, run to the requested end, from
-the initial VOUT its name states, with settled pins and a valid averaging
-window. Nothing is written if any record is refused. Writes
+converter/reduce.py checks the frozen inputs against the local logs or the
+batch request and worker report. Require each of the 45 P45 points once,
+run to the requested end, from the stated VOUT with settled pins and valid
+measurement times. Nothing is written if any record is refused. Writes
 
     conditions.csv     one row per start-up condition: peaks, limiting device, verdicts
     shutdown.csv       one row per shutdown condition: VIN draw and verdict
@@ -39,6 +38,8 @@ VALIDITY = {"start": ("end_s", "vref_min_v", "vref_max_v")}
 VALIDITY["off"] = (*VALIDITY["start"], "off_window_s", "off_start_error_s")
 #: Largest departure of VIN, or of the initial VOUT, from its stated value.
 PIN_TOLERANCE_V = 1e-3
+EVENTS = ("first_clock_s", "first_delivery_s")
+ABSENT_EVENT_S = 1.0  # bench.at_first returns time[0] + 1 when no sample qualifies
 
 
 class Incomplete(ValueError):
@@ -55,6 +56,24 @@ def check_conditions(tb, case: str, prebias: str, vin: float, values: dict) -> N
                            ("vout_initial_v", bench.prebias_v(prebias, vin))):
         if abs(values[name] - expected) > PIN_TOLERANCE_V:
             raise Incomplete(f"{name} is {values[name]!r}, expected {expected:g} V")
+
+    # Historical manifests allowed all of IN.3. Issue #50 uses an ideal
+    # nominal source throughout, independently of those older checks.
+    for name in ("vref_min_v", "vref_max_v"):
+        if values[name] != bench.VREF_V:
+            raise Incomplete(f"{name} is {values[name]!r}, expected {bench.VREF_V:g} V")
+    end = values["end_s"]
+    stop = bench.START_STOP_S if case == "start" else bench.OFF_STOP_S
+    if abs(end - stop) > stop * 1e-9:
+        raise Incomplete(f"end_s is {end!r}, expected {stop:g} s")
+    for name, value in values.items():
+        if name.startswith("xdut_") and name.endswith("_initial_v") and value != 0:
+            raise Incomplete(f"{name} is {value!r}, expected a discharged top plate")
+        # Only a first-event measurement can be absent. Every peak has a time,
+        # even for a tied junction or a trace that peaks at the initial sample.
+        if name.endswith("_at_s") or (name in EVENTS and value != ABSENT_EVENT_S):
+            if not 0 <= value <= end:
+                raise Incomplete(f"{name} is {value!r}, outside [0, {end:g}] s")
 
 
 def start_row(values: dict, inventory: soa.Inventory, pairs: soa.TerminalPairs):
@@ -94,7 +113,7 @@ def start_row(values: dict, inventory: soa.Inventory, pairs: soa.TerminalPairs):
         "reverse_peak_v": reverse, "reverse_device": reverse_at,
         "vout_peak_v": values["vout_peak_v"], "vout_peak_at_s": values["vout_peak_at_s"],
         "vout_min_v": values["vout_min_v"],
-        **{name: values[name] if values[name] < 1 else "not seen" for name in ("first_clock_s", "first_delivery_s")},
+        **{name: "not seen" if values[name] == ABSENT_EVENT_S else values[name] for name in EVENTS},
         **{f"vout_{us}us_v": values[f"vout_{us}us_v"] for us in range(1, 10)},
         "vout_10us_v": values["vout_final_v"], "vin_peak_draw_a": values["vin_peak_draw_a"],
         "SOA.1": gate <= 5.5 and drain <= 10.5,
@@ -167,6 +186,8 @@ def notes(tb) -> list[str]:
     found = []
     if not tb.captured_netlist().decode().startswith(bench.DESIGN.read_text().rstrip() + "\n"):
         found.append("its circuit is not the checked-in design")
+    if "xdut_xleg1_go_initial_v" not in tb.measure:
+        found.append("superseded initial conditions: b was constrained and go was free")
     if (tb.measure["first_clock_s"], tb.measure["first_delivery_s"]) != (bench.FIRST_CLOCK, bench.FIRST_DELIVERY):
         found.append("first_clock_s and first_delivery_s use a superseded definition and are unreliable")
     return found
