@@ -1,0 +1,69 @@
+# 0004 — All-NMOS pumped path and a rail-defined output limit
+
+**Status** proposed. This record describes a design revision under issue #50.
+It changes no specification row or bound. Record 0002 still governs the
+ratified rows.
+
+**Date** 2027-01-01
+
+**Follows** [record 0003](0003-integrated-converter-candidate.md), whose
+disposition asks for a self-biased start-up and an output overvoltage limit
+at high line.
+
+## Context
+
+The candidate in record 0003 forward-biased junctions at every P45 point and
+every start condition, peaked at 6.727 V, and drew 437–716 µA in hot
+shutdown. Its output switches are PMOS in a pumped n-well. That well must
+lead every p+ node it holds from the first nanosecond, and it is itself
+charged by the circuit it protects.
+
+## Decisions
+
+**1. NMOS output and input switches, no pumped well.** An n+ node above VIN
+in the grounded substrate is reverse-biased by construction, so no start-up
+sequence has to establish a well first. The cost is a boosted gate for each
+switch. An auxiliary bank and a level shifter supply it, and its coupling
+passes only through MiM capacitors and poly resistors, which have no junctions.
+It replaces the PMOS output switch of record 0001 D2 and, with it, the
+highest-potential well of D3. D3 also rejected an NMOS pre-charge, because the
+first transfer would overdrive a PMOS output switch whose well sits at VOUT.
+Here the pre-charge is NMOS, and the output switch has no well to overdrive.
+
+**2. Limit VOUT through the plate rail.** The rail amplifier holds
+VIN + `vpr` near 5.1 V, so an unloaded doubler has no source above that
+level. This keeps the regulated driver rail of record 0001 D4 and drops its
+hysteretic skip loop. A skip comparator acts only after the output has crossed
+its threshold, and one more packet of charge can follow. The cost is load
+regulation: VOUT is not sensed, so the full output resistance appears in
+the load line.
+
+**3. Keep resting nodes off the rails.** SOA.2 is 0 V with no allowance, and
+a node resting at a rail is pushed past it by the first coupled edge. Logic
+runs about 0.1 V inside VIN and VSS. Enable-edge injection and small standing
+offsets cover the nodes that switched logic cannot. The cost is a standing
+current of a few tenths of a microamp in shutdown, which counts against SD.1.
+
+**4. Separate name and evidence.** The new design is
+[`design/nmos_pump/`](../../design/nmos_pump/README.md) and its runs are
+`sim/nmos-pump-*`. The first candidate and its records stay as they are.
+
+## Alternatives set aside
+
+- A larger or earlier kickoff for the pumped well. It changes the size of
+  the forward bias but leaves a window in which the well follows its loads.
+- A passive clamp on VOUT. It bounds the peak only by conducting, and it adds
+  a shunt path to the load budget and the shutdown budget. Not simulated.
+
+## Evidence
+
+The start-up and shutdown screens, with a verdict for every condition, are in
+the [experiment notes](../../sim/nmos-pump/README.md). This record makes no
+claim beyond them.
+
+## Open
+
+Issue #3 keeps load capability, ripple, efficiency, settling, VIN collapse,
+and the R/C skews and mismatch runs. Regulation under load is the largest of
+these for this topology. If the output resistance cannot be brought down, VOUT
+has to be sensed in the rail loop.

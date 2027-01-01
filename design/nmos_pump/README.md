@@ -1,0 +1,89 @@
+# All-NMOS converter
+
+`charge_pump_nmos VIN VSS VOUT EN VREF` is the redesign requested in
+issue #50. It keeps the pin interface of the
+[first candidate](../README.md) and replaces its pumped n-well, its hysteretic
+control and its logic supplies. Open
+[charge_pump_nmos.sch](charge_pump_nmos.sch) with the SKY130A xschem library.
+The netlist the simulations use is [charge_pump_nmos.spice](charge_pump_nmos.spice).
+
+The [experiments](../../sim/nmos-pump/README.md) hold the measurements and say
+which screens pass. The reasons for the topology are in
+[record 0004](../../spec/decision-records/0004-all-nmos-converter.md).
+
+## How it works
+
+**No pumped n-well.** Every diffusion that can rise above VIN is n+ in the
+grounded substrate, so raising it reverse-biases its junction. The switches
+are NMOS, and their gates are boosted through MiM capacitors and biased
+through poly resistors, which have no junctions. PMOS devices sit in the VIN
+domain with their bodies at VIN. The one exception is the level shifter `bp`
+in each leg. Its n-well is tied to its own source, which never falls below
+VSS. The forward-bias screen then reduces to one rule: no n+ node may go below
+VSS, and no p+ node may go above its well.
+
+**High-line limit.** A doubler gives VIN plus the plate swing. The main plate
+rail `vpr` is regulated so that the resistor-weighted sum of VIN and `vpr`
+equals VREF, which holds VIN + `vpr` near 5.1 V. The unloaded output has
+nothing above that to settle to, at any line voltage. VOUT itself is not
+sensed.
+
+**Start-up.** An NMOS follower gated by VOUT feeds the plates, so the plate
+supply `vpl` stays about a threshold below VOUT until the output is up. That
+limits the charge thrown into a discharged output. `pre` lifts VOUT toward
+VIN − V<sub>th</sub> while EN is high.
+
+**Nodes that rest at a rail.** A node resting exactly at VSS or VIN has no
+margin against the 0 V screen, because any coupled edge pushes it past the
+rail. Three measures move such nodes inside the rails first: the logic runs
+from `vhi` and `vlo`, about 0.1 V inside VIN and VSS; small MiM capacitors
+from EN inject charge of the safe sign on the enable edge; and high-value
+resistors or long-channel devices set a small rest offset.
+
+**Shutdown.** EN low opens the VIN header, the sense divider and the mirror.
+What remains is leakage and two VREF-gated rest-offset sinks.
+
+| Sheet | Contents |
+|---|---|
+| [np_bias](np_bias.sch) | resistor-load enable inverter, switched logic supply `vhi`/`vlo`, mirror bias |
+| [np_clock](np_clock.sch) | start delay, five-stage ring, complementary phases `m1`/`m2` |
+| [np_rail_main](np_rail_main.sch), [np_rail_aux](np_rail_aux.sch) | the two regulated rails: `vpr` for the main plates, `vx` for the boosted gate level |
+| [np_leg](np_leg.sch), used twice | skewed drivers, auxiliary bank and level shifter, main bank, input and output switches |
+
+## Sizes
+
+| Element | Per leg | Value |
+|---|---|---|
+| Main flying bank | 90 × 50 µm square | about 450 pF |
+| Auxiliary flying bank | 12 × 50 µm square | about 60 pF |
+| Output-gate coupling capacitor | 4 × 50 µm square | about 20 pF |
+| Input and output switch | 25/0.5 µm × 80 each | 2,000 µm |
+| Plate pull-up / pull-down | 25/0.5 µm × 24 / × 20 | 600 / 500 µm |
+| On-die output capacitance (one bank) | 20 × 49.85 µm square | 100 pF |
+
+Values use the typical model's 2 fF/µm². Each main, auxiliary and gate-coupling
+capacitor carries explicit parasitics to VSS: 0.8046 % of its value at the
+bottom plate and 1 % at the top, the
+[same estimates](../../sim/mim_parasitics.json) as the first candidate. The
+netlist has 90 MOSFETs, all `g5v0d10v5`: 57 NMOS and 33 PMOS.
+
+## Limits of this revision
+
+- The load capability, ripple, efficiency and settling have not been
+  measured. They belong to issue #3. VOUT is not sensed, so it will sag with
+  load through the switch and capacitor resistance. A hand estimate of
+  44–70 Ω puts the 10 mA output below the proposed 4.80 V limit.
+- The two main banks draw 0.45 mm² of MiM plate before routing. AREA.1 needs
+  a layout.
+- The rest-offset sinks need VREF present while VIN is present. The
+  specification supplies both, settled, before EN.
+- VIN collapse with a charged output is not covered here.
+
+## Export
+
+```sh
+python3 design/nmos_pump/export_netlist.py           # regenerate
+python3 design/nmos_pump/export_netlist.py --check   # exit 3 if it has drifted
+```
+
+The script runs `klt netlist` on the top sheet with the pinned SKY130A install.

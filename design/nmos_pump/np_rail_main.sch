@@ -12,7 +12,8 @@ C {devices/iopin.sym} 300 -160 0 0 {name=p3 lab=enb}
 C {devices/iopin.sym} 400 -160 0 0 {name=p4 lab=vref}
 C {devices/iopin.sym} 500 -160 0 0 {name=p5 lab=ib}
 C {devices/iopin.sym} 600 -160 0 0 {name=p6 lab=vhi}
-C {devices/iopin.sym} 700 -160 0 0 {name=p7 lab=rail}
+C {devices/iopin.sym} 700 -160 0 0 {name=p7 lab=vlo}
+C {devices/iopin.sym} 0 -130 0 0 {name=p8 lab=rail}
 T {Sense: resistor-weighted sum of VIN and the rail against VREF} 0 -10 0 0 0.4 0.4 {}
 C {sky130_fd_pr/pfet_g5v0d10v5.sym} 60 90 0 0 {name=sw W=25 L=0.5 nf=1 mult=2 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0 sd=0 model=pfet_g5v0d10v5 spiceprefix=X}
 T {25/0.5 x2} 90 102 0 0 0.2 0.2 {}
@@ -181,7 +182,7 @@ C {devices/lab_pin.sym} 980 1025 0 0 {name=l65 lab=rx}
 N 940 1070 915 1070 {}
 C {devices/lab_pin.sym} 915 1070 0 0 {name=l66 lab=vref}
 N 980 1100 980 1115 {}
-C {devices/lab_pin.sym} 980 1115 0 0 {name=l67 lab=vss}
+C {devices/lab_pin.sym} 980 1115 0 0 {name=l67 lab=vlo}
 N 980 1070 1015 1070 {}
 C {devices/lab_pin.sym} 1015 1070 0 1 {name=l68 lab=vss}
 C {sky130_fd_pr/res_high_po.sym} 1260 1070 0 0 {name=rz W=2 L=62 model=res_high_po spiceprefix=X mult=1}

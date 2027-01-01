@@ -315,9 +315,9 @@
     "xdut_xmain_xrst1_vbd_forward": "vecmax((0 - v(xdut.xmain.g)))",
     "xdut_xmain_xrst1_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.g)) ne vecmax((0 - v(xdut.xmain.g)))))]",
     "xdut_xmain_xrst1_vbd_forward_current_a": "@m.xdut.xmain.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.g)) ne vecmax((0 - v(xdut.xmain.g)))))]",
-    "xdut_xmain_xrst2_vbs_forward": "0",
-    "xdut_xmain_xrst2_vbs_forward_at_s": "time[0]",
-    "xdut_xmain_xrst2_vbs_forward_current_a": "@m.xdut.xmain.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]",
+    "xdut_xmain_xrst2_vbs_forward": "vecmax((0 - v(xdut.vlo)))",
+    "xdut_xmain_xrst2_vbs_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]",
+    "xdut_xmain_xrst2_vbs_forward_current_a": "@m.xdut.xmain.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]",
     "xdut_xmain_xrst2_vbd_forward": "vecmax((0 - v(xdut.xmain.rx)))",
     "xdut_xmain_xrst2_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.rx)) ne vecmax((0 - v(xdut.xmain.rx)))))]",
     "xdut_xmain_xrst2_vbd_forward_current_a": "@m.xdut.xmain.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.rx)) ne vecmax((0 - v(xdut.xmain.rx)))))]",
@@ -407,9 +407,9 @@
     "xdut_xaux_xrst1_vbd_forward": "vecmax((0 - v(xdut.xaux.g)))",
     "xdut_xaux_xrst1_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.g)) ne vecmax((0 - v(xdut.xaux.g)))))]",
     "xdut_xaux_xrst1_vbd_forward_current_a": "@m.xdut.xaux.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.g)) ne vecmax((0 - v(xdut.xaux.g)))))]",
-    "xdut_xaux_xrst2_vbs_forward": "0",
-    "xdut_xaux_xrst2_vbs_forward_at_s": "time[0]",
-    "xdut_xaux_xrst2_vbs_forward_current_a": "@m.xdut.xaux.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]",
+    "xdut_xaux_xrst2_vbs_forward": "vecmax((0 - v(xdut.vlo)))",
+    "xdut_xaux_xrst2_vbs_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]",
+    "xdut_xaux_xrst2_vbs_forward_current_a": "@m.xdut.xaux.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]",
     "xdut_xaux_xrst2_vbd_forward": "vecmax((0 - v(xdut.xaux.rx)))",
     "xdut_xaux_xrst2_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.rx)) ne vecmax((0 - v(xdut.xaux.rx)))))]",
     "xdut_xaux_xrst2_vbd_forward_current_a": "@m.xdut.xaux.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.rx)) ne vecmax((0 - v(xdut.xaux.rx)))))]",
@@ -641,6 +641,12 @@
     "xdut_xgbd_vbd_forward": "vecmax((0 - v(vout)))",
     "xdut_xgbd_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]",
     "xdut_xgbd_vbd_forward_current_a": "@m.xdut.xgbd.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]",
+    "xdut_xgbp_vbs_forward": "vecmax((0 - v(xdut.vlo)))",
+    "xdut_xgbp_vbs_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]",
+    "xdut_xgbp_vbs_forward_current_a": "@m.xdut.xgbp.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]",
+    "xdut_xgbp_vbd_forward": "vecmax((0 - v(xdut.gb)))",
+    "xdut_xgbp_vbd_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gb)) ne vecmax((0 - v(xdut.gb)))))]",
+    "xdut_xgbp_vbd_forward_current_a": "@m.xdut.xgbp.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gb)) ne vecmax((0 - v(xdut.gb)))))]",
     "xdut_xpre_vbs_forward": "vecmax((0 - v(vout)))",
     "xdut_xpre_vbs_forward_at_s": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]",
     "xdut_xpre_vbs_forward_current_a": "@m.xdut.xpre.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]",
@@ -1066,7 +1072,7 @@
     },
     "xdut_xmain_xrst2_vbs_forward": {
       "max": 0,
-      "description": "SOA.2, V(0) - V(0)"
+      "description": "SOA.2, V(0) - V(xdut.vlo)"
     },
     "xdut_xmain_xrst2_vbd_forward": {
       "max": 0,
@@ -1198,7 +1204,7 @@
     },
     "xdut_xaux_xrst2_vbs_forward": {
       "max": 0,
-      "description": "SOA.2, V(0) - V(0)"
+      "description": "SOA.2, V(0) - V(xdut.vlo)"
     },
     "xdut_xaux_xrst2_vbd_forward": {
       "max": 0,
@@ -1515,6 +1521,14 @@
     "xdut_xgbd_vbd_forward": {
       "max": 0,
       "description": "SOA.2, V(0) - V(vout)"
+    },
+    "xdut_xgbp_vbs_forward": {
+      "max": 0,
+      "description": "SOA.2, V(0) - V(xdut.vlo)"
+    },
+    "xdut_xgbp_vbd_forward": {
+      "max": 0,
+      "description": "SOA.2, V(0) - V(xdut.gb)"
     },
     "xdut_xpre_vbs_forward": {
       "max": 0,
