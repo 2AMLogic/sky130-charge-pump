@@ -17,10 +17,10 @@ from harness import soa
 
 DESIGN = SIM.parent / "design/nmos_pump/charge_pump_nmos.spice"
 CELL = "charge_pump_nmos"
-#: free-output initial conditions of issue #50, as expressions of VIN
+#: free-output initial conditions of issue #50: (multiple of VIN, offset in V)
 PREBIAS = {
-    "zero": "0", "below": "{vdd_val-0.11}", "threshold": "{vdd_val-0.1}",
-    "above": "{vdd_val-0.09}", "high": "{vdd_val+0.8}", "charged": "5",
+    "zero": (0, 0), "below": (1, -0.11), "threshold": (1, -0.1),
+    "above": (1, -0.09), "high": (1, 0.8), "charged": (0, 5),
 }
 START_STOP_S = 10e-6
 #: shutdown: EN is high from 0 to 20 us, then falls; the graded window is the
@@ -40,10 +40,43 @@ NOTES = [
 ]
 
 
+def prebias_text(prebias: str, supply: str) -> str:
+    """The initial VOUT as an expression of the supply's name."""
+    tracks, offset = PREBIAS[prebias]
+    return f"{supply}{offset:+g}" if tracks else f"{offset:g}"
+
+
+def prebias_v(prebias: str, vin: float) -> float:
+    """The initial VOUT in volts at one supply."""
+    tracks, offset = PREBIAS[prebias]
+    return tracks * vin + offset
+
+
 def at_first(condition: str) -> str:
     """Time of the first saved sample that satisfies ``condition``; a value of
     1 s or more means that no sample does."""
     return f"vecmin(time + (({condition}) eq 0))"
+
+
+def into_vout(leg: int) -> str:
+    """Channel current of one output switch, positive into VOUT.
+
+    The model's ``[id]`` readback is a magnitude: it reads the same for VOUT
+    flowing back into a flying capacitor. The channel current always follows
+    the drain-source voltage, so the sign comes from the two node voltages.
+    Gate-overlap displacement is left out on purpose: it exceeds 1 mA at a
+    clock edge while the flying node is still well below VOUT."""
+    flying, readback = f"v(xdut.xleg{leg}.f)", f"@m.xdut.xleg{leg}.xout.m{soa.NMOS_5V}[id]"
+    return f"{readback}*(({flying} gt v(vout)) - ({flying} lt v(vout)))"
+
+
+#: First sample with at least 1 mA net from both output switches into VOUT.
+FIRST_DELIVERY = at_first(f"({into_vout(1)} + {into_vout(2)}) gt 1m")
+#: First rise of phase m2 after the clock hold has gone high and been released.
+#: The hold rests low, so "hold is low" alone is already true at time zero.
+HOLD = "v(xdut.xclock.hold)"
+FIRST_CLOCK = at_first(
+    f"({HOLD} lt 0.5*v(vin)) * (v(xdut.m2) gt 0.5*v(vin)) * (time gt {at_first(f'{HOLD} gt 0.5*v(vin)')})")
 
 
 def junctions(inventory: soa.Inventory):
@@ -95,7 +128,7 @@ vreference vref 0 1.2
 cload vout 0 {external}
 xdut vin 0 vout en vref {CELL}
 * Free output at its initial voltage; flying top plates discharged.
-.ic v(vout)={PREBIAS[prebias]} v(xdut.xleg1.f)=0 v(xdut.xleg2.f)=0 v(xdut.a1)=0 v(xdut.a2)=0
+.ic v(vout)={{{prebias_text(prebias, "vdd_val")}}} v(xdut.xleg1.f)=0 v(xdut.xleg2.f)=0 v(xdut.a1)=0 v(xdut.a2)=0
 + v(xdut.xleg1.b)=0 v(xdut.xleg2.b)=0
 """
     if case == "off":
@@ -103,8 +136,6 @@ xdut vin 0 vout en vref {CELL}
         stimulus += f"vmark mark 0 pwl(0 0 {OFF_STOP_S - 100e-6:.9g} 0 {OFF_STOP_S:.9g} 1)\n"
     inventory = soa.inventory(design, stimulus)
     last = "length(time)-1"
-    switch = "@m.xdut.xleg{}.xout.m" + soa.NMOS_5V + "[id]"
-    delivered = f"({switch.format(1)} + {switch.format(2)})"
     measures = {
         "end_s": f"time[{last}]",
         "vout_initial_v": "v(vout)[0]",
@@ -112,8 +143,8 @@ xdut vin 0 vout en vref {CELL}
         "vout_peak_at_s": at_first("v(vout) eq vecmax(v(vout))"),
         "vout_min_v": "vecmin(v(vout))",
         "vout_final_v": f"v(vout)[{last}]",
-        "first_clock_s": at_first("v(xdut.xclock.hold) lt 0.5*v(vin)"),
-        "first_delivery_s": at_first(f"{delivered} gt 1m"),
+        "first_clock_s": FIRST_CLOCK,
+        "first_delivery_s": FIRST_DELIVERY,
         "vin_peak_draw_a": "vecmax(-i(vin))",
         "fly1_max_v": "vecmax(v(xdut.xleg1.f))", "fly2_max_v": "vecmax(v(xdut.xleg2.f))",
         "aux_max_v": "vecmax(v(xdut.a1))", "aux_min_v": "vecmin(v(xdut.a1))",
@@ -127,7 +158,7 @@ xdut vin 0 vout en vref {CELL}
         "vref_min_v": {"min": 1.188}, "vref_max_v": {"max": 1.212},
         "vout_peak_v": {"max": 5.2, "description": "SOA.5, proposed output ceiling"},
     }
-    saves = {switch.format(1), switch.format(2)}
+    saves = {f"@m.xdut.xleg{leg}.xout.m{soa.NMOS_5V}[id]" for leg in (1, 2)}
     if case == "start":
         more, limits, branches = junction_measures(inventory)
         measures.update(more)
@@ -167,7 +198,7 @@ xdut vin 0 vout en vref {CELL}
     manifest = {
         "name": slug, "netlist": "converter.spice", "netlist_provenance": "schematic (klt netlist export)",
         "description": f"All-NMOS charge pump, free VOUT, {case} case ending at {stop:g} s.",
-        "claim": CLAIM[case].format(prebias=PREBIAS[prebias].strip("{}").replace("vdd_val", "VIN ")),
+        "claim": CLAIM[case].format(prebias=prebias_text(prebias, "VIN ")),
         "nominal_supply_v": 3.3, **params,
         "analyses": [f"tran {step} {stop:.9g} 0 {step}"],
         "options": ["method=gear"], "measure": measures, "checks": checks,

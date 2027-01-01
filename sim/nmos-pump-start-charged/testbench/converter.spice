@@ -179,7 +179,7 @@ Xrb vss rail vss sky130_fd_pr__res_high_po W=2 L=62 mult=1 m=1
 Xck g enb sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1 m=1
 Xj1 en d1 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
 Xj2 en d2 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
-Xjr en rail sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
+Xjr en rail sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=4 m=4
 .ends
 
 
@@ -266,6 +266,7 @@ Xgn_p gn m vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd
 + mult=1 m=1
 Xjgn vhi gn sky130_fd_pr__cap_mim_m3_1 W=3 L=3 MF=1 m=1
 Xja en a sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1 m=1
+Xjp vhi p sky130_fd_pr__cap_mim_m3_1 W=16 L=16 MF=1 m=1
 Xain vin aop a vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
 + sd=0 mult=4 m=4
 Xapre vin en a vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
@@ -315,7 +316,7 @@ vreference vref 0 1.2
 cload vout 0 1n
 xdut vin 0 vout en vref charge_pump_nmos
 * Free output at its initial voltage; flying top plates discharged.
-.ic v(vout)=5 v(xdut.xleg1.f)=0 v(xdut.xleg2.f)=0 v(xdut.a1)=0 v(xdut.a2)=0
+.ic v(vout)={5} v(xdut.xleg1.f)=0 v(xdut.xleg2.f)=0 v(xdut.a1)=0 v(xdut.a2)=0
 + v(xdut.xleg1.b)=0 v(xdut.xleg2.b)=0
 .save @m.xdut.xaux.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibd]
 .save @m.xdut.xaux.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibs]

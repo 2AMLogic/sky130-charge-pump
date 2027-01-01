@@ -69,6 +69,11 @@ N 60 240 60 225 {}
 C {devices/lab_pin.sym} 60 225 0 0 {name=l19 lab=en}
 N 60 300 60 315 {}
 C {devices/lab_pin.sym} 60 315 0 0 {name=l20 lab=a}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 360 270 0 0 {name=jp model=cap_mim_m3_1 W=16 L=16 MF=1 spiceprefix=X}
+N 360 240 360 225 {}
+C {devices/lab_pin.sym} 360 225 0 0 {name=l103 lab=vhi}
+N 360 300 360 315 {}
+C {devices/lab_pin.sym} 360 315 0 0 {name=l104 lab=p}
 T {Auxiliary bank: a swings between VIN and the boosted level} 0 480 0 0 0.4 0.4 {}
 C {sky130_fd_pr/nfet_g5v0d10v5.sym} 60 580 0 0 {name=ain W=25 L=0.5 nf=1 mult=4 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
 T {25/0.5 x4} 90 592 0 0 0.2 0.2 {}
