@@ -15,7 +15,7 @@ xleg2 VIN VSS VOUT EN m2 vhi vlo vpl vx gb gbx a1 a2 np_leg
 Xser vpr serg vpl VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0
 + sb=0 sd=0 mult=60 m=60
 Xrser serg gb VSS sky130_fd_pr__res_high_po W=2 L=308 mult=1 m=1
-Xcvpl vpl VSS sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=8 m=8
+Xcvpl vpl VSS sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=32 m=32
 Xrvpl VSS vpl VSS sky130_fd_pr__res_high_po W=2 L=616 mult=1 m=1
 Xrgb gb gbx VSS sky130_fd_pr__res_high_po W=2 L=62 mult=1 m=1
 Xcgb gb VSS sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=2 m=2
@@ -24,6 +24,7 @@ Xgbd VOUT EN gb VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 
 Xgbp gb enb vlo VSS sky130_fd_pr__nfet_g5v0d10v5 L=20 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.14 nrs=0.14 sa=0 sb=0 sd=0
 + mult=1 m=1
 Xjgb EN gb sky130_fd_pr__cap_mim_m3_1 W=6 L=6 MF=1 m=1
+Xjlo EN vlo sky130_fd_pr__cap_mim_m3_1 W=8 L=8 MF=1 m=1
 Xpre VIN EN VOUT VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0
 + sd=0 mult=6 m=6
 Xcout VOUT VSS sky130_fd_pr__cap_mim_m3_1 W=49.85 L=49.85 MF=20 m=20
@@ -178,7 +179,7 @@ Xrb vss rail vss sky130_fd_pr__res_high_po W=2 L=62 mult=1 m=1
 Xck g enb sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1 m=1
 Xj1 en d1 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
 Xj2 en d2 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
-Xjr en rail sky130_fd_pr__cap_mim_m3_1 W=15 L=15 MF=1 m=1
+Xjr en rail sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
 .ends
 
 
@@ -234,7 +235,7 @@ Xrb vss rail vss sky130_fd_pr__res_high_po W=2 L=124 mult=1 m=1
 Xck g enb sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1 m=1
 Xj1 en d1 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
 Xj2 en d2 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
-Xjr en rail sky130_fd_pr__cap_mim_m3_1 W=15 L=15 MF=1 m=1
+Xjr en rail sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
 .ends
 
 

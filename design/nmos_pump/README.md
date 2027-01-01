@@ -28,10 +28,14 @@ equals VREF, which holds VIN + `vpr` near 5.1 V. The unloaded output has
 nothing above that to settle to, at any line voltage. VOUT itself is not
 sensed.
 
-**Start-up.** An NMOS follower gated by VOUT feeds the plates, so the plate
-supply `vpl` stays about a threshold below VOUT until the output is up. That
-limits the charge thrown into a discharged output. `pre` lifts VOUT toward
-VIN − V<sub>th</sub> while EN is high.
+**Start-up.** The output switches are biased from a small reservoir `gb`. EN
+low empties it, so the switches are off at rest whatever VOUT is. EN high
+seeds it from VOUT, up to a threshold below EN, and the first pump cycles then
+lift it to VOUT. An NMOS follower gated by `gb` feeds the plates, so the plate
+supply `vpl` stays about a threshold below `gb` until the output is up. That
+limits the charge thrown into a discharged output, and it isolates the plate
+rail from a charged one. `pre` lifts VOUT toward VIN − V<sub>th</sub> while EN
+is high.
 
 **Nodes that rest at a rail.** A node resting exactly at VSS or VIN has no
 margin against the 0 V screen, because any coupled edge pushes it past the
@@ -65,7 +69,7 @@ Values use the typical model's 2 fF/µm². Each main, auxiliary and gate-couplin
 capacitor carries explicit parasitics to VSS: 0.8046 % of its value at the
 bottom plate and 1 % at the top, the
 [same estimates](../../sim/mim_parasitics.json) as the first candidate. The
-netlist has 90 MOSFETs, all `g5v0d10v5`: 57 NMOS and 33 PMOS.
+netlist has 91 MOSFETs, all `g5v0d10v5`: 58 NMOS and 33 PMOS.
 
 ## Limits of this revision
 

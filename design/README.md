@@ -1,5 +1,9 @@
 # Five-port converter candidate
 
+This is the first candidate. Issue #50 replaces it with the
+[all-NMOS converter](nmos_pump/README.md), which has the same pins. This design
+stays here because its [recorded results](../sim/converter/RESULTS.md) refer to it.
+
 Open [charge_pump.sch](charge_pump.sch) with the SKY130A xschem library. Its
 SPICE interface is `charge_pump VIN VSS VOUT EN VREF`. The exported hierarchy
 contains 151 five-volt MOSFET instances, including all the clock, control,

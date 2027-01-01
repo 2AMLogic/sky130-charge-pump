@@ -225,7 +225,7 @@ N 660 1530 660 1515 {}
 C {devices/lab_pin.sym} 660 1515 0 0 {name=l83 lab=en}
 N 660 1590 660 1605 {}
 C {devices/lab_pin.sym} 660 1605 0 0 {name=l84 lab=d2}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 960 1560 0 0 {name=jr model=cap_mim_m3_1 W=15 L=15 MF=1 spiceprefix=X}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 960 1560 0 0 {name=jr model=cap_mim_m3_1 W=22 L=22 MF=1 spiceprefix=X}
 N 960 1530 960 1515 {}
 C {devices/lab_pin.sym} 960 1515 0 0 {name=l85 lab=en}
 N 960 1590 960 1605 {}

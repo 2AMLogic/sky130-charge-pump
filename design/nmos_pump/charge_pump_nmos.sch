@@ -152,7 +152,7 @@ N 360 1640 360 1655 {}
 C {devices/lab_pin.sym} 360 1655 0 0 {name=l64 lab=serg}
 N 340 1610 315 1610 {}
 C {devices/lab_pin.sym} 315 1610 0 0 {name=l65 lab=VSS}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 660 1610 0 0 {name=cvpl model=cap_mim_m3_1 W=50 L=50 MF=8 spiceprefix=X}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 660 1610 0 0 {name=cvpl model=cap_mim_m3_1 W=50 L=50 MF=32 spiceprefix=X}
 N 660 1580 660 1565 {}
 C {devices/lab_pin.sym} 660 1565 0 0 {name=l66 lab=vpl}
 N 660 1640 660 1655 {}
@@ -202,18 +202,23 @@ N 1260 1890 1260 1875 {}
 C {devices/lab_pin.sym} 1260 1875 0 0 {name=l84 lab=EN}
 N 1260 1950 1260 1965 {}
 C {devices/lab_pin.sym} 1260 1965 0 0 {name=l85 lab=gb}
-C {sky130_fd_pr/nfet_g5v0d10v5.sym} 60 2100 0 0 {name=pre W=20 L=0.5 nf=1 mult=6 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
-T {20/0.5 x6} 90 2112 0 0 0.2 0.2 {}
-N 80 2070 80 2055 {}
-C {devices/lab_pin.sym} 80 2055 0 0 {name=l86 lab=VIN}
-N 40 2100 15 2100 {}
-C {devices/lab_pin.sym} 15 2100 0 0 {name=l87 lab=EN}
-N 80 2130 80 2145 {}
-C {devices/lab_pin.sym} 80 2145 0 0 {name=l88 lab=VOUT}
-N 80 2100 115 2100 {}
-C {devices/lab_pin.sym} 115 2100 0 1 {name=l89 lab=VSS}
-C {sky130_fd_pr/cap_mim_m3_1.sym} 360 2100 0 0 {name=cout model=cap_mim_m3_1 W=49.85 L=49.85 MF=20 spiceprefix=X}
-N 360 2070 360 2055 {}
-C {devices/lab_pin.sym} 360 2055 0 0 {name=l90 lab=VOUT}
-N 360 2130 360 2145 {}
-C {devices/lab_pin.sym} 360 2145 0 0 {name=l91 lab=VSS}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 60 2100 0 0 {name=jlo model=cap_mim_m3_1 W=8 L=8 MF=1 spiceprefix=X}
+N 60 2070 60 2055 {}
+C {devices/lab_pin.sym} 60 2055 0 0 {name=l86 lab=EN}
+N 60 2130 60 2145 {}
+C {devices/lab_pin.sym} 60 2145 0 0 {name=l87 lab=vlo}
+C {sky130_fd_pr/nfet_g5v0d10v5.sym} 360 2100 0 0 {name=pre W=20 L=0.5 nf=1 mult=6 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0 model=nfet_g5v0d10v5 spiceprefix=X}
+T {20/0.5 x6} 390 2112 0 0 0.2 0.2 {}
+N 380 2070 380 2055 {}
+C {devices/lab_pin.sym} 380 2055 0 0 {name=l88 lab=VIN}
+N 340 2100 315 2100 {}
+C {devices/lab_pin.sym} 315 2100 0 0 {name=l89 lab=EN}
+N 380 2130 380 2145 {}
+C {devices/lab_pin.sym} 380 2145 0 0 {name=l90 lab=VOUT}
+N 380 2100 415 2100 {}
+C {devices/lab_pin.sym} 415 2100 0 1 {name=l91 lab=VSS}
+C {sky130_fd_pr/cap_mim_m3_1.sym} 660 2100 0 0 {name=cout model=cap_mim_m3_1 W=49.85 L=49.85 MF=20 spiceprefix=X}
+N 660 2070 660 2055 {}
+C {devices/lab_pin.sym} 660 2055 0 0 {name=l92 lab=VOUT}
+N 660 2130 660 2145 {}
+C {devices/lab_pin.sym} 660 2145 0 0 {name=l93 lab=VSS}
