@@ -64,9 +64,13 @@ Not done:
 - **Spec only partly ratified.** Record 0002 covers IN.1, IN.3, SOA.1–3
   and SOA.6. The performance and area targets, the SOA.5 output ceiling,
   sizing and well bias stay proposed under #1.
-- **No schematic** ([design/](design/README.md)). The harness builds the
-  45-corner grid, but the full converter still needs a simulation record
-  ([sim/README.md](sim/README.md)).
+- **No qualified schematic.** The [first candidate](design/README.md) failed its
+  device screens. Its replacement, the
+  [all-NMOS converter](design/nmos_pump/README.md) (#50), passes its
+  [1 nF start-up and shutdown-current screens](sim/nmos-pump/README.md) at
+  nominal VREF. At 1.212 V the 1 nF start exceeds the proposed 5.20 V ceiling.
+  Starting into 100 nF and the falling EN edge also overstress devices. Issue
+  #3 covers these failures, load, ripple, efficiency and settling.
 - **No layout, and no DRC sign-off path yet.** In the current smoke record the
   curated deck answers `clean_partial` with zero violations: it names the
   `capm` MiM rules and the thick-oxide rules it has not transcribed

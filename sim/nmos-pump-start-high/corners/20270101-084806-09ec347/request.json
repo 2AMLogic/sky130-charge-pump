@@ -1,0 +1,4619 @@
+{
+  "netlist": "circuit.spice",
+  "engine": "ngspice",
+  "backend": "batch",
+  "models": {
+    "pdk": "sky130A",
+    "lib": "libs.tech/combined/sky130.lib.spice"
+  },
+  "corners": {
+    "process": [
+      "tt",
+      "ff",
+      "ss",
+      "fs",
+      "sf"
+    ],
+    "temperature_c": [
+      -40.0,
+      27.0,
+      125.0
+    ],
+    "temperature_param": "temp_c",
+    "params": {
+      "vdd_val": [
+        2.97,
+        3.3,
+        3.63
+      ]
+    }
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "0.5n 1e-05 0 0.5n"
+  },
+  "measurements": [
+    {
+      "name": "m_end_s",
+      "expr": "time[length(time)-1]"
+    },
+    {
+      "name": "m_vout_initial_v",
+      "expr": "v(vout)[0]"
+    },
+    {
+      "name": "m_vout_peak_v",
+      "expr": "vecmax(v(vout))"
+    },
+    {
+      "name": "m_vout_peak_at_s",
+      "expr": "vecmin(time + ((v(vout) eq vecmax(v(vout))) eq 0))"
+    },
+    {
+      "name": "m_vout_min_v",
+      "expr": "vecmin(v(vout))"
+    },
+    {
+      "name": "m_vout_final_v",
+      "expr": "v(vout)[length(time)-1]"
+    },
+    {
+      "name": "m_first_clock_s",
+      "expr": "vecmin(time + (((v(xdut.xclock.hold) lt 0.5*v(vin)) * (v(xdut.m2) gt 0.5*v(vin)) * (time gt vecmin(time + ((v(xdut.xclock.hold) gt 0.5*v(vin)) eq 0)))) eq 0))"
+    },
+    {
+      "name": "m_first_delivery_s",
+      "expr": "vecmin(time + (((@m.xdut.xleg1.xout.msky130_fd_pr__nfet_g5v0d10v5[id]*((v(xdut.xleg1.f) gt v(vout)) - (v(xdut.xleg1.f) lt v(vout))) + @m.xdut.xleg2.xout.msky130_fd_pr__nfet_g5v0d10v5[id]*((v(xdut.xleg2.f) gt v(vout)) - (v(xdut.xleg2.f) lt v(vout)))) gt 1m) eq 0))"
+    },
+    {
+      "name": "m_vin_peak_draw_a",
+      "expr": "vecmax(-i(vin))"
+    },
+    {
+      "name": "m_fly1_max_v",
+      "expr": "vecmax(v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_fly2_max_v",
+      "expr": "vecmax(v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_aux_max_v",
+      "expr": "vecmax(v(xdut.a1))"
+    },
+    {
+      "name": "m_aux_min_v",
+      "expr": "vecmin(v(xdut.a1))"
+    },
+    {
+      "name": "m_plate_rail_max_v",
+      "expr": "vecmax(v(xdut.vpl))"
+    },
+    {
+      "name": "m_aux_rail_max_v",
+      "expr": "vecmax(v(xdut.vx))"
+    },
+    {
+      "name": "m_vhi_max_v",
+      "expr": "vecmax(v(xdut.vhi))"
+    },
+    {
+      "name": "m_vref_min_v",
+      "expr": "vecmin(v(vref))"
+    },
+    {
+      "name": "m_vref_max_v",
+      "expr": "vecmax(v(vref))"
+    },
+    {
+      "name": "m_vin_min_v",
+      "expr": "vecmin(v(vin))"
+    },
+    {
+      "name": "m_vin_max_v",
+      "expr": "vecmax(v(vin))"
+    },
+    {
+      "name": "m_xdut_xbias_xcasc_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xbias.enx)))"
+    },
+    {
+      "name": "m_xdut_xbias_xcasc_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xbias.enx)) ne vecmax((0 - v(xdut.xbias.enx)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xcasc_vbs_forward_current_a",
+      "expr": "@m.xdut.xbias.xcasc.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xbias.enx)) ne vecmax((0 - v(xdut.xbias.enx)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xcasc_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.enb)))"
+    },
+    {
+      "name": "m_xdut_xbias_xcasc_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.enb)) ne vecmax((0 - v(xdut.enb)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xcasc_vbd_forward_current_a",
+      "expr": "@m.xdut.xbias.xcasc.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.enb)) ne vecmax((0 - v(xdut.enb)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xen_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xbias_xen_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xbias_xen_vbs_forward_current_a",
+      "expr": "@m.xdut.xbias.xen.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xbias_xen_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xbias.enx)))"
+    },
+    {
+      "name": "m_xdut_xbias_xen_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xbias.enx)) ne vecmax((0 - v(xdut.xbias.enx)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xen_vbd_forward_current_a",
+      "expr": "@m.xdut.xbias.xen.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xbias.enx)) ne vecmax((0 - v(xdut.xbias.enx)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xhdr_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xbias_xhdr_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xbias_xhdr_vbs_forward_current_a",
+      "expr": "@m.xdut.xbias.xhdr.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xbias_xhdr_vbd_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xbias_xhdr_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xhdr_vbd_forward_current_a",
+      "expr": "@m.xdut.xbias.xhdr.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xhdr_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xbias_xhdr_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xmpb_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xbias_xmpb_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xmpb_vbs_forward_current_a",
+      "expr": "@m.xdut.xbias.xmpb.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xmpb_vbd_forward",
+      "expr": "vecmax((v(xdut.ib) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xbias_xmpb_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.ib) - v(vin)) ne vecmax((v(xdut.ib) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xmpb_vbd_forward_current_a",
+      "expr": "@m.xdut.xbias.xmpb.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.ib) - v(vin)) ne vecmax((v(xdut.ib) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xbias_xmpb_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xbias_xmpb_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xh1_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.hx)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.hx)) ne vecmax((0 - v(xdut.xclock.hx)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xh1_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.hx)) ne vecmax((0 - v(xdut.xclock.hx)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xh1_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.hx) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.hx) - v(vin)) ne vecmax((v(xdut.xclock.hx) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xh1_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.hx) - v(vin)) ne vecmax((v(xdut.xclock.hx) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh1_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xh2_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.hy)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.hy)) ne vecmax((0 - v(xdut.xclock.hy)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xh2_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.hy)) ne vecmax((0 - v(xdut.xclock.hy)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xh2_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.hy) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.hy) - v(vin)) ne vecmax((v(xdut.xclock.hy) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xh2_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.hy) - v(vin)) ne vecmax((v(xdut.xclock.hy) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh2_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xh3_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.hold)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.hold)) ne vecmax((0 - v(xdut.xclock.hold)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xh3_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.hold)) ne vecmax((0 - v(xdut.xclock.hold)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xh3_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.hold) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.hold) - v(vin)) ne vecmax((v(xdut.xclock.hold) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xh3_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.hold) - v(vin)) ne vecmax((v(xdut.xclock.hold) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xh3_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xhold_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xhold_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xhold_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xhold.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xhold_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.r0)))"
+    },
+    {
+      "name": "m_xdut_xclock_xhold_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r0)) ne vecmax((0 - v(xdut.xclock.r0)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xhold_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xhold.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r0)) ne vecmax((0 - v(xdut.xclock.r0)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring0_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.r1)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r1)) ne vecmax((0 - v(xdut.xclock.r1)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring0_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r1)) ne vecmax((0 - v(xdut.xclock.r1)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring0_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.r1) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r1) - v(vin)) ne vecmax((v(xdut.xclock.r1) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring0_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r1) - v(vin)) ne vecmax((v(xdut.xclock.r1) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring0_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring1_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.r2)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r2)) ne vecmax((0 - v(xdut.xclock.r2)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring1_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r2)) ne vecmax((0 - v(xdut.xclock.r2)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring1_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.r2) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r2) - v(vin)) ne vecmax((v(xdut.xclock.r2) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring1_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r2) - v(vin)) ne vecmax((v(xdut.xclock.r2) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring1_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring2_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.r3)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r3)) ne vecmax((0 - v(xdut.xclock.r3)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring2_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r3)) ne vecmax((0 - v(xdut.xclock.r3)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring2_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.r3) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r3) - v(vin)) ne vecmax((v(xdut.xclock.r3) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring2_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r3) - v(vin)) ne vecmax((v(xdut.xclock.r3) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring2_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring3_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.r4)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r4)) ne vecmax((0 - v(xdut.xclock.r4)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring3_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r4)) ne vecmax((0 - v(xdut.xclock.r4)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring3_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.r4) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r4) - v(vin)) ne vecmax((v(xdut.xclock.r4) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring3_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r4) - v(vin)) ne vecmax((v(xdut.xclock.r4) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring3_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring4_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.r0)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r0)) ne vecmax((0 - v(xdut.xclock.r0)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring4_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.r0)) ne vecmax((0 - v(xdut.xclock.r0)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xring4_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.r0) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r0) - v(vin)) ne vecmax((v(xdut.xclock.r0) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xring4_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.r0) - v(vin)) ne vecmax((v(xdut.xclock.r0) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xring4_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xbm1_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.m1)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.m1)) ne vecmax((0 - v(xdut.m1)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xbm1_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.m1)) ne vecmax((0 - v(xdut.m1)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xbm1_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_p_vbd_forward",
+      "expr": "vecmax((v(xdut.m1) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.m1) - v(vin)) ne vecmax((v(xdut.m1) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xbm1_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.m1) - v(vin)) ne vecmax((v(xdut.m1) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm1_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xbx_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xclock.mx)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.mx)) ne vecmax((0 - v(xdut.xclock.mx)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xbx_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xclock.mx)) ne vecmax((0 - v(xdut.xclock.mx)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xbx_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xclock.mx) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.mx) - v(vin)) ne vecmax((v(xdut.xclock.mx) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xbx_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xclock.mx) - v(vin)) ne vecmax((v(xdut.xclock.mx) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbx_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xbm2_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.m2)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.m2)) ne vecmax((0 - v(xdut.m2)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xbm2_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.m2)) ne vecmax((0 - v(xdut.m2)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xclock.xbm2_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_p_vbd_forward",
+      "expr": "vecmax((v(xdut.m2) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.m2) - v(vin)) ne vecmax((v(xdut.m2) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xclock.xbm2_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.m2) - v(vin)) ne vecmax((v(xdut.m2) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xclock_xbm2_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xsw_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xmain_xsw_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xmain_xsw_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xsw.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xmain_xsw_vbd_forward",
+      "expr": "vecmax((v(xdut.xmain.vsen) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xsw_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.vsen) - v(vin)) ne vecmax((v(xdut.xmain.vsen) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xsw_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xsw.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.vsen) - v(vin)) ne vecmax((v(xdut.xmain.vsen) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xsw_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xsw_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xtail_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xtail_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xtail_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xtail.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xtail_vbd_forward",
+      "expr": "vecmax((v(xdut.xmain.t) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xtail_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.t) - v(vin)) ne vecmax((v(xdut.xmain.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xtail_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xtail.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.t) - v(vin)) ne vecmax((v(xdut.xmain.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xtail_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xtail_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xms_vbs_forward",
+      "expr": "vecmax((v(xdut.xmain.t) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xms_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.t) - v(vin)) ne vecmax((v(xdut.xmain.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xms_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xms.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.t) - v(vin)) ne vecmax((v(xdut.xmain.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xms_vbd_forward",
+      "expr": "vecmax((v(xdut.xmain.d1) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xms_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.d1) - v(vin)) ne vecmax((v(xdut.xmain.d1) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xms_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xms.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.d1) - v(vin)) ne vecmax((v(xdut.xmain.d1) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xms_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xms_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xmr_vbs_forward",
+      "expr": "vecmax((v(xdut.xmain.t) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xmr_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.t) - v(vin)) ne vecmax((v(xdut.xmain.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xmr_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xmr.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.t) - v(vin)) ne vecmax((v(xdut.xmain.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xmr_vbd_forward",
+      "expr": "vecmax((v(xdut.xmain.d2) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xmr_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.d2) - v(vin)) ne vecmax((v(xdut.xmain.d2) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xmr_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xmr.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.d2) - v(vin)) ne vecmax((v(xdut.xmain.d2) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xmr_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xmr_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm3_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xmain_xm3_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm3_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm3_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xmain.d1)))"
+    },
+    {
+      "name": "m_xdut_xmain_xm3_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.d1)) ne vecmax((0 - v(xdut.xmain.d1)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm3_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.d1)) ne vecmax((0 - v(xdut.xmain.d1)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm4_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xmain_xm4_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm4_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xm4.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm4_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xmain.d2)))"
+    },
+    {
+      "name": "m_xdut_xmain_xm4_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.d2)) ne vecmax((0 - v(xdut.xmain.d2)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm4_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xm4.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.d2)) ne vecmax((0 - v(xdut.xmain.d2)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm5_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xmain_xm5_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm5_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xm5.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm5_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xmain.g)))"
+    },
+    {
+      "name": "m_xdut_xmain_xm5_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.g)) ne vecmax((0 - v(xdut.xmain.g)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm5_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xm5.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.g)) ne vecmax((0 - v(xdut.xmain.g)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm6_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xmain_xm6_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm6_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xm6.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm6_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xmain.g7)))"
+    },
+    {
+      "name": "m_xdut_xmain_xm6_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.g7)) ne vecmax((0 - v(xdut.xmain.g7)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm6_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xm6.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.g7)) ne vecmax((0 - v(xdut.xmain.g7)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm7_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xmain_xm7_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm7_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xm7.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm7_vbd_forward",
+      "expr": "vecmax((v(xdut.xmain.g7) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xm7_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.g7) - v(vin)) ne vecmax((v(xdut.xmain.g7) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm7_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xm7.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.g7) - v(vin)) ne vecmax((v(xdut.xmain.g7) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm7_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xm7_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm8_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xmain_xm8_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm8_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xm8.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xmain_xm8_vbd_forward",
+      "expr": "vecmax((v(xdut.xmain.g) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xm8_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.g) - v(vin)) ne vecmax((v(xdut.xmain.g) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm8_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xm8.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xmain.g) - v(vin)) ne vecmax((v(xdut.xmain.g) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xm8_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xm8_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xpass_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xmain_xpass_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xmain_xpass_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xpass.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xmain_xpass_vbd_forward",
+      "expr": "vecmax((v(xdut.vpr) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xpass_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vpr) - v(vin)) ne vecmax((v(xdut.vpr) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xpass_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xpass.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.vpr) - v(vin)) ne vecmax((v(xdut.vpr) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xpass_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xmain_xpass_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xrst1_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xmain.rx)))"
+    },
+    {
+      "name": "m_xdut_xmain_xrst1_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.rx)) ne vecmax((0 - v(xdut.xmain.rx)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xrst1_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.rx)) ne vecmax((0 - v(xdut.xmain.rx)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xrst1_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xmain.g)))"
+    },
+    {
+      "name": "m_xdut_xmain_xrst1_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.g)) ne vecmax((0 - v(xdut.xmain.g)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xrst1_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.g)) ne vecmax((0 - v(xdut.xmain.g)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xrst2_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xmain_xrst2_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xrst2_vbs_forward_current_a",
+      "expr": "@m.xdut.xmain.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xrst2_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xmain.rx)))"
+    },
+    {
+      "name": "m_xdut_xmain_xrst2_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.rx)) ne vecmax((0 - v(xdut.xmain.rx)))))]"
+    },
+    {
+      "name": "m_xdut_xmain_xrst2_vbd_forward_current_a",
+      "expr": "@m.xdut.xmain.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xmain.rx)) ne vecmax((0 - v(xdut.xmain.rx)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xsw_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xaux_xsw_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xaux_xsw_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xsw.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xaux_xsw_vbd_forward",
+      "expr": "vecmax((v(xdut.xaux.vsen) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xsw_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.vsen) - v(vin)) ne vecmax((v(xdut.xaux.vsen) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xsw_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xsw.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.vsen) - v(vin)) ne vecmax((v(xdut.xaux.vsen) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xsw_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xsw_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xtail_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xtail_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xtail_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xtail.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xtail_vbd_forward",
+      "expr": "vecmax((v(xdut.xaux.t) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xtail_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.t) - v(vin)) ne vecmax((v(xdut.xaux.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xtail_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xtail.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.t) - v(vin)) ne vecmax((v(xdut.xaux.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xtail_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xtail_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xms_vbs_forward",
+      "expr": "vecmax((v(xdut.xaux.t) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xms_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.t) - v(vin)) ne vecmax((v(xdut.xaux.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xms_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xms.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.t) - v(vin)) ne vecmax((v(xdut.xaux.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xms_vbd_forward",
+      "expr": "vecmax((v(xdut.xaux.d1) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xms_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.d1) - v(vin)) ne vecmax((v(xdut.xaux.d1) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xms_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xms.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.d1) - v(vin)) ne vecmax((v(xdut.xaux.d1) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xms_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xms_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xmr_vbs_forward",
+      "expr": "vecmax((v(xdut.xaux.t) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xmr_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.t) - v(vin)) ne vecmax((v(xdut.xaux.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xmr_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xmr.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.t) - v(vin)) ne vecmax((v(xdut.xaux.t) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xmr_vbd_forward",
+      "expr": "vecmax((v(xdut.xaux.d2) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xmr_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.d2) - v(vin)) ne vecmax((v(xdut.xaux.d2) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xmr_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xmr.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.d2) - v(vin)) ne vecmax((v(xdut.xaux.d2) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xmr_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xmr_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm3_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xaux_xm3_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm3_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm3_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xaux.d1)))"
+    },
+    {
+      "name": "m_xdut_xaux_xm3_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.d1)) ne vecmax((0 - v(xdut.xaux.d1)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm3_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.d1)) ne vecmax((0 - v(xdut.xaux.d1)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm4_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xaux_xm4_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm4_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xm4.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm4_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xaux.d2)))"
+    },
+    {
+      "name": "m_xdut_xaux_xm4_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.d2)) ne vecmax((0 - v(xdut.xaux.d2)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm4_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xm4.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.d2)) ne vecmax((0 - v(xdut.xaux.d2)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm5_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xaux_xm5_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm5_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xm5.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm5_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xaux.g)))"
+    },
+    {
+      "name": "m_xdut_xaux_xm5_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.g)) ne vecmax((0 - v(xdut.xaux.g)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm5_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xm5.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.g)) ne vecmax((0 - v(xdut.xaux.g)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm6_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xaux_xm6_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm6_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xm6.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm6_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xaux.g7)))"
+    },
+    {
+      "name": "m_xdut_xaux_xm6_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.g7)) ne vecmax((0 - v(xdut.xaux.g7)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm6_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xm6.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.g7)) ne vecmax((0 - v(xdut.xaux.g7)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm7_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xaux_xm7_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm7_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xm7.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm7_vbd_forward",
+      "expr": "vecmax((v(xdut.xaux.g7) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xm7_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.g7) - v(vin)) ne vecmax((v(xdut.xaux.g7) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm7_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xm7.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.g7) - v(vin)) ne vecmax((v(xdut.xaux.g7) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm7_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xm7_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm8_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xaux_xm8_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm8_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xm8.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xaux_xm8_vbd_forward",
+      "expr": "vecmax((v(xdut.xaux.g) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xm8_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.g) - v(vin)) ne vecmax((v(xdut.xaux.g) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm8_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xm8.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xaux.g) - v(vin)) ne vecmax((v(xdut.xaux.g) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xm8_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xm8_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xpass_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xaux_xpass_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xaux_xpass_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xpass.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xaux_xpass_vbd_forward",
+      "expr": "vecmax((v(xdut.vx) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xpass_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vx) - v(vin)) ne vecmax((v(xdut.vx) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xpass_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xpass.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.vx) - v(vin)) ne vecmax((v(xdut.vx) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xpass_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xaux_xpass_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xrst1_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xaux.rx)))"
+    },
+    {
+      "name": "m_xdut_xaux_xrst1_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.rx)) ne vecmax((0 - v(xdut.xaux.rx)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xrst1_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.rx)) ne vecmax((0 - v(xdut.xaux.rx)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xrst1_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xaux.g)))"
+    },
+    {
+      "name": "m_xdut_xaux_xrst1_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.g)) ne vecmax((0 - v(xdut.xaux.g)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xrst1_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.g)) ne vecmax((0 - v(xdut.xaux.g)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xrst2_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xaux_xrst2_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xrst2_vbs_forward_current_a",
+      "expr": "@m.xdut.xaux.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xrst2_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xaux.rx)))"
+    },
+    {
+      "name": "m_xdut_xaux_xrst2_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.rx)) ne vecmax((0 - v(xdut.xaux.rx)))))]"
+    },
+    {
+      "name": "m_xdut_xaux_xrst2_vbd_forward_current_a",
+      "expr": "@m.xdut.xaux.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xaux.rx)) ne vecmax((0 - v(xdut.xaux.rx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgp_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.gp)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.gp)) ne vecmax((0 - v(xdut.xleg1.gp)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgp_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.gp)) ne vecmax((0 - v(xdut.xleg1.gp)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgp_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xleg1.gp) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.gp) - v(vin)) ne vecmax((v(xdut.xleg1.gp) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgp_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.gp) - v(vin)) ne vecmax((v(xdut.xleg1.gp) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgp_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgn_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.gn)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.gn)) ne vecmax((0 - v(xdut.xleg1.gn)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgn_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.gn)) ne vecmax((0 - v(xdut.xleg1.gn)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgn_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xleg1.gn) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.gn) - v(vin)) ne vecmax((v(xdut.xleg1.gn) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgn_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.gn) - v(vin)) ne vecmax((v(xdut.xleg1.gn) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgn_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xain_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.a1)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xain_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a1)) ne vecmax((0 - v(xdut.a1)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xain_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xain.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a1)) ne vecmax((0 - v(xdut.a1)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xain_vbd_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xain_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xain_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xain.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xapre_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.a1)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xapre_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a1)) ne vecmax((0 - v(xdut.a1)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xapre_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xapre.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a1)) ne vecmax((0 - v(xdut.a1)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xapre_vbd_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xapre_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xapre_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xapre.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.q)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.q)) ne vecmax((0 - v(xdut.xleg1.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xqup.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.q)) ne vecmax((0 - v(xdut.xleg1.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vx)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vx)) ne vecmax((0 - v(xdut.vx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xqup.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vx)) ne vecmax((0 - v(xdut.vx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup2_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.q)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup2_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.q)) ne vecmax((0 - v(xdut.xleg1.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup2_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xqup2.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.q)) ne vecmax((0 - v(xdut.xleg1.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup2_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vx)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup2_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vx)) ne vecmax((0 - v(xdut.vx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqup2_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xqup2.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vx)) ne vecmax((0 - v(xdut.vx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqdn_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xleg1_xqdn_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqdn_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xqdn.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqdn_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.q)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xqdn_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.q)) ne vecmax((0 - v(xdut.xleg1.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xqdn_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xqdn.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.q)) ne vecmax((0 - v(xdut.xleg1.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbn_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xbn_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbn_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xbn.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbn_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.b)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xbn_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.b)) ne vecmax((0 - v(xdut.xleg1.b)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbn_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xbn.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.b)) ne vecmax((0 - v(xdut.xleg1.b)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbp_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xleg1_xbp_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbp_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbp_vbd_forward",
+      "expr": "vecmax((v(xdut.xleg1.b) - v(xdut.a1)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xbp_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.b) - v(xdut.a1)) ne vecmax((v(xdut.xleg1.b) - v(xdut.a1)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbp_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg1.b) - v(xdut.a1)) ne vecmax((v(xdut.xleg1.b) - v(xdut.a1)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xbp_well_forward",
+      "expr": "vecmax((0 - v(xdut.a1)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xbp_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a1)) ne vecmax((0 - v(xdut.a1)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xin_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.f)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xin_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.f)) ne vecmax((0 - v(xdut.xleg1.f)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xin_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xin.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.f)) ne vecmax((0 - v(xdut.xleg1.f)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xin_vbd_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xin_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xin_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xin.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.p)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.p)) ne vecmax((0 - v(xdut.xleg1.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xpup.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.p)) ne vecmax((0 - v(xdut.xleg1.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vpl)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xpup.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup2_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.p)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup2_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.p)) ne vecmax((0 - v(xdut.xleg1.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup2_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xpup2.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.p)) ne vecmax((0 - v(xdut.xleg1.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup2_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vpl)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup2_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpup2_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xpup2.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpdn_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xleg1_xpdn_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpdn_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xpdn.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpdn_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.p)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xpdn_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.p)) ne vecmax((0 - v(xdut.xleg1.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xpdn_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xpdn.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.p)) ne vecmax((0 - v(xdut.xleg1.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xout_vbs_forward",
+      "expr": "vecmax((0 - v(vout)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xout_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xout_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xout.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xout_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg1.f)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xout_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.f)) ne vecmax((0 - v(xdut.xleg1.f)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xout_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xout.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg1.f)) ne vecmax((0 - v(xdut.xleg1.f)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgbs_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.gbx)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgbs_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gbx)) ne vecmax((0 - v(xdut.gbx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgbs_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgbs.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gbx)) ne vecmax((0 - v(xdut.gbx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgbs_vbd_forward",
+      "expr": "vecmax((0 - v(vout)))"
+    },
+    {
+      "name": "m_xdut_xleg1_xgbs_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xleg1_xgbs_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg1.xgbs.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgp_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.gp)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.gp)) ne vecmax((0 - v(xdut.xleg2.gp)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgp_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.gp)) ne vecmax((0 - v(xdut.xleg2.gp)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgp_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xleg2.gp) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.gp) - v(vin)) ne vecmax((v(xdut.xleg2.gp) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgp_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.gp) - v(vin)) ne vecmax((v(xdut.xleg2.gp) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgp_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_n_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_n_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_n_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgn_n.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_n_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.gn)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_n_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.gn)) ne vecmax((0 - v(xdut.xleg2.gn)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_n_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgn_n.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.gn)) ne vecmax((0 - v(xdut.xleg2.gn)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_p_vbs_forward",
+      "expr": "vecmax((v(xdut.vhi) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_p_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_p_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgn_p.msky130_fd_pr__pfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((v(xdut.vhi) - v(vin)) ne vecmax((v(xdut.vhi) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_p_vbd_forward",
+      "expr": "vecmax((v(xdut.xleg2.gn) - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_p_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.gn) - v(vin)) ne vecmax((v(xdut.xleg2.gn) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_p_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgn_p.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.gn) - v(vin)) ne vecmax((v(xdut.xleg2.gn) - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_p_well_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgn_p_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xain_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.a2)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xain_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a2)) ne vecmax((0 - v(xdut.a2)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xain_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xain.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a2)) ne vecmax((0 - v(xdut.a2)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xain_vbd_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xain_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xain_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xain.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xapre_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.a2)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xapre_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a2)) ne vecmax((0 - v(xdut.a2)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xapre_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xapre.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a2)) ne vecmax((0 - v(xdut.a2)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xapre_vbd_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xapre_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xapre_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xapre.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.q)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.q)) ne vecmax((0 - v(xdut.xleg2.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xqup.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.q)) ne vecmax((0 - v(xdut.xleg2.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vx)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vx)) ne vecmax((0 - v(xdut.vx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xqup.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vx)) ne vecmax((0 - v(xdut.vx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup2_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.q)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup2_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.q)) ne vecmax((0 - v(xdut.xleg2.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup2_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xqup2.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.q)) ne vecmax((0 - v(xdut.xleg2.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup2_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vx)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup2_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vx)) ne vecmax((0 - v(xdut.vx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqup2_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xqup2.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vx)) ne vecmax((0 - v(xdut.vx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqdn_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xleg2_xqdn_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqdn_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xqdn.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqdn_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.q)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xqdn_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.q)) ne vecmax((0 - v(xdut.xleg2.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xqdn_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xqdn.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.q)) ne vecmax((0 - v(xdut.xleg2.q)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbn_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xbn_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbn_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xbn.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbn_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.b)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xbn_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.b)) ne vecmax((0 - v(xdut.xleg2.b)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbn_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xbn.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.b)) ne vecmax((0 - v(xdut.xleg2.b)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbp_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xleg2_xbp_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbp_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbp_vbd_forward",
+      "expr": "vecmax((v(xdut.xleg2.b) - v(xdut.a2)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xbp_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.b) - v(xdut.a2)) ne vecmax((v(xdut.xleg2.b) - v(xdut.a2)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbp_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((v(xdut.xleg2.b) - v(xdut.a2)) ne vecmax((v(xdut.xleg2.b) - v(xdut.a2)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xbp_well_forward",
+      "expr": "vecmax((0 - v(xdut.a2)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xbp_well_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.a2)) ne vecmax((0 - v(xdut.a2)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xin_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.f)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xin_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.f)) ne vecmax((0 - v(xdut.xleg2.f)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xin_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xin.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.f)) ne vecmax((0 - v(xdut.xleg2.f)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xin_vbd_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xin_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xin_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xin.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.p)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.p)) ne vecmax((0 - v(xdut.xleg2.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xpup.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.p)) ne vecmax((0 - v(xdut.xleg2.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vpl)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xpup.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup2_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.p)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup2_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.p)) ne vecmax((0 - v(xdut.xleg2.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup2_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xpup2.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.p)) ne vecmax((0 - v(xdut.xleg2.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup2_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vpl)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup2_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpup2_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xpup2.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpdn_vbs_forward",
+      "expr": "0"
+    },
+    {
+      "name": "m_xdut_xleg2_xpdn_vbs_forward_at_s",
+      "expr": "time[0]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpdn_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xpdn.msky130_fd_pr__nfet_g5v0d10v5[ibs][0]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpdn_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.p)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xpdn_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.p)) ne vecmax((0 - v(xdut.xleg2.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xpdn_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xpdn.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.p)) ne vecmax((0 - v(xdut.xleg2.p)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xout_vbs_forward",
+      "expr": "vecmax((0 - v(vout)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xout_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xout_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xout.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xout_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.xleg2.f)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xout_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.f)) ne vecmax((0 - v(xdut.xleg2.f)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xout_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xout.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.xleg2.f)) ne vecmax((0 - v(xdut.xleg2.f)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgbs_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.gbx)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgbs_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gbx)) ne vecmax((0 - v(xdut.gbx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgbs_vbs_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgbs.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gbx)) ne vecmax((0 - v(xdut.gbx)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgbs_vbd_forward",
+      "expr": "vecmax((0 - v(vout)))"
+    },
+    {
+      "name": "m_xdut_xleg2_xgbs_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xleg2_xgbs_vbd_forward_current_a",
+      "expr": "@m.xdut.xleg2.xgbs.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xser_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vpl)))"
+    },
+    {
+      "name": "m_xdut_xser_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xser_vbs_forward_current_a",
+      "expr": "@m.xdut.xser.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpl)) ne vecmax((0 - v(xdut.vpl)))))]"
+    },
+    {
+      "name": "m_xdut_xser_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.vpr)))"
+    },
+    {
+      "name": "m_xdut_xser_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpr)) ne vecmax((0 - v(xdut.vpr)))))]"
+    },
+    {
+      "name": "m_xdut_xser_vbd_forward_current_a",
+      "expr": "@m.xdut.xser.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vpr)) ne vecmax((0 - v(xdut.vpr)))))]"
+    },
+    {
+      "name": "m_xdut_xgbd_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.gb)))"
+    },
+    {
+      "name": "m_xdut_xgbd_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gb)) ne vecmax((0 - v(xdut.gb)))))]"
+    },
+    {
+      "name": "m_xdut_xgbd_vbs_forward_current_a",
+      "expr": "@m.xdut.xgbd.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gb)) ne vecmax((0 - v(xdut.gb)))))]"
+    },
+    {
+      "name": "m_xdut_xgbd_vbd_forward",
+      "expr": "vecmax((0 - v(vout)))"
+    },
+    {
+      "name": "m_xdut_xgbd_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xgbd_vbd_forward_current_a",
+      "expr": "@m.xdut.xgbd.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xgbp_vbs_forward",
+      "expr": "vecmax((0 - v(xdut.vlo)))"
+    },
+    {
+      "name": "m_xdut_xgbp_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xgbp_vbs_forward_current_a",
+      "expr": "@m.xdut.xgbp.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.vlo)) ne vecmax((0 - v(xdut.vlo)))))]"
+    },
+    {
+      "name": "m_xdut_xgbp_vbd_forward",
+      "expr": "vecmax((0 - v(xdut.gb)))"
+    },
+    {
+      "name": "m_xdut_xgbp_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gb)) ne vecmax((0 - v(xdut.gb)))))]"
+    },
+    {
+      "name": "m_xdut_xgbp_vbd_forward_current_a",
+      "expr": "@m.xdut.xgbp.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(xdut.gb)) ne vecmax((0 - v(xdut.gb)))))]"
+    },
+    {
+      "name": "m_xdut_xpre_vbs_forward",
+      "expr": "vecmax((0 - v(vout)))"
+    },
+    {
+      "name": "m_xdut_xpre_vbs_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xpre_vbs_forward_current_a",
+      "expr": "@m.xdut.xpre.msky130_fd_pr__nfet_g5v0d10v5[ibs][vecmin(vector(length(time)) + length(time)*((0 - v(vout)) ne vecmax((0 - v(vout)))))]"
+    },
+    {
+      "name": "m_xdut_xpre_vbd_forward",
+      "expr": "vecmax((0 - v(vin)))"
+    },
+    {
+      "name": "m_xdut_xpre_vbd_forward_at_s",
+      "expr": "time[vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_xdut_xpre_vbd_forward_current_a",
+      "expr": "@m.xdut.xpre.msky130_fd_pr__nfet_g5v0d10v5[ibd][vecmin(vector(length(time)) + length(time)*((0 - v(vin)) ne vecmax((0 - v(vin)))))]"
+    },
+    {
+      "name": "m_vout_1us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 1u))]"
+    },
+    {
+      "name": "m_vout_2us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 2u))]"
+    },
+    {
+      "name": "m_vout_3us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 3u))]"
+    },
+    {
+      "name": "m_vout_4us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 4u))]"
+    },
+    {
+      "name": "m_vout_5us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 5u))]"
+    },
+    {
+      "name": "m_vout_6us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 6u))]"
+    },
+    {
+      "name": "m_vout_7us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 7u))]"
+    },
+    {
+      "name": "m_vout_8us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 8u))]"
+    },
+    {
+      "name": "m_vout_9us_v",
+      "expr": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 9u))]"
+    },
+    {
+      "name": "m_soa_p0_min",
+      "expr": "vecmin(0 - v(en))"
+    },
+    {
+      "name": "m_soa_p0_max",
+      "expr": "vecmax(0 - v(en))"
+    },
+    {
+      "name": "m_soa_p1_min",
+      "expr": "vecmin(0 - v(vin))"
+    },
+    {
+      "name": "m_soa_p1_max",
+      "expr": "vecmax(0 - v(vin))"
+    },
+    {
+      "name": "m_soa_p2_min",
+      "expr": "vecmin(0 - v(vout))"
+    },
+    {
+      "name": "m_soa_p2_max",
+      "expr": "vecmax(0 - v(vout))"
+    },
+    {
+      "name": "m_soa_p3_min",
+      "expr": "vecmin(0 - v(xdut.a1))"
+    },
+    {
+      "name": "m_soa_p3_max",
+      "expr": "vecmax(0 - v(xdut.a1))"
+    },
+    {
+      "name": "m_soa_p4_min",
+      "expr": "vecmin(0 - v(xdut.a2))"
+    },
+    {
+      "name": "m_soa_p4_max",
+      "expr": "vecmax(0 - v(xdut.a2))"
+    },
+    {
+      "name": "m_soa_p5_min",
+      "expr": "vecmin(0 - v(xdut.enb))"
+    },
+    {
+      "name": "m_soa_p5_max",
+      "expr": "vecmax(0 - v(xdut.enb))"
+    },
+    {
+      "name": "m_soa_p6_min",
+      "expr": "vecmin(0 - v(xdut.gb))"
+    },
+    {
+      "name": "m_soa_p6_max",
+      "expr": "vecmax(0 - v(xdut.gb))"
+    },
+    {
+      "name": "m_soa_p7_min",
+      "expr": "vecmin(0 - v(xdut.gbx))"
+    },
+    {
+      "name": "m_soa_p7_max",
+      "expr": "vecmax(0 - v(xdut.gbx))"
+    },
+    {
+      "name": "m_soa_p8_min",
+      "expr": "vecmin(0 - v(xdut.m1))"
+    },
+    {
+      "name": "m_soa_p8_max",
+      "expr": "vecmax(0 - v(xdut.m1))"
+    },
+    {
+      "name": "m_soa_p9_min",
+      "expr": "vecmin(0 - v(xdut.m2))"
+    },
+    {
+      "name": "m_soa_p9_max",
+      "expr": "vecmax(0 - v(xdut.m2))"
+    },
+    {
+      "name": "m_soa_p10_min",
+      "expr": "vecmin(0 - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p10_max",
+      "expr": "vecmax(0 - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p11_min",
+      "expr": "vecmin(0 - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p11_max",
+      "expr": "vecmax(0 - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p12_min",
+      "expr": "vecmin(0 - v(xdut.vpl))"
+    },
+    {
+      "name": "m_soa_p12_max",
+      "expr": "vecmax(0 - v(xdut.vpl))"
+    },
+    {
+      "name": "m_soa_p13_min",
+      "expr": "vecmin(0 - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p13_max",
+      "expr": "vecmax(0 - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p14_min",
+      "expr": "vecmin(0 - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p14_max",
+      "expr": "vecmax(0 - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p15_min",
+      "expr": "vecmin(0 - v(xdut.xaux.d1))"
+    },
+    {
+      "name": "m_soa_p15_max",
+      "expr": "vecmax(0 - v(xdut.xaux.d1))"
+    },
+    {
+      "name": "m_soa_p16_min",
+      "expr": "vecmin(0 - v(xdut.xaux.d2))"
+    },
+    {
+      "name": "m_soa_p16_max",
+      "expr": "vecmax(0 - v(xdut.xaux.d2))"
+    },
+    {
+      "name": "m_soa_p17_min",
+      "expr": "vecmin(0 - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p17_max",
+      "expr": "vecmax(0 - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p18_min",
+      "expr": "vecmin(0 - v(xdut.xaux.g7))"
+    },
+    {
+      "name": "m_soa_p18_max",
+      "expr": "vecmax(0 - v(xdut.xaux.g7))"
+    },
+    {
+      "name": "m_soa_p19_min",
+      "expr": "vecmin(0 - v(xdut.xaux.rx))"
+    },
+    {
+      "name": "m_soa_p19_max",
+      "expr": "vecmax(0 - v(xdut.xaux.rx))"
+    },
+    {
+      "name": "m_soa_p20_min",
+      "expr": "vecmin(0 - v(xdut.xbias.enx))"
+    },
+    {
+      "name": "m_soa_p20_max",
+      "expr": "vecmax(0 - v(xdut.xbias.enx))"
+    },
+    {
+      "name": "m_soa_p21_min",
+      "expr": "vecmin(0 - v(xdut.xclock.dly))"
+    },
+    {
+      "name": "m_soa_p21_max",
+      "expr": "vecmax(0 - v(xdut.xclock.dly))"
+    },
+    {
+      "name": "m_soa_p22_min",
+      "expr": "vecmin(0 - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p22_max",
+      "expr": "vecmax(0 - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p23_min",
+      "expr": "vecmin(0 - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p23_max",
+      "expr": "vecmax(0 - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p24_min",
+      "expr": "vecmin(0 - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p24_max",
+      "expr": "vecmax(0 - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p25_min",
+      "expr": "vecmin(0 - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p25_max",
+      "expr": "vecmax(0 - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p26_min",
+      "expr": "vecmin(0 - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p26_max",
+      "expr": "vecmax(0 - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p27_min",
+      "expr": "vecmin(0 - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p27_max",
+      "expr": "vecmax(0 - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p28_min",
+      "expr": "vecmin(0 - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p28_max",
+      "expr": "vecmax(0 - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p29_min",
+      "expr": "vecmin(0 - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p29_max",
+      "expr": "vecmax(0 - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p30_min",
+      "expr": "vecmin(0 - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p30_max",
+      "expr": "vecmax(0 - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p31_min",
+      "expr": "vecmin(0 - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p31_max",
+      "expr": "vecmax(0 - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p32_min",
+      "expr": "vecmin(0 - v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_soa_p32_max",
+      "expr": "vecmax(0 - v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_soa_p33_min",
+      "expr": "vecmin(0 - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p33_max",
+      "expr": "vecmax(0 - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p34_min",
+      "expr": "vecmin(0 - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p34_max",
+      "expr": "vecmax(0 - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p35_min",
+      "expr": "vecmin(0 - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p35_max",
+      "expr": "vecmax(0 - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p36_min",
+      "expr": "vecmin(0 - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p36_max",
+      "expr": "vecmax(0 - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p37_min",
+      "expr": "vecmin(0 - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p37_max",
+      "expr": "vecmax(0 - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p38_min",
+      "expr": "vecmin(0 - v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_soa_p38_max",
+      "expr": "vecmax(0 - v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_soa_p39_min",
+      "expr": "vecmin(0 - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p39_max",
+      "expr": "vecmax(0 - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p40_min",
+      "expr": "vecmin(0 - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p40_max",
+      "expr": "vecmax(0 - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p41_min",
+      "expr": "vecmin(0 - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p41_max",
+      "expr": "vecmax(0 - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p42_min",
+      "expr": "vecmin(0 - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p42_max",
+      "expr": "vecmax(0 - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p43_min",
+      "expr": "vecmin(0 - v(xdut.xmain.d1))"
+    },
+    {
+      "name": "m_soa_p43_max",
+      "expr": "vecmax(0 - v(xdut.xmain.d1))"
+    },
+    {
+      "name": "m_soa_p44_min",
+      "expr": "vecmin(0 - v(xdut.xmain.d2))"
+    },
+    {
+      "name": "m_soa_p44_max",
+      "expr": "vecmax(0 - v(xdut.xmain.d2))"
+    },
+    {
+      "name": "m_soa_p45_min",
+      "expr": "vecmin(0 - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p45_max",
+      "expr": "vecmax(0 - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p46_min",
+      "expr": "vecmin(0 - v(xdut.xmain.g7))"
+    },
+    {
+      "name": "m_soa_p46_max",
+      "expr": "vecmax(0 - v(xdut.xmain.g7))"
+    },
+    {
+      "name": "m_soa_p47_min",
+      "expr": "vecmin(0 - v(xdut.xmain.rx))"
+    },
+    {
+      "name": "m_soa_p47_max",
+      "expr": "vecmax(0 - v(xdut.xmain.rx))"
+    },
+    {
+      "name": "m_soa_p48_min",
+      "expr": "vecmin(v(en) - v(vin))"
+    },
+    {
+      "name": "m_soa_p48_max",
+      "expr": "vecmax(v(en) - v(vin))"
+    },
+    {
+      "name": "m_soa_p49_min",
+      "expr": "vecmin(v(en) - v(vout))"
+    },
+    {
+      "name": "m_soa_p49_max",
+      "expr": "vecmax(v(en) - v(vout))"
+    },
+    {
+      "name": "m_soa_p50_min",
+      "expr": "vecmin(v(en) - v(xdut.a1))"
+    },
+    {
+      "name": "m_soa_p50_max",
+      "expr": "vecmax(v(en) - v(xdut.a1))"
+    },
+    {
+      "name": "m_soa_p51_min",
+      "expr": "vecmin(v(en) - v(xdut.a2))"
+    },
+    {
+      "name": "m_soa_p51_max",
+      "expr": "vecmax(v(en) - v(xdut.a2))"
+    },
+    {
+      "name": "m_soa_p52_min",
+      "expr": "vecmin(v(en) - v(xdut.gb))"
+    },
+    {
+      "name": "m_soa_p52_max",
+      "expr": "vecmax(v(en) - v(xdut.gb))"
+    },
+    {
+      "name": "m_soa_p53_min",
+      "expr": "vecmin(v(en) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p53_max",
+      "expr": "vecmax(v(en) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p54_min",
+      "expr": "vecmin(v(en) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p54_max",
+      "expr": "vecmax(v(en) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p55_min",
+      "expr": "vecmin(v(en) - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p55_max",
+      "expr": "vecmax(v(en) - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p56_min",
+      "expr": "vecmin(v(en) - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p56_max",
+      "expr": "vecmax(v(en) - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p57_min",
+      "expr": "vecmin(v(en) - v(xdut.xaux.d1))"
+    },
+    {
+      "name": "m_soa_p57_max",
+      "expr": "vecmax(v(en) - v(xdut.xaux.d1))"
+    },
+    {
+      "name": "m_soa_p58_min",
+      "expr": "vecmin(v(en) - v(xdut.xaux.d2))"
+    },
+    {
+      "name": "m_soa_p58_max",
+      "expr": "vecmax(v(en) - v(xdut.xaux.d2))"
+    },
+    {
+      "name": "m_soa_p59_min",
+      "expr": "vecmin(v(en) - v(xdut.xbias.enx))"
+    },
+    {
+      "name": "m_soa_p59_max",
+      "expr": "vecmax(v(en) - v(xdut.xbias.enx))"
+    },
+    {
+      "name": "m_soa_p60_min",
+      "expr": "vecmin(v(en) - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p60_max",
+      "expr": "vecmax(v(en) - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p61_min",
+      "expr": "vecmin(v(en) - v(xdut.xmain.d1))"
+    },
+    {
+      "name": "m_soa_p61_max",
+      "expr": "vecmax(v(en) - v(xdut.xmain.d1))"
+    },
+    {
+      "name": "m_soa_p62_min",
+      "expr": "vecmin(v(en) - v(xdut.xmain.d2))"
+    },
+    {
+      "name": "m_soa_p62_max",
+      "expr": "vecmax(v(en) - v(xdut.xmain.d2))"
+    },
+    {
+      "name": "m_soa_p63_min",
+      "expr": "vecmin(v(vin) - v(vout))"
+    },
+    {
+      "name": "m_soa_p63_max",
+      "expr": "vecmax(v(vin) - v(vout))"
+    },
+    {
+      "name": "m_soa_p64_min",
+      "expr": "vecmin(v(vin) - v(xdut.a1))"
+    },
+    {
+      "name": "m_soa_p64_max",
+      "expr": "vecmax(v(vin) - v(xdut.a1))"
+    },
+    {
+      "name": "m_soa_p65_min",
+      "expr": "vecmin(v(vin) - v(xdut.a2))"
+    },
+    {
+      "name": "m_soa_p65_max",
+      "expr": "vecmax(v(vin) - v(xdut.a2))"
+    },
+    {
+      "name": "m_soa_p66_min",
+      "expr": "vecmin(v(vin) - v(xdut.enb))"
+    },
+    {
+      "name": "m_soa_p66_max",
+      "expr": "vecmax(v(vin) - v(xdut.enb))"
+    },
+    {
+      "name": "m_soa_p67_min",
+      "expr": "vecmin(v(vin) - v(xdut.ib))"
+    },
+    {
+      "name": "m_soa_p67_max",
+      "expr": "vecmax(v(vin) - v(xdut.ib))"
+    },
+    {
+      "name": "m_soa_p68_min",
+      "expr": "vecmin(v(vin) - v(xdut.m1))"
+    },
+    {
+      "name": "m_soa_p68_max",
+      "expr": "vecmax(v(vin) - v(xdut.m1))"
+    },
+    {
+      "name": "m_soa_p69_min",
+      "expr": "vecmin(v(vin) - v(xdut.m2))"
+    },
+    {
+      "name": "m_soa_p69_max",
+      "expr": "vecmax(v(vin) - v(xdut.m2))"
+    },
+    {
+      "name": "m_soa_p70_min",
+      "expr": "vecmin(v(vin) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p70_max",
+      "expr": "vecmax(v(vin) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p71_min",
+      "expr": "vecmin(v(vin) - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p71_max",
+      "expr": "vecmax(v(vin) - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p72_min",
+      "expr": "vecmin(v(vin) - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p72_max",
+      "expr": "vecmax(v(vin) - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p73_min",
+      "expr": "vecmin(v(vin) - v(xdut.xaux.d1))"
+    },
+    {
+      "name": "m_soa_p73_max",
+      "expr": "vecmax(v(vin) - v(xdut.xaux.d1))"
+    },
+    {
+      "name": "m_soa_p74_min",
+      "expr": "vecmin(v(vin) - v(xdut.xaux.d2))"
+    },
+    {
+      "name": "m_soa_p74_max",
+      "expr": "vecmax(v(vin) - v(xdut.xaux.d2))"
+    },
+    {
+      "name": "m_soa_p75_min",
+      "expr": "vecmin(v(vin) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p75_max",
+      "expr": "vecmax(v(vin) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p76_min",
+      "expr": "vecmin(v(vin) - v(xdut.xaux.g7))"
+    },
+    {
+      "name": "m_soa_p76_max",
+      "expr": "vecmax(v(vin) - v(xdut.xaux.g7))"
+    },
+    {
+      "name": "m_soa_p77_min",
+      "expr": "vecmin(v(vin) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p77_max",
+      "expr": "vecmax(v(vin) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p78_min",
+      "expr": "vecmin(v(vin) - v(xdut.xaux.vsen))"
+    },
+    {
+      "name": "m_soa_p78_max",
+      "expr": "vecmax(v(vin) - v(xdut.xaux.vsen))"
+    },
+    {
+      "name": "m_soa_p79_min",
+      "expr": "vecmin(v(vin) - v(xdut.xbias.enx))"
+    },
+    {
+      "name": "m_soa_p79_max",
+      "expr": "vecmax(v(vin) - v(xdut.xbias.enx))"
+    },
+    {
+      "name": "m_soa_p80_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p80_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p81_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p81_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p82_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p82_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p83_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p83_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p84_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p84_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p85_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p85_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p86_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p86_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p87_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p87_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p88_min",
+      "expr": "vecmin(v(vin) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p88_max",
+      "expr": "vecmax(v(vin) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p89_min",
+      "expr": "vecmin(v(vin) - v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_soa_p89_max",
+      "expr": "vecmax(v(vin) - v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_soa_p90_min",
+      "expr": "vecmin(v(vin) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p90_max",
+      "expr": "vecmax(v(vin) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p91_min",
+      "expr": "vecmin(v(vin) - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p91_max",
+      "expr": "vecmax(v(vin) - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p92_min",
+      "expr": "vecmin(v(vin) - v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_soa_p92_max",
+      "expr": "vecmax(v(vin) - v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_soa_p93_min",
+      "expr": "vecmin(v(vin) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p93_max",
+      "expr": "vecmax(v(vin) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p94_min",
+      "expr": "vecmin(v(vin) - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p94_max",
+      "expr": "vecmax(v(vin) - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p95_min",
+      "expr": "vecmin(v(vin) - v(xdut.xmain.d1))"
+    },
+    {
+      "name": "m_soa_p95_max",
+      "expr": "vecmax(v(vin) - v(xdut.xmain.d1))"
+    },
+    {
+      "name": "m_soa_p96_min",
+      "expr": "vecmin(v(vin) - v(xdut.xmain.d2))"
+    },
+    {
+      "name": "m_soa_p96_max",
+      "expr": "vecmax(v(vin) - v(xdut.xmain.d2))"
+    },
+    {
+      "name": "m_soa_p97_min",
+      "expr": "vecmin(v(vin) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p97_max",
+      "expr": "vecmax(v(vin) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p98_min",
+      "expr": "vecmin(v(vin) - v(xdut.xmain.g7))"
+    },
+    {
+      "name": "m_soa_p98_max",
+      "expr": "vecmax(v(vin) - v(xdut.xmain.g7))"
+    },
+    {
+      "name": "m_soa_p99_min",
+      "expr": "vecmin(v(vin) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p99_max",
+      "expr": "vecmax(v(vin) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p100_min",
+      "expr": "vecmin(v(vin) - v(xdut.xmain.vsen))"
+    },
+    {
+      "name": "m_soa_p100_max",
+      "expr": "vecmax(v(vin) - v(xdut.xmain.vsen))"
+    },
+    {
+      "name": "m_soa_p101_min",
+      "expr": "vecmin(v(vout) - v(xdut.gb))"
+    },
+    {
+      "name": "m_soa_p101_max",
+      "expr": "vecmax(v(vout) - v(xdut.gb))"
+    },
+    {
+      "name": "m_soa_p102_min",
+      "expr": "vecmin(v(vout) - v(xdut.gbx))"
+    },
+    {
+      "name": "m_soa_p102_max",
+      "expr": "vecmax(v(vout) - v(xdut.gbx))"
+    },
+    {
+      "name": "m_soa_p103_min",
+      "expr": "vecmin(v(vout) - v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_soa_p103_max",
+      "expr": "vecmax(v(vout) - v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_soa_p104_min",
+      "expr": "vecmin(v(vout) - v(xdut.xleg1.go))"
+    },
+    {
+      "name": "m_soa_p104_max",
+      "expr": "vecmax(v(vout) - v(xdut.xleg1.go))"
+    },
+    {
+      "name": "m_soa_p105_min",
+      "expr": "vecmin(v(vout) - v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_soa_p105_max",
+      "expr": "vecmax(v(vout) - v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_soa_p106_min",
+      "expr": "vecmin(v(vout) - v(xdut.xleg2.go))"
+    },
+    {
+      "name": "m_soa_p106_max",
+      "expr": "vecmax(v(vout) - v(xdut.xleg2.go))"
+    },
+    {
+      "name": "m_soa_p107_min",
+      "expr": "vecmin(v(vref) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p107_max",
+      "expr": "vecmax(v(vref) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p108_min",
+      "expr": "vecmin(v(vref) - v(xdut.xaux.d2))"
+    },
+    {
+      "name": "m_soa_p108_max",
+      "expr": "vecmax(v(vref) - v(xdut.xaux.d2))"
+    },
+    {
+      "name": "m_soa_p109_min",
+      "expr": "vecmin(v(vref) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p109_max",
+      "expr": "vecmax(v(vref) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p110_min",
+      "expr": "vecmin(v(vref) - v(xdut.xaux.rx))"
+    },
+    {
+      "name": "m_soa_p110_max",
+      "expr": "vecmax(v(vref) - v(xdut.xaux.rx))"
+    },
+    {
+      "name": "m_soa_p111_min",
+      "expr": "vecmin(v(vref) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p111_max",
+      "expr": "vecmax(v(vref) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p112_min",
+      "expr": "vecmin(v(vref) - v(xdut.xmain.d2))"
+    },
+    {
+      "name": "m_soa_p112_max",
+      "expr": "vecmax(v(vref) - v(xdut.xmain.d2))"
+    },
+    {
+      "name": "m_soa_p113_min",
+      "expr": "vecmin(v(vref) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p113_max",
+      "expr": "vecmax(v(vref) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p114_min",
+      "expr": "vecmin(v(vref) - v(xdut.xmain.rx))"
+    },
+    {
+      "name": "m_soa_p114_max",
+      "expr": "vecmax(v(vref) - v(xdut.xmain.rx))"
+    },
+    {
+      "name": "m_soa_p115_min",
+      "expr": "vecmin(v(vref) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p115_max",
+      "expr": "vecmax(v(vref) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p116_min",
+      "expr": "vecmin(v(xdut.a1) - v(xdut.a2))"
+    },
+    {
+      "name": "m_soa_p116_max",
+      "expr": "vecmax(v(xdut.a1) - v(xdut.a2))"
+    },
+    {
+      "name": "m_soa_p117_min",
+      "expr": "vecmin(v(xdut.a1) - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p117_max",
+      "expr": "vecmax(v(xdut.a1) - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p118_min",
+      "expr": "vecmin(v(xdut.a1) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p118_max",
+      "expr": "vecmax(v(xdut.a1) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p119_min",
+      "expr": "vecmin(v(xdut.a1) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p119_max",
+      "expr": "vecmax(v(xdut.a1) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p120_min",
+      "expr": "vecmin(v(xdut.a1) - v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_soa_p120_max",
+      "expr": "vecmax(v(xdut.a1) - v(xdut.xleg2.f))"
+    },
+    {
+      "name": "m_soa_p121_min",
+      "expr": "vecmin(v(xdut.a2) - v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_soa_p121_max",
+      "expr": "vecmax(v(xdut.a2) - v(xdut.xleg1.f))"
+    },
+    {
+      "name": "m_soa_p122_min",
+      "expr": "vecmin(v(xdut.a2) - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p122_max",
+      "expr": "vecmax(v(xdut.a2) - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p123_min",
+      "expr": "vecmin(v(xdut.a2) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p123_max",
+      "expr": "vecmax(v(xdut.a2) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p124_min",
+      "expr": "vecmin(v(xdut.a2) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p124_max",
+      "expr": "vecmax(v(xdut.a2) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p125_min",
+      "expr": "vecmin(v(xdut.enb) - v(xdut.gb))"
+    },
+    {
+      "name": "m_soa_p125_max",
+      "expr": "vecmax(v(xdut.enb) - v(xdut.gb))"
+    },
+    {
+      "name": "m_soa_p126_min",
+      "expr": "vecmin(v(xdut.enb) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p126_max",
+      "expr": "vecmax(v(xdut.enb) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p127_min",
+      "expr": "vecmin(v(xdut.enb) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p127_max",
+      "expr": "vecmax(v(xdut.enb) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p128_min",
+      "expr": "vecmin(v(xdut.enb) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p128_max",
+      "expr": "vecmax(v(xdut.enb) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p129_min",
+      "expr": "vecmin(v(xdut.enb) - v(xdut.xaux.vsen))"
+    },
+    {
+      "name": "m_soa_p129_max",
+      "expr": "vecmax(v(xdut.enb) - v(xdut.xaux.vsen))"
+    },
+    {
+      "name": "m_soa_p130_min",
+      "expr": "vecmin(v(xdut.enb) - v(xdut.xbias.enx))"
+    },
+    {
+      "name": "m_soa_p130_max",
+      "expr": "vecmax(v(xdut.enb) - v(xdut.xbias.enx))"
+    },
+    {
+      "name": "m_soa_p131_min",
+      "expr": "vecmin(v(xdut.enb) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p131_max",
+      "expr": "vecmax(v(xdut.enb) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p132_min",
+      "expr": "vecmin(v(xdut.enb) - v(xdut.xmain.vsen))"
+    },
+    {
+      "name": "m_soa_p132_max",
+      "expr": "vecmax(v(xdut.enb) - v(xdut.xmain.vsen))"
+    },
+    {
+      "name": "m_soa_p133_min",
+      "expr": "vecmin(v(xdut.gb) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p133_max",
+      "expr": "vecmax(v(xdut.gb) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p134_min",
+      "expr": "vecmin(v(xdut.gbx) - v(xdut.xleg1.go))"
+    },
+    {
+      "name": "m_soa_p134_max",
+      "expr": "vecmax(v(xdut.gbx) - v(xdut.xleg1.go))"
+    },
+    {
+      "name": "m_soa_p135_min",
+      "expr": "vecmin(v(xdut.gbx) - v(xdut.xleg2.go))"
+    },
+    {
+      "name": "m_soa_p135_max",
+      "expr": "vecmax(v(xdut.gbx) - v(xdut.xleg2.go))"
+    },
+    {
+      "name": "m_soa_p136_min",
+      "expr": "vecmin(v(xdut.ib) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p136_max",
+      "expr": "vecmax(v(xdut.ib) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p137_min",
+      "expr": "vecmin(v(xdut.ib) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p137_max",
+      "expr": "vecmax(v(xdut.ib) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p138_min",
+      "expr": "vecmin(v(xdut.ib) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p138_max",
+      "expr": "vecmax(v(xdut.ib) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p139_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p139_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p140_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p140_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p141_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.vpl))"
+    },
+    {
+      "name": "m_soa_p141_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.vpl))"
+    },
+    {
+      "name": "m_soa_p142_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p142_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p143_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p143_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p144_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p144_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p145_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p145_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p146_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p146_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p147_min",
+      "expr": "vecmin(v(xdut.m1) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p147_max",
+      "expr": "vecmax(v(xdut.m1) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p148_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p148_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.vhi))"
+    },
+    {
+      "name": "m_soa_p149_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p149_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.vlo))"
+    },
+    {
+      "name": "m_soa_p150_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.vpl))"
+    },
+    {
+      "name": "m_soa_p150_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.vpl))"
+    },
+    {
+      "name": "m_soa_p151_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p151_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.vx))"
+    },
+    {
+      "name": "m_soa_p152_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p152_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p153_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p153_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p154_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p154_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p155_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p155_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p156_min",
+      "expr": "vecmin(v(xdut.m2) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p156_max",
+      "expr": "vecmax(v(xdut.m2) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p157_min",
+      "expr": "vecmin(v(xdut.serg) - v(xdut.vpl))"
+    },
+    {
+      "name": "m_soa_p157_max",
+      "expr": "vecmax(v(xdut.serg) - v(xdut.vpl))"
+    },
+    {
+      "name": "m_soa_p158_min",
+      "expr": "vecmin(v(xdut.serg) - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p158_max",
+      "expr": "vecmax(v(xdut.serg) - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p159_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p159_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p160_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.dly))"
+    },
+    {
+      "name": "m_soa_p160_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.dly))"
+    },
+    {
+      "name": "m_soa_p161_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p161_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p162_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p162_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p163_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p163_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p164_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p164_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p165_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p165_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p166_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p166_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p167_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p167_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p168_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p168_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p169_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p169_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p170_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p170_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p171_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p171_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p172_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p172_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p173_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p173_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p174_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p174_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p175_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p175_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p176_min",
+      "expr": "vecmin(v(xdut.vhi) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p176_max",
+      "expr": "vecmax(v(xdut.vhi) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p177_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xaux.rx))"
+    },
+    {
+      "name": "m_soa_p177_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xaux.rx))"
+    },
+    {
+      "name": "m_soa_p178_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.dly))"
+    },
+    {
+      "name": "m_soa_p178_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.dly))"
+    },
+    {
+      "name": "m_soa_p179_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p179_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.hold))"
+    },
+    {
+      "name": "m_soa_p180_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p180_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p181_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p181_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p182_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p182_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.mx))"
+    },
+    {
+      "name": "m_soa_p183_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p183_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p184_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p184_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p185_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p185_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p186_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p186_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p187_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p187_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p188_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p188_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p189_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p189_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p190_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p190_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xleg1.gp))"
+    },
+    {
+      "name": "m_soa_p191_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p191_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p192_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p192_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p193_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p193_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xleg2.gp))"
+    },
+    {
+      "name": "m_soa_p194_min",
+      "expr": "vecmin(v(xdut.vlo) - v(xdut.xmain.rx))"
+    },
+    {
+      "name": "m_soa_p194_max",
+      "expr": "vecmax(v(xdut.vlo) - v(xdut.xmain.rx))"
+    },
+    {
+      "name": "m_soa_p195_min",
+      "expr": "vecmin(v(xdut.vpl) - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p195_max",
+      "expr": "vecmax(v(xdut.vpl) - v(xdut.vpr))"
+    },
+    {
+      "name": "m_soa_p196_min",
+      "expr": "vecmin(v(xdut.vpl) - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p196_max",
+      "expr": "vecmax(v(xdut.vpl) - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p197_min",
+      "expr": "vecmin(v(xdut.vpl) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p197_max",
+      "expr": "vecmax(v(xdut.vpl) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p198_min",
+      "expr": "vecmin(v(xdut.vpl) - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p198_max",
+      "expr": "vecmax(v(xdut.vpl) - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p199_min",
+      "expr": "vecmin(v(xdut.vpl) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p199_max",
+      "expr": "vecmax(v(xdut.vpl) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p200_min",
+      "expr": "vecmin(v(xdut.vpr) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p200_max",
+      "expr": "vecmax(v(xdut.vpr) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p201_min",
+      "expr": "vecmin(v(xdut.vpr) - v(xdut.xmain.z))"
+    },
+    {
+      "name": "m_soa_p201_max",
+      "expr": "vecmax(v(xdut.vpr) - v(xdut.xmain.z))"
+    },
+    {
+      "name": "m_soa_p202_min",
+      "expr": "vecmin(v(xdut.vx) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p202_max",
+      "expr": "vecmax(v(xdut.vx) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p203_min",
+      "expr": "vecmin(v(xdut.vx) - v(xdut.xaux.z))"
+    },
+    {
+      "name": "m_soa_p203_max",
+      "expr": "vecmax(v(xdut.vx) - v(xdut.xaux.z))"
+    },
+    {
+      "name": "m_soa_p204_min",
+      "expr": "vecmin(v(xdut.vx) - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p204_max",
+      "expr": "vecmax(v(xdut.vx) - v(xdut.xleg1.b))"
+    },
+    {
+      "name": "m_soa_p205_min",
+      "expr": "vecmin(v(xdut.vx) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p205_max",
+      "expr": "vecmax(v(xdut.vx) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p206_min",
+      "expr": "vecmin(v(xdut.vx) - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p206_max",
+      "expr": "vecmax(v(xdut.vx) - v(xdut.xleg2.b))"
+    },
+    {
+      "name": "m_soa_p207_min",
+      "expr": "vecmin(v(xdut.vx) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p207_max",
+      "expr": "vecmax(v(xdut.vx) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p208_min",
+      "expr": "vecmin(v(xdut.xaux.d1) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p208_max",
+      "expr": "vecmax(v(xdut.xaux.d1) - v(xdut.xaux.g))"
+    },
+    {
+      "name": "m_soa_p209_min",
+      "expr": "vecmin(v(xdut.xaux.d1) - v(xdut.xaux.s))"
+    },
+    {
+      "name": "m_soa_p209_max",
+      "expr": "vecmax(v(xdut.xaux.d1) - v(xdut.xaux.s))"
+    },
+    {
+      "name": "m_soa_p210_min",
+      "expr": "vecmin(v(xdut.xaux.d1) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p210_max",
+      "expr": "vecmax(v(xdut.xaux.d1) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p211_min",
+      "expr": "vecmin(v(xdut.xaux.d2) - v(xdut.xaux.g7))"
+    },
+    {
+      "name": "m_soa_p211_max",
+      "expr": "vecmax(v(xdut.xaux.d2) - v(xdut.xaux.g7))"
+    },
+    {
+      "name": "m_soa_p212_min",
+      "expr": "vecmin(v(xdut.xaux.d2) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p212_max",
+      "expr": "vecmax(v(xdut.xaux.d2) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p213_min",
+      "expr": "vecmin(v(xdut.xaux.g) - v(xdut.xaux.g7))"
+    },
+    {
+      "name": "m_soa_p213_max",
+      "expr": "vecmax(v(xdut.xaux.g) - v(xdut.xaux.g7))"
+    },
+    {
+      "name": "m_soa_p214_min",
+      "expr": "vecmin(v(xdut.xaux.g) - v(xdut.xaux.rx))"
+    },
+    {
+      "name": "m_soa_p214_max",
+      "expr": "vecmax(v(xdut.xaux.g) - v(xdut.xaux.rx))"
+    },
+    {
+      "name": "m_soa_p215_min",
+      "expr": "vecmin(v(xdut.xaux.s) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p215_max",
+      "expr": "vecmax(v(xdut.xaux.s) - v(xdut.xaux.t))"
+    },
+    {
+      "name": "m_soa_p216_min",
+      "expr": "vecmin(v(xdut.xclock.dly) - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p216_max",
+      "expr": "vecmax(v(xdut.xclock.dly) - v(xdut.xclock.hx))"
+    },
+    {
+      "name": "m_soa_p217_min",
+      "expr": "vecmin(v(xdut.xclock.hold) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p217_max",
+      "expr": "vecmax(v(xdut.xclock.hold) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p218_min",
+      "expr": "vecmin(v(xdut.xclock.hold) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p218_max",
+      "expr": "vecmax(v(xdut.xclock.hold) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p219_min",
+      "expr": "vecmin(v(xdut.xclock.hx) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p219_max",
+      "expr": "vecmax(v(xdut.xclock.hx) - v(xdut.xclock.hy))"
+    },
+    {
+      "name": "m_soa_p220_min",
+      "expr": "vecmin(v(xdut.xclock.mx) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p220_max",
+      "expr": "vecmax(v(xdut.xclock.mx) - v(xdut.xclock.r0))"
+    },
+    {
+      "name": "m_soa_p221_min",
+      "expr": "vecmin(v(xdut.xclock.r0) - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p221_max",
+      "expr": "vecmax(v(xdut.xclock.r0) - v(xdut.xclock.r1))"
+    },
+    {
+      "name": "m_soa_p222_min",
+      "expr": "vecmin(v(xdut.xclock.r0) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p222_max",
+      "expr": "vecmax(v(xdut.xclock.r0) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p223_min",
+      "expr": "vecmin(v(xdut.xclock.r1) - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p223_max",
+      "expr": "vecmax(v(xdut.xclock.r1) - v(xdut.xclock.r2))"
+    },
+    {
+      "name": "m_soa_p224_min",
+      "expr": "vecmin(v(xdut.xclock.r2) - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p224_max",
+      "expr": "vecmax(v(xdut.xclock.r2) - v(xdut.xclock.r3))"
+    },
+    {
+      "name": "m_soa_p225_min",
+      "expr": "vecmin(v(xdut.xclock.r3) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p225_max",
+      "expr": "vecmax(v(xdut.xclock.r3) - v(xdut.xclock.r4))"
+    },
+    {
+      "name": "m_soa_p226_min",
+      "expr": "vecmin(v(xdut.xleg1.b) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p226_max",
+      "expr": "vecmax(v(xdut.xleg1.b) - v(xdut.xleg1.gn))"
+    },
+    {
+      "name": "m_soa_p227_min",
+      "expr": "vecmin(v(xdut.xleg1.b) - v(xdut.xleg1.go))"
+    },
+    {
+      "name": "m_soa_p227_max",
+      "expr": "vecmax(v(xdut.xleg1.b) - v(xdut.xleg1.go))"
+    },
+    {
+      "name": "m_soa_p228_min",
+      "expr": "vecmin(v(xdut.xleg1.b) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p228_max",
+      "expr": "vecmax(v(xdut.xleg1.b) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p229_min",
+      "expr": "vecmin(v(xdut.xleg1.b) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p229_max",
+      "expr": "vecmax(v(xdut.xleg1.b) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p230_min",
+      "expr": "vecmin(v(xdut.xleg1.f) - v(xdut.xleg1.go))"
+    },
+    {
+      "name": "m_soa_p230_max",
+      "expr": "vecmax(v(xdut.xleg1.f) - v(xdut.xleg1.go))"
+    },
+    {
+      "name": "m_soa_p231_min",
+      "expr": "vecmin(v(xdut.xleg1.f) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p231_max",
+      "expr": "vecmax(v(xdut.xleg1.f) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p232_min",
+      "expr": "vecmin(v(xdut.xleg1.gp) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p232_max",
+      "expr": "vecmax(v(xdut.xleg1.gp) - v(xdut.xleg1.p))"
+    },
+    {
+      "name": "m_soa_p233_min",
+      "expr": "vecmin(v(xdut.xleg1.gp) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p233_max",
+      "expr": "vecmax(v(xdut.xleg1.gp) - v(xdut.xleg1.q))"
+    },
+    {
+      "name": "m_soa_p234_min",
+      "expr": "vecmin(v(xdut.xleg2.b) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p234_max",
+      "expr": "vecmax(v(xdut.xleg2.b) - v(xdut.xleg2.gn))"
+    },
+    {
+      "name": "m_soa_p235_min",
+      "expr": "vecmin(v(xdut.xleg2.b) - v(xdut.xleg2.go))"
+    },
+    {
+      "name": "m_soa_p235_max",
+      "expr": "vecmax(v(xdut.xleg2.b) - v(xdut.xleg2.go))"
+    },
+    {
+      "name": "m_soa_p236_min",
+      "expr": "vecmin(v(xdut.xleg2.b) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p236_max",
+      "expr": "vecmax(v(xdut.xleg2.b) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p237_min",
+      "expr": "vecmin(v(xdut.xleg2.b) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p237_max",
+      "expr": "vecmax(v(xdut.xleg2.b) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p238_min",
+      "expr": "vecmin(v(xdut.xleg2.f) - v(xdut.xleg2.go))"
+    },
+    {
+      "name": "m_soa_p238_max",
+      "expr": "vecmax(v(xdut.xleg2.f) - v(xdut.xleg2.go))"
+    },
+    {
+      "name": "m_soa_p239_min",
+      "expr": "vecmin(v(xdut.xleg2.f) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p239_max",
+      "expr": "vecmax(v(xdut.xleg2.f) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p240_min",
+      "expr": "vecmin(v(xdut.xleg2.gp) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p240_max",
+      "expr": "vecmax(v(xdut.xleg2.gp) - v(xdut.xleg2.p))"
+    },
+    {
+      "name": "m_soa_p241_min",
+      "expr": "vecmin(v(xdut.xleg2.gp) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p241_max",
+      "expr": "vecmax(v(xdut.xleg2.gp) - v(xdut.xleg2.q))"
+    },
+    {
+      "name": "m_soa_p242_min",
+      "expr": "vecmin(v(xdut.xmain.d1) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p242_max",
+      "expr": "vecmax(v(xdut.xmain.d1) - v(xdut.xmain.g))"
+    },
+    {
+      "name": "m_soa_p243_min",
+      "expr": "vecmin(v(xdut.xmain.d1) - v(xdut.xmain.s))"
+    },
+    {
+      "name": "m_soa_p243_max",
+      "expr": "vecmax(v(xdut.xmain.d1) - v(xdut.xmain.s))"
+    },
+    {
+      "name": "m_soa_p244_min",
+      "expr": "vecmin(v(xdut.xmain.d1) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p244_max",
+      "expr": "vecmax(v(xdut.xmain.d1) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p245_min",
+      "expr": "vecmin(v(xdut.xmain.d2) - v(xdut.xmain.g7))"
+    },
+    {
+      "name": "m_soa_p245_max",
+      "expr": "vecmax(v(xdut.xmain.d2) - v(xdut.xmain.g7))"
+    },
+    {
+      "name": "m_soa_p246_min",
+      "expr": "vecmin(v(xdut.xmain.d2) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p246_max",
+      "expr": "vecmax(v(xdut.xmain.d2) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p247_min",
+      "expr": "vecmin(v(xdut.xmain.g) - v(xdut.xmain.g7))"
+    },
+    {
+      "name": "m_soa_p247_max",
+      "expr": "vecmax(v(xdut.xmain.g) - v(xdut.xmain.g7))"
+    },
+    {
+      "name": "m_soa_p248_min",
+      "expr": "vecmin(v(xdut.xmain.g) - v(xdut.xmain.rx))"
+    },
+    {
+      "name": "m_soa_p248_max",
+      "expr": "vecmax(v(xdut.xmain.g) - v(xdut.xmain.rx))"
+    },
+    {
+      "name": "m_soa_p249_min",
+      "expr": "vecmin(v(xdut.xmain.s) - v(xdut.xmain.t))"
+    },
+    {
+      "name": "m_soa_p249_max",
+      "expr": "vecmax(v(xdut.xmain.s) - v(xdut.xmain.t))"
+    }
+  ],
+  "options": {
+    "ngspice_init": [
+      "set ngbehavior=hsa",
+      "set ng_nomodcheck",
+      "option noinit",
+      "option klu",
+      "set numdgt=10"
+    ],
+    "timeout_s": 1500,
+    "keep_artifacts": true,
+    "threads_per_worker": 1
+  },
+  "batch": {
+    "capacity_wait_s": 600,
+    "launch_timeout_s": 3000,
+    "job_ceiling_check": "split",
+    "job_timeout_s": 3300
+  }
+}

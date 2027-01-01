@@ -82,8 +82,11 @@ Observation rows keep the manifest limits alongside the actual measurements.
 The four CSVs for observations, per-condition extrema, stress and junctions
 retain their numerical grades at the recorded condition. A fifth CSV grades
 the paired controls and flags any missing or inapplicable measurement.
-For local ngspice runs the reducer matches the log's circuit title to the
-experiment, corner and saved deck. For batch runs it checks the report's
+For local ngspice runs the reducer regenerates each deck from the frozen
+inputs and corner, checks the recorded tool versions against the pins, and
+matches the log title and digest to the run. The first candidate's local
+logs predate digests and are checked against their published extrema.
+For batch runs it checks the report's
 request identity against the retained request and compares its analysis
 and measurement expressions with the frozen manifest and SOA instrumentation.
 Timed observations require their window, sample or event guards to pass.

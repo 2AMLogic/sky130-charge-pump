@@ -1,0 +1,27 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"
+}
+V {}
+S {}
+E {}
+B 4 -120 -145 120 -35 {}
+T {charge_pump_nmos} -120 -167 0 0 0.28 0.28 {}
+T {@name} -120 -31 0 0 0.23 0.23 {layer=13}
+B 5 -142.5 -122.5 -137.5 -117.5 {name=VIN dir=inout}
+L 4 -140 -120 -120 -120 {}
+T {VIN} -115 -126 0 0 0.21 0.21 {}
+B 5 -142.5 -92.5 -137.5 -87.5 {name=VSS dir=inout}
+L 4 -140 -90 -120 -90 {}
+T {VSS} -115 -96 0 0 0.21 0.21 {}
+B 5 -142.5 -62.5 -137.5 -57.5 {name=VOUT dir=inout}
+L 4 -140 -60 -120 -60 {}
+T {VOUT} -115 -66 0 0 0.21 0.21 {}
+B 5 137.5 -122.5 142.5 -117.5 {name=EN dir=inout}
+L 4 140 -120 120 -120 {}
+T {EN} 115 -126 0 1 0.21 0.21 {}
+B 5 137.5 -92.5 142.5 -87.5 {name=VREF dir=inout}
+L 4 140 -90 120 -90 {}
+T {VREF} 115 -96 0 1 0.21 0.21 {}

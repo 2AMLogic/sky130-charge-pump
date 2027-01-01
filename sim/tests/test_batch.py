@@ -89,7 +89,8 @@ class TestTheRequest:
 
     def test_it_waits_for_capacity_and_splits_past_the_job_ceiling(self):
         tb, _ = charge_pump.load_probe_testbench()
-        assert request_for(tb)["batch"] == {"capacity_wait_s": 600, "job_ceiling_check": "split"}
+        assert request_for(tb)["batch"] == {
+            "capacity_wait_s": 600, "launch_timeout_s": 3000, "job_ceiling_check": "split"}
 
     def test_the_models_come_from_config_without_an_install(self, monkeypatch):
         monkeypatch.delenv("PDK", raising=False)

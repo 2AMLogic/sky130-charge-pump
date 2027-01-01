@@ -1,0 +1,80 @@
+{
+  "name": "nmos-pump-off",
+  "netlist": "converter.spice",
+  "netlist_provenance": "schematic (klt netlist export)",
+  "description": "All-NMOS charge pump, free VOUT, off case ending at 0.00102001 s.",
+  "claim": "Mean VIN draw over the last 100 us of the millisecond after EN falls, VOUT free and unloaded.",
+  "nominal_supply_v": 3.3,
+  "corners": [
+    "mos"
+  ],
+  "temperatures_c": [
+    -40,
+    27,
+    125
+  ],
+  "supply_tolerance": 0.1,
+  "analyses": [
+    "tran 10n 0.00102001 0 10n"
+  ],
+  "options": [
+    "method=gear"
+  ],
+  "measure": {
+    "end_s": "time[length(time)-1]",
+    "vout_initial_v": "v(vout)[0]",
+    "vout_peak_v": "vecmax(v(vout))",
+    "vout_peak_at_s": "vecmin(time + ((v(vout) eq vecmax(v(vout))) eq 0))",
+    "vout_min_v": "vecmin(v(vout))",
+    "vout_final_v": "v(vout)[length(time)-1]",
+    "first_clock_s": "vecmin(time + ((v(xdut.xclock.hold) lt 0.5*v(vin)) eq 0))",
+    "first_delivery_s": "vecmin(time + (((@m.xdut.xleg1.xout.msky130_fd_pr__nfet_g5v0d10v5[id] + @m.xdut.xleg2.xout.msky130_fd_pr__nfet_g5v0d10v5[id]) gt 1m) eq 0))",
+    "vin_peak_draw_a": "vecmax(-i(vin))",
+    "fly1_max_v": "vecmax(v(xdut.xleg1.f))",
+    "fly2_max_v": "vecmax(v(xdut.xleg2.f))",
+    "aux_max_v": "vecmax(v(xdut.a1))",
+    "aux_min_v": "vecmin(v(xdut.a1))",
+    "plate_rail_max_v": "vecmax(v(xdut.vpl))",
+    "aux_rail_max_v": "vecmax(v(xdut.vx))",
+    "vhi_max_v": "vecmax(v(xdut.vhi))",
+    "vref_min_v": "vecmin(v(vref))",
+    "vref_max_v": "vecmax(v(vref))",
+    "vin_min_v": "vecmin(v(vin))",
+    "vin_max_v": "vecmax(v(vin))",
+    "off_window_s": "(time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 0.00092001) ne vecmin(abs(time - 0.00092001))))])",
+    "off_start_error_s": "vecmin(abs(time - 0.00092001))",
+    "off_vin_mean_draw_a": "(integ(-i(vin))[length(time)-1] - integ(-i(vin))[vecmin(vector(length(time)) + length(time)*(abs(time - 0.00092001) ne vecmin(abs(time - 0.00092001))))])/(time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 0.00092001) ne vecmin(abs(time - 0.00092001))))])",
+    "off_vout_mean_v": "(integ(v(vout))[length(time)-1] - integ(v(vout))[vecmin(vector(length(time)) + length(time)*(abs(time - 0.00092001) ne vecmin(abs(time - 0.00092001))))])/(time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 0.00092001) ne vecmin(abs(time - 0.00092001))))])",
+    "off_vref_mean_draw_a": "(integ(-i(vreference))[length(time)-1] - integ(-i(vreference))[vecmin(vector(length(time)) + length(time)*(abs(time - 0.00092001) ne vecmin(abs(time - 0.00092001))))])/(time[length(time)-1] - time[vecmin(vector(length(time)) + length(time)*(abs(time - 0.00092001) ne vecmin(abs(time - 0.00092001))))])",
+    "vout_at_fall_v": "v(vout)[vecmin(vector(length(time)) + length(time)*(time lt 2e-05))]"
+  },
+  "checks": {
+    "end_s": {
+      "min": 0.00102000999897999,
+      "description": "transient reached the requested end"
+    },
+    "vref_min_v": {
+      "min": 1.188
+    },
+    "vref_max_v": {
+      "max": 1.212
+    },
+    "off_window_s": {
+      "min": 9.9999e-05,
+      "max": 0.00010000100000000001
+    },
+    "off_start_error_s": {
+      "max": 1e-09
+    }
+  },
+  "evidence": {
+    "record_kind": "characterization",
+    "data_provenance": "Transistor-level ngspice transient",
+    "notes": [
+      "No load. VREF is an ideal 1.2 V source; 100 nF sits across an ideal VIN source.",
+      "VOUT carries the on-die MiM bank (about 100 pF) plus the external capacitor in the deck.",
+      "Schematic level: MiM bottom-plate parasitics are included, routing parasitics are not.",
+      "SOA.1, SOA.6 and the exact SD.1 grouping are graded by nmos-pump/reduce.py from this report."
+    ]
+  }
+}

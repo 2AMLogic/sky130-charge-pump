@@ -14,6 +14,7 @@ failed device screens. The fleet grid and block qualification remain open.
 | Path | What it is |
 |---|---|
 | `harness/` | Generic sim-harness core (PDK resolution, five-corner sweep, deck composition, append-only evidence records) plus `soa.py` and `charge_pump.py`, this block's layer. |
+| `nmos-pump/`, `nmos-pump-*/` | The [all-NMOS converter](../design/nmos_pump/README.md): P45 start-up stress and shutdown current, with the generator and the reduction ([README](nmos-pump/README.md)). |
 | `device-char/` | On-resistance, gate charge and drain charge per micron of the 5 V switches at all 45 corners: decks, `klt sim` reports and the reduced tables. Device data, not a result for the block. |
 | `fb-comparator*/` | Feedback divider and hysteretic comparator: 45-corner bench, ramp-rate control and planted-fault control ([README](fb-comparator/README.md), [results](fb-comparator/RESULTS.md)). |
 | `smoke/`, `smoke-fault/` | The bring-up deck -- a cross-coupled doubler on this block's three device families, **not the pump design** -- and its twin with four DC-stressed probe devices planted beside it (the SOA checker's negative control). |

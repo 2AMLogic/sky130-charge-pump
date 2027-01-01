@@ -12,6 +12,7 @@ import math
 from pathlib import Path
 import re
 import sys
+from types import SimpleNamespace
 
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM))
@@ -52,8 +53,8 @@ EVENT_FLAGS = {"skip_cycle_seen", "clock_cycle_seen", "delivery_seen", "ending_i
 
 _COVERAGE_RE = re.compile(r"(\d+) of (\d+) requested points completed \((\d+) results supplied\)")
 #: ``- `tt_27c_3.30v` ok: log `...` (sha256 <hex>), deck `...``
-_LOG_DIGEST_RE = re.compile(r"(?m)^- `(?P<corner>[^`]+)` \w+: log `[^`]+`"
-                           r" \(sha256 (?P<sha>[0-9a-f]{64})\)")
+_RAW_POINT_RE = re.compile(r"- `(?P<corner>[^`]+)` (?P<status>\w+): log `(?P<log>[^`]+)`"
+                           r"(?: \(sha256 (?P<sha>[0-9a-f]{64})\))?, deck `(?P<deck>[^`]+)`")
 #: ``- `out_mean_v`: min 1 (@tt_27c_3.30v), max 2 (@ss_27c_3.30v), mean ...``
 _SUMMARY_RE = re.compile(r"(?m)^- `(?P<name>\w+)`: min (?P<min>\S+) \(@(?P<min_at>[^)]+)\), "
                          r"max (?P<max>\S+) \(@(?P<max_at>[^)]+)\)")
@@ -259,6 +260,36 @@ def batch_values(tb, points, report):
     return {r.point.corner_id: r.measurements for r in results}
 
 
+def record_field(report: str, label: str) -> str:
+    """One field as emitted by harness.report, never a substring of a note."""
+    values = re.findall(rf"(?m)^{re.escape(label)}: (.*)$", report)
+    if len(values) != 1:
+        raise ValueError(f"missing or repeated record field {label}")
+    return values[0]
+
+
+def raw_log_digests(bundle, report, points):
+    """Check the raw inventory before indexing it, including rows without a digest."""
+    raw = report.partition("\n## Raw evidence\n")[2].partition("\n## Summary\n")[0]
+    digests = {}
+    for line in raw.splitlines():
+        if not line or line.startswith("Per-point raw simulator logs and composed decks, "):
+            continue
+        entry = _RAW_POINT_RE.fullmatch(line)
+        if not entry:
+            raise ValueError(f"{bundle}: malformed raw evidence entry {line!r}")
+        corner = entry["corner"]
+        if entry["status"] != "ok" or corner in digests:
+            raise ValueError(f"{bundle}: unsuccessful or repeated raw result for {corner}")
+        stem = f"corners/{bundle.name}/{corner}"
+        if entry["log"] != stem + ".log" or entry["deck"] != stem + ".spice":
+            raise ValueError(f"{bundle}: wrong raw evidence paths for {corner}")
+        digests[corner] = entry["sha"]
+    if digests.keys() != {p.corner_id for p in points}:
+        raise ValueError(f"{bundle}: raw evidence entries differ from requested corners")
+    return digests
+
+
 def check_worker_toolchain(record, report, worker):
     """The worker's own observed toolchain, against the pins and the record.
 
@@ -275,37 +306,55 @@ def check_worker_toolchain(record, report, worker):
         raise ValueError(f"{record}: the batch report does not state the worker's "
                          + " or ".join(absent))
     pins = toolchain_mod.load_pins(SIM)
-    drifts = [d for d in toolchain_mod.check(pdk_version, ngspice, sys.version.split()[0], pins)
-              if d.tool in ("pdk", "ngspice")]
+    python = record_field(report, "- Python").partition(" on ")[0]
+    drifts = toolchain_mod.check(pdk_version, ngspice, python, pins)
     if drifts:
-        raise ValueError(f"{record}: the worker's toolchain is not the pinned one: {drifts[0]}")
+        raise ValueError(f"{record}: the batch toolchain is not the pinned one: {drifts[0]}")
     major = toolchain_mod.parse_ngspice_major(ngspice)
-    if pdk_version not in report or f"ngspice-{major}" not in report:
+    if (f"({pdk_version}, via batch worker report)" not in record_field(report, "- PDK")
+            or toolchain_mod.parse_ngspice_major(record_field(report, "- ngspice")) != major):
         raise ValueError(f"{record}: the record's environment does not state the worker's "
                          f"observed toolchain ({pdk_version}; ngspice-{major})")
 
 
-def check_log_provenance(record, report, corner, log: str, values: dict) -> None:
-    """Bind a retained local log to the execution the record reports.
+def local_models(record, report):
+    """Reconstruct the recorded PDK for deck composition without a host install."""
+    config = json.loads((SIM / "pdk.json").read_text())
+    name, variant = config["name"], config["default_variant"]
+    pdk = re.fullmatch(r"(\S+) (\S+) \(([^,]+), via .+\)", record_field(report, "- PDK"))
+    if not pdk or pdk.group(1, 2) != (name, variant) or "\n- Execution backend:" in report:
+        raise ValueError(f"{record}: inconsistent local PDK or backend")
+    version = pdk[3]
+    ngspice = record_field(report, "- ngspice")
+    python = record_field(report, "- Python").partition(" on ")[0]
+    drifts = toolchain_mod.check(version, ngspice, python, toolchain_mod.load_pins(SIM))
+    if drifts:
+        raise ValueError(f"{record}: recorded toolchain is not the pinned one: {drifts[0]}")
+    return SimpleNamespace(name=name, variant=variant, version=version,
+                           model_lib=Path("/") / variant / config["model_lib"], design_include=None)
 
-    A run finishing through the harness writes each log's digest into the
-    record beside the frozen input hashes, so the log is checked byte for byte
-    and a later revision of the same experiment and corner is rejected. Records
-    written before that carry no digest: the provenance they do have is the
-    per-measurement extremes they published, so every value this log supplies
-    must agree with what the record reported -- exactly at the corner the
-    record names for an extreme, and within the reported envelope elsewhere.
-    """
-    digests = {m["corner"]: m["sha"] for m in _LOG_DIGEST_RE.finditer(report)}
-    if digests:
-        if corner not in digests:
-            raise ValueError(f"{record}: no retained log digest for {corner}")
-        found = hashlib.sha256(log.encode()).hexdigest()
-        if found != digests[corner]:
-            raise ValueError(f"{record}: log for {corner} is not the run's retained log "
-                             f"(sha256 {found}, record says {digests[corner]})")
-        return
-    extremes = {m["name"]: m for m in _SUMMARY_RE.finditer(report)}
+
+def check_local_deck(tb, models, point, bundle):
+    """Compare every card, allowing only relocation and the runner's thread count."""
+    path = bundle / (point.corner_id + ".spice")
+    deck = path.read_text()
+    # The absolute prefixes belong to the simulation host. Keep the variant
+    # and model path, and the experiment, run ID and frozen fragment path.
+    fragment = Path(tb.name) / "corners" / bundle.name / "frozen" / tb.include_path.name
+    for directive, suffix, target in (("lib", models.model_lib.relative_to("/"), models.model_lib),
+                                      ("include", fragment, tb.include_path)):
+        pattern = rf'(?m)^\.{directive} "/(?:[^"\n]*/)?{re.escape(str(suffix))}"'
+        deck = re.sub(pattern, lambda _: f'.{directive} "{target}"', deck, count=1)
+    threads = re.search(r"(?m)^set num_threads=([1-9][0-9]*)$", deck)
+    expected = runner.compose_deck(tb, models, point, num_threads=int(threads[1]) if threads else 0)
+    if deck != expected:
+        raise ValueError(f"{path}: deck differs from frozen testbench and corner")
+    return expected.partition("\n")[0]
+
+
+def check_log_extremes(record, extremes, corner, values):
+    """First-candidate logs predating digests must match the published extrema
+    at the named corners and stay within that envelope everywhere else."""
     if not extremes:
         raise ValueError(f"{record}: states neither retained log digests nor measured "
                          f"extremes, so its logs cannot be bound to the run")
@@ -332,7 +381,8 @@ def check_log_provenance(record, report, corner, log: str, values: dict) -> None
                              f"record's reported {low!r}..{high!r}")
 
 
-def recorded_values(tb, points, bundle, request, report):
+def recorded_values(tb, points, bundle, request, report, *, allow_legacy_logs):
+    digests = raw_log_digests(bundle, report, points)
     report_path = bundle / batch.REPORT_NAME
     packed = bundle / (batch.REPORT_NAME + ".gz")
     worker = None
@@ -350,35 +400,60 @@ def recorded_values(tb, points, bundle, request, report):
         return batch_values(tb, points, worker)
     if request is not None:
         raise ValueError(f"{bundle}: missing batch report for the submitted request")
-    if {p.stem for p in bundle.glob("*.log")} != {p.corner_id for p in points}:
-        raise ValueError(f"{bundle}: raw corner inventory differs from the frozen manifest")
+    models = local_models(bundle, report)
+    if {p.stem for p in bundle.glob("*.spice")} != digests.keys():
+        raise ValueError(f"{bundle}: local deck inventory differs from the requested corners")
+    # Never fall back to rounded summary values for a damaged digest list.
+    legacy = allow_legacy_logs and not any(digests.values())
+    if not legacy and not all(digests.values()):
+        raise ValueError(f"{bundle}: missing retained log digest")
+    extremes = {m["name"]: m for m in _SUMMARY_RE.finditer(report)} if legacy else {}
     found = {}
     for point in points:
         corner = point.corner_id
-        deck = (bundle / (corner + ".spice")).read_text()
-        title = deck.partition("\n")[0]
-        if not title.startswith(f"* {tb.name} @ {corner} "):
-            raise ValueError(f"{bundle}: deck corner mismatch")
-        log = (bundle / (corner + ".log")).read_text()
+        title = check_local_deck(tb, models, point, bundle)
+        raw = (bundle / (corner + ".log")).read_bytes()
+        log = raw.decode()
         # ngspice lowercases the deck title. A missing or conflicting title
         # cannot identify this log, even when every measurement name matches.
         titles = re.findall(r"(?im)^Circuit:[ \t]*(.*)$", log)
         if not titles or any(line.strip().lower() != title.lower() for line in titles):
             raise ValueError(f"{bundle}: log circuit does not match the deck for {tb.name} @ {corner}")
+        if not legacy and hashlib.sha256(raw).hexdigest() != digests[corner]:
+            raise ValueError(f"{bundle}: log for {corner} is not the run's retained log")
         found[corner] = checked_values(log, set(tb.measure))
-        check_log_provenance(bundle, report, corner, log, found[corner])
+        if legacy:
+            check_log_extremes(bundle, extremes, corner, found[corner])
     return found
 
 
-def reduce_record(record: Path):
+def verified_record(record: Path, *, allow_legacy_logs: bool = False):
+    """Bind a finished record to its own frozen inputs, request and outputs.
+
+    Returns ``(tb, pairs, grid, points, {corner_id: values})``, or raises when
+    any of them belongs to another run or a requested point has no usable
+    result."""
     experiment = record.parent.parent
     bundle = experiment / "corners" / record.stem
     tb = testbench.load(bundle / "frozen")
     report = record.read_text()
-    if tb.name != experiment.name or record.parent.name != "records":
-        raise ValueError(f"{record}: inconsistent experiment")
-    if tb.netlist_sha256 not in report or tb.manifest_sha256 not in report:
+    if (tb.name != experiment.name or record.parent.name != "records"
+            or not report.startswith(f"# {record.stem}\n")
+            or record_field(report, "**Experiment**") != tb.name):
+        raise ValueError(f"{record}: inconsistent experiment or record ID")
+    # A completed simulation can fail a device limit and still measure
+    # shutdown current. A simulator error cannot support any grade.
+    status = record_field(report, "**Status**")
+    results = re.findall(r"(?m)^\*\*(PASS|FAIL|CHARACTERIZED|ERROR)\*\*", report)
+    if status not in {"pass", "fail", "characterized"} or results != [status.upper()]:
+        raise ValueError(f"{record}: incomplete or contradictory simulation status")
+    if (record_field(report, "- **Netlist fragment SHA-256**") != f"`{tb.netlist_sha256}`"
+            or record_field(report, "- **Manifest SHA-256**") != f"`{tb.manifest_sha256}`"):
         raise ValueError(f"{record}: frozen input hash disagrees with record")
+    frozen = f"corners/{record.stem}/frozen"
+    if (record_field(report, "- **Retained manifest**") != f"`{frozen}/tb.json`"
+            or record_field(report, "- **Retained netlist fragment**") != f"`{frozen}/{tb.netlist.name}`"):
+        raise ValueError(f"{record}: frozen input paths disagree with record")
     snapshot = experiment / "netlist-snapshots" / (record.stem + ".spice")
     if tb.captured_netlist() != snapshot.read_bytes().split(b"\n", 3)[-1]:
         raise ValueError(f"{record}: circuit snapshot differs from frozen netlist")
@@ -389,9 +464,14 @@ def reduce_record(record: Path):
     request_path = bundle / batch.REQUEST_NAME
     request = batch.read_json(request_path) if request_path.is_file() else None
     points = requested_points(record, bundle, report, grid, request)
-    if "Toolchain pins: **satisfied**" not in report:
+    if record_field(report, "- Toolchain pins") != "**satisfied**":
         raise ValueError(f"{record}: missing pinned environment")
-    measurements = recorded_values(tb, points, bundle, request, report)
+    measurements = recorded_values(tb, points, bundle, request, report, allow_legacy_logs=allow_legacy_logs)
+    return tb, pairs, grid, points, measurements
+
+
+def reduce_record(record: Path):
+    tb, pairs, grid, points, measurements = verified_record(record, allow_legacy_logs=True)
     legacy_inrush = b"hsense sensed_draw 0 vin -1" in tb.captured_netlist().lower()
     results = {name: [] for name in ("junctions", "stress", "observations", "conditions")}
     results["coverage"] = [{

@@ -164,10 +164,11 @@ def test_shutdown_and_well_fault_have_the_specified_connections(case):
     assert ("200.115u 0" in deck) == (case in ("collapse", "nc8"))
 
 
-def test_reducer_checks_requested_points_and_reproduces_strict_peak(tmp_path):
+def test_reducer_checks_requested_points_and_reproduces_strict_peak(tmp_path, monkeypatch):
     src = SIM / "converter-start-n0-zero-0ma-1nf-half"
     record = src / "records/20261231-171404-7de0305.md"
-    result = reduce_record(record)
+    monkeypatch.chdir(SIM)
+    result = reduce_record(record.relative_to(SIM))  # CLI paths from sim/
     worst = max(result["junctions"], key=lambda r: r["peak_v"])
     assert worst["peak_v"] == pytest.approx(.26842830231)
     assert worst["grade"] == "unmet"
@@ -604,7 +605,7 @@ def test_invalid_window_cannot_grade_overshoot_or_verify_the_well_fault(tmp_path
             contents, count = re.subn(rf"(?m)^m_{name} = .*?$", f"m_{name} = {value}", contents)
             assert count == 1
         log.write_text(contents)
-        # The record's published extremes bind its logs (check_log_provenance),
+        # The record's published extremes bind its logs (check_log_extremes),
         # so a rewritten value is a rewritten record: restate both.
         record_file = dst / "records" / (record_id + ".md")
         body = record_file.read_text()
