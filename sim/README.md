@@ -6,10 +6,10 @@ sim-harness core (see `harness/README.md`) plus this block's layer on it: the
 capacitors and poly resistors, and the transient SOA checker.
 
 The first record for a part of the block is the feedback divider and
-comparator (`fb-comparator/`, graded against proposed limits only); there is
-no pump schematic yet. (`device-char/` is measured device data, with its own
-reports; it grades no spec row.) The rest is the machinery to produce records,
-and the proof that it reads what it claims to.
+comparator (`fb-comparator/`, graded against proposed limits only). The
+[integrated converter experiments](converter/README.md) now exercise the
+captured circuit. Its [recorded conditions](converter/RESULTS.md) include
+failed device screens. The fleet grid and block qualification remain open.
 
 | Path | What it is |
 |---|---|

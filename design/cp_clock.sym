@@ -1,0 +1,38 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1"}
+V {}
+S {}
+E {}
+B 4 -120 -85 120 85 {}
+T {cp_clock} -120 -107 0 0 0.28 0.28 {}
+T {@name} -120 89 0 0 0.23 0.23 {layer=13}
+B 5 -142.5 -62.5 -137.5 -57.5 {name=vin dir=inout}
+L 4 -140 -60 -120 -60 {}
+T {vin} -115 -66 0 0 0.21 0.21 {}
+B 5 -142.5 -32.5 -137.5 -27.5 {name=vss dir=inout}
+L 4 -140 -30 -120 -30 {}
+T {vss} -115 -36 0 0 0.21 0.21 {}
+B 5 -142.5 -2.5 -137.5 2.5 {name=en dir=inout}
+L 4 -140 0 -120 0 {}
+T {en} -115 -6 0 0 0.21 0.21 {}
+B 5 -142.5 27.5 -137.5 32.5 {name=ring0 dir=inout}
+L 4 -140 30 -120 30 {}
+T {ring0} -115 24 0 0 0.21 0.21 {}
+B 5 -142.5 57.5 -137.5 62.5 {name=auxb dir=inout}
+L 4 -140 60 -120 60 {}
+T {auxb} -115 54 0 0 0.21 0.21 {}
+B 5 137.5 -62.5 142.5 -57.5 {name=pulse1b dir=inout}
+L 4 140 -60 120 -60 {}
+T {pulse1b} 115 -66 0 1 0.21 0.21 {}
+B 5 137.5 -32.5 142.5 -27.5 {name=pulse2b dir=inout}
+L 4 140 -30 120 -30 {}
+T {pulse2b} 115 -36 0 1 0.21 0.21 {}
+B 5 137.5 -2.5 142.5 2.5 {name=vhi dir=inout}
+L 4 140 0 120 0 {}
+T {vhi} 115 -6 0 1 0.21 0.21 {}
+B 5 137.5 27.5 142.5 32.5 {name=vlo dir=inout}
+L 4 140 30 120 30 {}
+T {vlo} 115 24 0 1 0.21 0.21 {}

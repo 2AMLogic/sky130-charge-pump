@@ -1,0 +1,28 @@
+PDK: sky130A (open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7) via search_root:~/.ciel; models /home/loom/.ciel/sky130A/libs.tech/combined/sky130.lib.spice
+ngspice: ngspice-47 : Circuit level simulation program; toolchain pins conform
+deck: smoke-fault at tt_27c_3.30v; 15 SOA node pair(s)
+scratch workspace: /workspace/work/2amlogic-sky130-charge-pump-5af092d4/.loom/worktrees/2amlogic-sky130-charge-pump-5af092d4/issue-3/sim/smoke-fault/_build/probe-20261231-173125-thliqcfg
+SOA: FAIL (11 violation(s))
+  xpg: vgs=6.000  vgd=6.000  vds=0.000  vbs_forward=0.000  vbd_forward=0.000  vbs_reverse=0.000  vbd_reverse=0.000
+  xpd: vgs=0.000  vgd=11.000  vds=11.000  vbs_forward=0.000  vbd_forward=-11.000  vbs_reverse=0.000  vbd_reverse=11.000
+  xpn: vgs=0.450  vgd=0.000  vds=0.450  vbs_forward=0.450  vbd_forward=0.000  vbs_reverse=-0.450  vbd_reverse=0.000
+  xpp: vgs=0.000  vgd=0.000  vds=0.000  vbs_forward=0.450  vbd_forward=0.450  well_forward=0.450  vbs_reverse=-0.450  vbd_reverse=-0.450
+  xdut.xmn1: vgs=2.463  vgd=2.090  vds=2.305  vbs_forward=0.000  vbd_forward=-0.000  vbs_reverse=3.300  vbd_reverse=5.303
+  xdut.xmn2: vgs=2.305  vgd=2.090  vds=2.463  vbs_forward=0.000  vbd_forward=-0.000  vbs_reverse=3.300  vbd_reverse=5.303
+  xdut.xmp1: vgs=1.932  vgd=2.090  vds=1.932  vbs_forward=0.000  vbd_forward=0.879  well_forward=-0.000  vbs_reverse=0.000  vbd_reverse=1.932
+  xdut.xmp2: vgs=1.932  vgd=2.090  vds=1.932  vbs_forward=0.000  vbd_forward=0.879  well_forward=-0.000  vbs_reverse=0.000  vbd_reverse=1.932
+  xdut.xcfly1: plate=3.300
+  xdut.xcfly2: plate=3.300
+  VIOLATION xpg (sky130_fd_pr__nfet_g5v0d10v5) vgs: 6.000 V exceeds the 5.5 V bound
+  VIOLATION xpg (sky130_fd_pr__nfet_g5v0d10v5) vgd: 6.000 V exceeds the 5.5 V bound
+  VIOLATION xpd (sky130_fd_pr__nfet_g5v0d10v5) vgd: 11.000 V exceeds the 5.5 V bound
+  VIOLATION xpd (sky130_fd_pr__nfet_g5v0d10v5) vds: 11.000 V exceeds the 10.5 V bound
+  VIOLATION xpd (sky130_fd_pr__nfet_g5v0d10v5) vbd_reverse: 11.000 V exceeds the 5.5 V bound
+  VIOLATION xpn (sky130_fd_pr__nfet_g5v0d10v5) vbs_forward: 0.450 V exceeds the 0.3 V bound
+  VIOLATION xpp (sky130_fd_pr__pfet_g5v0d10v5) vbs_forward: 0.450 V exceeds the 0.3 V bound
+  VIOLATION xpp (sky130_fd_pr__pfet_g5v0d10v5) vbd_forward: 0.450 V exceeds the 0.3 V bound
+  VIOLATION xpp (sky130_fd_pr__pfet_g5v0d10v5) well_forward: 0.450 V exceeds the 0.3 V bound
+  VIOLATION xdut.xmp1 (sky130_fd_pr__pfet_g5v0d10v5) vbd_forward: 0.879 V exceeds the 0.3 V bound
+  VIOLATION xdut.xmp2 (sky130_fd_pr__pfet_g5v0d10v5) vbd_forward: 0.879 V exceeds the 0.3 V bound
+bench: vout_max=5.171
+PASS: the SOA checker flagged all 9 planted fault(s) beside the deck's known start-up result; deck, log and measurements in /workspace/work/2amlogic-sky130-charge-pump-5af092d4/.loom/worktrees/2amlogic-sky130-charge-pump-5af092d4/issue-3/sim/smoke-fault/_build/probe-20261231-173125-thliqcfg
