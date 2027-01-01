@@ -6,9 +6,12 @@ the start-up and shutdown criteria of issue #50.
 ## Status
 
 **With VREF at its nominal 1.200 V, the checked-in design passes all six start-up
-screens and the shutdown-current screen of issue #50.** The ends of the VREF
-tolerance have no recorded run yet. The design still overstresses devices when it starts into a
-100 nF output and when EN falls. The shutdown run shows both.
+screens and the shutdown-current screen of issue #50.** At 1.212 V the
+design exceeds the proposed 5.20 V ceiling.
+The shutdown run also shows device
+stress when starting into 100 nF and when EN falls.
+
+### Nominal VREF
 
 | Start of VOUT, 1 nF | SOA.1, SOA.2, SOA.3, SOA.5, SOA.6 | Highest VOUT | Record |
 |---|---|---|---|
@@ -27,14 +30,35 @@ junction can be a discharged top plate at 0 V at time zero. Its peak gives
 no information about margin after enable.
 
 VOUT peaks at fs, 125 °C, 3.63 V, 35 mV below the proposed 5.20 V ceiling
-at the nominal 1.200 V VREF required by #50. Two local diagnostic probes
-starting from 0 V at that corner gave 5.117 V at VREF = 1.188 V and 5.213 V
-at VREF = 1.212 V. The latter exceeds SOA.5 by 13 mV. These probes cover
-one start at each endpoint, outside the nominal P45 records.
+at the nominal 1.200 V VREF required by #50.
 
-**No start-up result is recorded at 1.188 V or 1.212 V.** The benches for both
-ends of IN.3 are in `sim/nmos-pump-start-*-vref-low` and `-vref-high`, each
-over the same 45 points. SOA.5 stays open at those references until they run.
+### VREF endpoints
+
+At 1.212 V, 11 of 270 traces exceeded the proposed 5.20 V ceiling.
+The highest peak was 5.212937 V at fs, 125 °C and 3.63 V.
+At 1.188 V, all 45 points from 0 V passed, with a peak of 5.117125 V.
+The five prebiased starts at 1.188 V remain unverified.
+
+| VREF | Start of VOUT, 1 nF | SOA.5 passes | Highest VOUT | P45 evidence |
+|---|---|---|---|---|
+| 1.188 V | 0 V | 45 of 45 | 5.117125 V | [record](../nmos-pump-start-zero-vref-low/records/20270101-212720-ddb5733.md) |
+| 1.212 V | 0 V | 43 of 45 | 5.212905 V | [record](../nmos-pump-start-zero-vref-high/records/20270101-211304-7fe6567.md) |
+| 1.212 V | VIN − 0.11 V | 43 of 45 | 5.212936 V | [record](../nmos-pump-start-below-vref-high/records/20270101-211304-7fe6567.md) |
+| 1.212 V | VIN − 0.10 V | 43 of 45 | 5.212935 V | [record](../nmos-pump-start-threshold-vref-high/records/20270101-211304-7fe6567.md) |
+| 1.212 V | VIN − 0.09 V | 43 of 45 | 5.212937 V | [record](../nmos-pump-start-above-vref-high/records/20270101-211304-7fe6567.md) |
+| 1.212 V | VIN + 0.8 V | 43 of 45 | 5.212767 V | [record](../nmos-pump-start-high-vref-high/records/20270101-211304-7fe6567.md) |
+| 1.212 V | 5.0 V | 44 of 45 | 5.211494 V | [record](../nmos-pump-start-charged-vref-high/records/20270101-211304-7fe6567.md) |
+
+- At ff, 125 °C and 3.63 V, 5 of 6 starts exceeded the ceiling.
+- At fs, 125 °C and 3.63 V, 6 of 6 starts exceeded the ceiling.
+
+All the listed endpoint traces pass SOA.1, SOA.2, SOA.3 and SOA.6.
+The condition tables for
+[1.212 V](results/20270101-vref-high/conditions.csv) and [1.188 V](results/20270101-vref-low-zero/conditions.csv)
+give the unrounded peak and its time for every start. SOA.5 uses the
+unrounded value. The proposed 5.20 V ceiling stays unchanged under #3.
+
+### Shutdown current at nominal VREF
 
 | Shutdown | Points | VIN draw | Limit (proposed) |
 |---|---|---|---|
@@ -241,8 +265,9 @@ python3 nmos-pump/reduce.py OUT_DIR nmos-pump-start-charged/RECORD_ID
 Add `--vref low` or `--vref high` to `bench.py` for the ends of the VREF
 tolerance. The experiment name then ends in `-vref-low` or `-vref-high`.
 
-The runs at `47ed7f8` used the local harness with the pinned PDK and ngspice
-47. On a development host the equivalent command for the charged start is
+The nominal and endpoint records above used the local harness with the
+pinned PDK and ngspice 47. On a development host the equivalent command
+for the charged start is
 
 ```sh
 python3 -m harness.cli run nmos-pump-start-charged --backend local \
@@ -258,11 +283,22 @@ run ID and frozen fragment. Each corner needs one successful raw entry and
 a matching log digest. A completed run can fail a device limit and still
 support a current grade. A simulator error invalidates the run.
 
-To regenerate the four current tables from the retained records, run from
+To regenerate the four nominal tables from the retained records, run from
 `sim/` with a new output directory.
 
 ```sh
 python3 nmos-pump/reduce.py OUT_DIR \
   nmos-pump-start-{zero,below,threshold,above,high,charged}/20270101-104622-47ed7f8 \
   nmos-pump-off/20270101-104622-47ed7f8
+```
+
+To reproduce the endpoint tables, run each command from `sim/` in Bash
+with a fresh output directory. A completed run with a limit violation
+returns 1 and writes its tables. A rejected record returns 2.
+
+```sh
+python3 nmos-pump/reduce.py OUT_LOW \
+  nmos-pump-start-zero-vref-low/20270101-212720-ddb5733
+python3 nmos-pump/reduce.py OUT_HIGH \
+  nmos-pump-start-{zero,below,threshold,above,high,charged}-vref-high/20270101-211304-7fe6567
 ```

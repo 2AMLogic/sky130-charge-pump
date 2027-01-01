@@ -81,9 +81,18 @@ level-shifter junction went forward at every P45 point
 
 The checked-in netlist passes SOA.1, SOA.2, SOA.3, SOA.6 and the proposed SOA.5
 at all 45 P45 points from each of the six starting voltages, with 1 nF on VOUT
-and VREF at its nominal 1.200 V. No pass is claimed at 1.188 V or 1.212 V.
+and VREF at its nominal 1.200 V.
 Shutdown current passes the proposed SD.1 at all 20 graded points. The
 [experiment notes](../../sim/nmos-pump/README.md) link the records.
+
+The [endpoint records](../../sim/nmos-pump/README.md#vref-endpoints)
+use the same 10 µs, no-load start-up screen and initial conditions.
+At 1.212 V, 11 of 270 traces exceeded the proposed 5.20 V ceiling.
+The highest peak was 5.212937 V at fs, 125 °C and 3.63 V.
+At 1.188 V, all 45 points from 0 V passed, with a peak of 5.117125 V.
+The five prebiased starts at 1.188 V remain unverified.
+All recorded endpoint traces pass SOA.1, SOA.2, SOA.3 and SOA.6.
+These screens do not establish a pass across the IN.3 tolerance.
 
 In the two start-up runs of the first revision SOA.2 failed at every point.
 Decision 4, the larger plate reservoir and the larger enable-edge capacitors
@@ -113,12 +122,10 @@ have the details.
   voltage across their plates, above 5.5 V. The peak depends on timestep.
   At a 1 ns step the probes give 5.403 V with 100 nF and 5.635 V with 1 nF.
   No recorded run covers this edge with 1 nF.
-- **The VOUT limit of decision 2 has no room for the VREF tolerance.** IN.3
-  allows ± 1 %, which moves the limit by about 50 mV. The worst start-up peak is
-  5.165 V at nominal VREF, 35 mV below the proposed SOA.5 ceiling of 5.20 V. A
-  probe of that point with VREF at 1.212 V peaks at 5.213 V. Start-up benches
-  for 1.188 V and 1.212 V exist but have no recorded run, so SOA.5 is open at
-  both ends of the tolerance.
+- **SOA.5 fails at the upper end of IN.3.** At 1.200 V the worst peak
+  of 5.165 V leaves 35 mV of margin. At 1.212 V the worst recorded peak
+  exceeds the unchanged 5.20 V ceiling by 12.94 mV. Issue #3 must resolve
+  this overvoltage before the rail limit can cover the full ±1 % tolerance.
 
 The [nominal VREF traces](../../sim/nmos-pump/results/20270101-free-driver/conditions.csv)
 show up to 128.5 mA drawn at VIN (sf, −40 °C, 3.63 V, VOUT initially 0 V).

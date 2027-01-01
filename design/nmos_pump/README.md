@@ -9,8 +9,8 @@ The netlist the simulations use is [charge_pump_nmos.spice](charge_pump_nmos.spi
 
 At nominal VREF (1.200 V) this netlist passes the 1 nF start-up screens of
 issue #50 at all 45 P45 points and the shutdown-current screen at its 20
-graded points. It still overstresses devices when it starts into 100 nF
-and when EN falls. The
+graded points. At 1.212 V, VOUT exceeds 5.20 V during start-up. Starting
+into 100 nF and the falling EN edge also overstress devices. The
 [experiments](../../sim/nmos-pump/README.md) have the results. The reasons for
 the topology are in
 [record 0004](../../spec/decision-records/0004-all-nmos-converter.md).
@@ -127,10 +127,9 @@ clock, free output and change in mean VOUT from 0 to 10 mA.
   and reaches 5.635 V in a local 1 nF probe. The
   [stress table](../../sim/nmos-pump/README.md#device-stress-in-the-shutdown-run)
   has the details. Issue #3 has to solve this and the 100 nF start.
-- The output limit has no room for the ± 1 % VREF tolerance of IN.3. At nominal
-  VREF the highest peak is 5.165 V, against the proposed 5.20 V. With VREF at
-  1.212 V, a local probe of the same point peaks at 5.213 V. The start-up
-  sweeps at 1.188 V and 1.212 V have not run yet.
+- The [reference sweeps](../../sim/nmos-pump/README.md#vref-endpoints)
+  leave SOA.5 open under #3. At 1.212 V the peak reaches 5.212937 V.
+  The five prebiased starts at 1.188 V remain unverified.
 - VIN collapse with a charged output is not covered here. An EN pulse too short
   for the plate rail to rise is also unchecked. Its falling edge takes back the
   charge that holds the rail above VSS.

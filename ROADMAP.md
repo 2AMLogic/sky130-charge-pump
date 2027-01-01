@@ -68,8 +68,9 @@ Not done:
   device screens. Its replacement, the
   [all-NMOS converter](design/nmos_pump/README.md) (#50), passes its
   [1 nF start-up and shutdown-current screens](sim/nmos-pump/README.md) at
-  nominal VREF but overstresses devices starting into 100 nF and when EN falls. Those two, load,
-  ripple, efficiency and settling follow under #3.
+  nominal VREF. At 1.212 V the 1 nF start exceeds the proposed 5.20 V ceiling.
+  Starting into 100 nF and the falling EN edge also overstress devices. Issue
+  #3 covers these failures, load, ripple, efficiency and settling.
 - **No layout, and no DRC sign-off path yet.** In the current smoke record the
   curated deck answers `clean_partial` with zero violations: it names the
   `capm` MiM rules and the thick-oxide rules it has not transcribed

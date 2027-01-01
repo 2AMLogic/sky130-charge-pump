@@ -156,10 +156,15 @@ def test_reducer_passes_a_clean_point():
     assert all(_row()[g] is True for g in ("SOA.1", "SOA.2", "SOA.3", "SOA.5", "SOA.6"))
 
 
+def test_soa5_grades_the_unrounded_peak():
+    # A high-reference start can miss by less than half a millivolt.
+    assert _row(vout_peak_v=5.2)["SOA.5"] is True
+    assert _row(vout_peak_v=5.2003643952)["SOA.5"] is False
+
+
 def test_reducer_flags_planted_faults():
     inventory = _inventory()
     pairs = soa.TerminalPairs.of(inventory)
-    assert _row(vout_peak_v=5.2001)["SOA.5"] is False
     # One microvolt of forward bias on one junction is a miss.
     _, _, _, anode, cathode, _ = next(j for j in bench.junctions(inventory) if j[3] != j[4])
     pair = soa.pair_key(anode, cathode)
@@ -245,6 +250,8 @@ OFF = "nmos-pump-off/20270101-073345-e5dbece"
 LOCAL_ID = "20270101-104622-47ed7f8"
 LOCAL_OFF = f"nmos-pump-off/{LOCAL_ID}"
 LOCAL_RUNS = (*(f"nmos-pump-start-{case}/{LOCAL_ID}" for case in bench.PREBIAS), LOCAL_OFF)
+HIGH_RUNS = tuple(f"nmos-pump-start-{case}-vref-high/20270101-211304-7fe6567"
+                  for case in bench.PREBIAS)
 FIRST_REVISION = ("nmos-pump-start-charged/20270101-073344-e5dbece",
                   "nmos-pump-start-threshold/20270101-073334-e5dbece", OFF)
 
@@ -252,6 +259,8 @@ FIRST_REVISION = ("nmos-pump-start-charged/20270101-073344-e5dbece",
 @pytest.mark.parametrize("revision, sources, status", [
     ("20270101-first-revision", FIRST_REVISION, 1),  # SOA.2 misses
     ("20270101-free-driver", LOCAL_RUNS, 0),
+    ("20270101-vref-low-zero", ("nmos-pump-start-zero-vref-low/20270101-212720-ddb5733",), 0),
+    ("20270101-vref-high", HIGH_RUNS, 1),  # SOA.5 misses
 ])
 def test_records_still_reduce_to_their_published_tables(tmp_path, capsys, revision, sources, status):
     assert reduce.main([str(tmp_path / "out"), *sources]) == status
