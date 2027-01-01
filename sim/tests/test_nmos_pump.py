@@ -449,20 +449,20 @@ def test_shutdown_record_shows_the_device_stress_the_notes_list():
     limits. The reduction grades current only, so this keeps the stress table
     in nmos-pump/README.md tied to the record."""
     _, pairs, _, points, measured = reduce.verified_record(
-        SIM / "nmos-pump-off/records/20270101-084647-6c4851d.md")
+        SIM / "nmos-pump-off/records/20270101-104622-47ed7f8.md")
     peaks = [soa.score(pairs.inventory, pairs.extrema(measured[p.corner_id])).peaks for p in points]
 
     def misses(limit, metrics, *devices):
         worst = [max(at[f"xdut.{d}"][m] for d in devices for m in metrics) for at in peaks]
         return sum(v > limit for v in worst), round(max(worst), 3)
     forward = ["vbd_forward"]
-    assert misses(0, forward, "xleg1.xpdn", "xleg2.xpdn") == (45, 1.0)
-    assert misses(0, ["vbs_forward"], "xser") == (45, 0.795)
-    assert misses(0, forward, "xleg1.xbp")[0] == 0 and misses(0, forward, "xleg2.xbp") == (45, 0.048)
-    assert misses(5.5, ["vgs", "vgd"], "xleg1.xpup", "xleg2.xpup") == (33, 5.869)
-    assert misses(0, forward, "xleg1.xgn_n") == (29, 0.693)
-    assert misses(0, forward, "xleg2.xgn_n") == (32, 0.564)
-    assert misses(0, forward, "xleg1.xgn_n", "xleg2.xgn_n") == (40, 0.693)
+    assert misses(0, forward, "xleg1.xpdn", "xleg2.xpdn") == (45, 0.997)
+    assert misses(0, ["vbs_forward"], "xser") == (45, 0.804)
+    assert misses(0, forward, "xleg1.xbp")[0] == 0 and misses(0, forward, "xleg2.xbp") == (45, 0.043)
+    assert misses(5.5, ["vgs", "vgd"], "xleg1.xpup", "xleg2.xpup") == (32, 5.853)
+    assert misses(0, forward, "xleg1.xgn_n") == (29, 0.554)
+    assert misses(0, forward, "xleg2.xgn_n") == (26, 0.492)
+    assert misses(0, forward, "xleg1.xgn_n", "xleg2.xgn_n") == (38, 0.554)
     assert misses(0, forward, *(f"xleg{leg}.{d}" for leg in (1, 2) for d in ("xgp_n", "xqdn", "xbn")),
-                  "xclock.xbm1_n", "xclock.xbm2_n", "xclock.xbx_n", "xclock.xh1_n") == (45, 0.38)
-    assert misses(5.5, ["vbs_reverse"], "xgbd") == misses(5.5, ["vgs"], "xgbd") == (1, 5.502)
+                  "xclock.xbm1_n", "xclock.xbm2_n", "xclock.xbx_n", "xclock.xh1_n") == (45, 0.373)
+    assert misses(5.5, ["vbs_reverse"], "xgbd") == misses(5.5, ["vgs"], "xgbd") == (1, 5.518)

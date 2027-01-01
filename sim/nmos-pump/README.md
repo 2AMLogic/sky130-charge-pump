@@ -5,88 +5,76 @@ the start-up and shutdown criteria of issue #50.
 
 ## Status
 
-The previous runs held both level-shifter drains at 0 V and cannot
-certify the start-up or shutdown screens of issue #50. The revised design
-has a VIN-fed well bias. The revised benches discharge the six flying top
-plates and leave both driver outputs free. **The full P45 grades are
-pending.**
-
-On the revised design, a local probe from 0 V at fs, 125 °C, 3.63 V
-peaks at 5.117 V with VREF at 1.188 V and 5.213 V with VREF at 1.212 V.
-The latter misses the proposed ceiling by 13 mV. At fs, 27 °C, 3.63 V,
-`gb` still exceeds 5.5 V after EN falls with 100 nF and 1 nF. These
-diagnostics leave the same problems open for #3.
-
-## Previous revision with constrained drains
-
-The tables below describe the previous netlist with `b` constrained and
-`go` free. The 100 nF shutdown run also shows two device stress failures.
+**The checked-in design passes all six start-up screens and the shutdown-current
+screen of issue #50.** It still overstresses devices when it starts into a
+100 nF output and when EN falls. The shutdown run shows both.
 
 | Start of VOUT, 1 nF | SOA.1, SOA.2, SOA.3, SOA.5, SOA.6 | Highest VOUT | Record |
 |---|---|---|---|
-| 0 V | 45 of 45 pass | 5.165 V | [20270101-084643-6c4851d](../nmos-pump-start-zero/records/20270101-084643-6c4851d.md) |
-| VIN − 0.11 V | 45 of 45 pass | 5.165 V | [20270101-084426-6c4851d](../nmos-pump-start-below/records/20270101-084426-6c4851d.md) |
-| VIN − 0.10 V | 45 of 45 pass | 5.165 V | [20270101-084646-6c4851d](../nmos-pump-start-threshold/records/20270101-084646-6c4851d.md) |
-| VIN − 0.09 V | 45 of 45 pass | 5.165 V | [20270101-084216-6c4851d](../nmos-pump-start-above/records/20270101-084216-6c4851d.md) |
-| VIN + 0.8 V | 45 of 45 pass | 5.165 V | [20270101-084806-09ec347](../nmos-pump-start-high/records/20270101-084806-09ec347.md) |
-| 5.0 V | 45 of 45 pass | 5.163 V | [20270101-084210-6c4851d](../nmos-pump-start-charged/records/20270101-084210-6c4851d.md) |
+| 0 V | 45 of 45 pass | 5.165 V | [20270101-104622-47ed7f8](../nmos-pump-start-zero/records/20270101-104622-47ed7f8.md) |
+| VIN − 0.11 V | 45 of 45 pass | 5.165 V | [20270101-104622-47ed7f8](../nmos-pump-start-below/records/20270101-104622-47ed7f8.md) |
+| VIN − 0.10 V | 45 of 45 pass | 5.165 V | [20270101-104622-47ed7f8](../nmos-pump-start-threshold/records/20270101-104622-47ed7f8.md) |
+| VIN − 0.09 V | 45 of 45 pass | 5.165 V | [20270101-104622-47ed7f8](../nmos-pump-start-above/records/20270101-104622-47ed7f8.md) |
+| VIN + 0.8 V | 45 of 45 pass | 5.165 V | [20270101-104622-47ed7f8](../nmos-pump-start-high/records/20270101-104622-47ed7f8.md) |
+| 5.0 V | 45 of 45 pass | 5.163 V | [20270101-104622-47ed7f8](../nmos-pump-start-charged/records/20270101-104622-47ed7f8.md) |
 
-No junction went above 0 V at any of the 270 points. The worst gate voltage was
-5.220 V and the worst reverse body voltage 5.382 V, against 5.5 V. VOUT peaks at
-fs, 125 °C, 3.63 V, 35 mV below the proposed 5.20 V limit
-([tables](results/20270101-enable-charge/conditions.csv)). In those tables
-`limiting_junction` is the 0 V initial condition at time zero, not a measure of
-the margin after enable.
+No junction exceeded 0 V in the 270 traces. The largest signed drain-to-well
+peak of `bp` was −309.8 µV across both legs. The largest gate voltage
+was 5.216 V and the largest reverse body voltage 5.382 V, against 5.5 V.
+In the [tables](results/20270101-free-driver/conditions.csv), the limiting
+junction can be a discharged top plate at 0 V at time zero. Its peak gives
+no information about margin after enable.
 
-These runs use the nominal VREF of 1.200 V, as issue #50 asks. IN.3 allows
-± 1 %, and the margin does not cover it. A local probe of the worst point from
-0 V, with VREF at 1.212 V, peaks at 5.213 V during start-up and at 5.208 V
-between 5 and 12 µs.
+VOUT peaks at fs, 125 °C, 3.63 V, 35 mV below the proposed 5.20 V ceiling
+at the nominal 1.200 V VREF required by #50. Two local diagnostic probes
+starting from 0 V at that corner gave 5.117 V at VREF = 1.188 V and 5.213 V
+at VREF = 1.212 V. The latter exceeds SOA.5 by 13 mV. These probes cover
+one start at each endpoint, outside the nominal P45 records. Issue #3
+retains the reference tolerance check.
 
 | Shutdown | Points | VIN draw | Limit (proposed) |
 |---|---|---|---|
-| 3.30 V, 27 °C | 5 | 0.39–0.73 µA | 1 µA, all pass |
-| 125 °C | 15 | 0.54–1.01 µA | 5 µA, all pass |
-| Other points | 25 | 0.32–1.09 µA | none |
+| 3.30 V, 27 °C | 5 | 0.42–0.75 µA | 1 µA, all pass |
+| 125 °C | 15 | 0.75–2.39 µA | 5 µA, all pass |
+| Other points | 25 | 0.32–1.10 µA | none |
 
-Record: [20270101-084647-6c4851d](../nmos-pump-off/records/20270101-084647-6c4851d.md),
-[table](results/20270101-enable-charge/shutdown.csv).
+The [shutdown record](../nmos-pump-off/records/20270101-104622-47ed7f8.md)
+measures the final 100 µs of 1 ms with EN low. VOUT moves freely on 100 nF
+external plus 100 pF on die. The [table](results/20270101-free-driver/shutdown.csv)
+includes its mean voltage and the total draw at VIN, including both well
+bias circuits.
 
 ### Device stress in the shutdown run
 
-**That record has status fail, for device stress.** There are two separate
-causes, and issue #3 has to solve both.
+**The shutdown record fails the device stress checks.** Its current grade
+is independent. The following peaks span the complete 100 nF traces.
 
-| Where | Limit | Points that miss | Worst value in the record | When |
-|---|---|---|---|---|
-| Plates `p`, below VSS | SOA.2, 0 V | 45 | 1.00 V | start into 100 nF |
-| Plate supply `vpl`, below VSS | SOA.2, 0 V | 45 | 0.79 V | start into 100 nF |
-| `b` above `a`, the well of `bp`, leg 2 | SOA.2, 0 V | 45 | 0.048 V | start into 100 nF |
-| Gate of the plate pull-up `pup` | SOA.1, 5.5 V | 33 | 5.87 V | start into 100 nF |
-| Driver output `gn`, below VSS | SOA.2, 0 V | 40 (leg 1: 29, leg 2: 32) | 0.69 V | after EN falls |
-| `gp`, `q`, `b` and clock nodes, below VSS | SOA.2, 0 V | 45 | 0.38 V | after EN falls |
-| `gb`, on `gbd`, `gbp` and both `gbs` | SOA.6, 5.5 V | 1 | 5.502 V | 0.3 µs after EN falls |
+| Where | Limit | Points that miss | Worst value in the record |
+|---|---|---|---|
+| Plates `p`, below VSS | SOA.2, 0 V | 45 | 0.997 V |
+| Plate supply `vpl`, below VSS | SOA.2, 0 V | 45 | 0.804 V |
+| `b` above `aw`, the well of `bp`, leg 2 | SOA.2, 0 V | 45 | 0.043 V |
+| Gate of the plate pull-up `pup` | SOA.1, 5.5 V | 32 | 5.853 V |
+| Driver output `gn`, below VSS | SOA.2, 0 V | 38 (leg 1 at 29, leg 2 at 26) | 0.554 V |
+| `gp`, `q`, `b` and clock nodes, below VSS | SOA.2, 0 V | 45 | 0.373 V |
+| `gb`, on `gbd`, `gbp` and both `gbs` | SOA.6, 5.5 V | 1 | 5.518 V |
 
-At that last point `gbd` also misses SOA.1 by the same amount, from gate to
-source. `gbx` goes up to 30 mV below VSS at 30 points, during the start. `hold`,
-the ring nodes, `gb` and `vx` have misses under 10 mV that the probes do not
-place in time.
+The same peak on `gb` breaks SOA.1 for `gbd` from gate to source. `gbx`
+falls up to 30 mV below VSS at 30 points.
 
-The record keeps peaks but not their times. The last column comes from local
-single-corner probes of the same circuit, which are not recorded evidence: fs at
-−40 and 27 °C, 3.63 V, and ss, −40 °C, 2.97 V.
+The shutdown record stores extrema without times. Local diagnostic probes
+at fs, 27 °C, 3.63 V show two separate problems for #3. With 100 nF, the
+plate, `vpl`, `bp` and `pup` violations occur during start-up. After EN falls
+at 20 µs, `gn` goes below VSS and `gb` exceeds 5.5 V with either capacitor.
 
-**The EN-fall failures do not need the 100 nF capacitor.** Probes at fs, 27 °C,
-3.63 V give:
-
-| After EN falls | 100 nF | 1 nF |
+| First 6 µs after EN falls | 100 nF, 10 ns step | 1 nF, 1 ns step |
 |---|---|---|
-| Lowest `gn`, either leg, in the first 6 µs | −0.51 V | −0.48 V |
-| Highest `gb` | 5.48–5.52 V, depending on the timestep | 5.61–5.64 V with steps of 0.5, 1 and 10 ns |
+| Lowest `gn`, either leg | −0.478 V | −0.480 V |
+| Highest `gb` | 5.518 V | 5.635 V |
 
-While EN is high, `gn` stays above 0 V in both cases. With 100 nF, `gb` ends up
-so close to 5.5 V that the timestep decides the verdict. With 1 nF it misses
-clearly. No recorded run covers the falling edge with 1 nF.
+These times and the 1 nF falling edge have no recorded sweep. The previous
+revision also showed timestep sensitivity near 5.5 V. Timed traces and a
+timestep check are needed before closing either stress failure.
 
 ## Superseded initial conditions
 
@@ -101,8 +89,8 @@ With the [previous circuit](../nmos-pump-start-charged/corners/20270101-084210-6
 and the corrected bench, leg 2 reaches +65.2 µV from drain to well at
 tt, 27 °C, 3.30 V with VOUT initially at 5 V. The
 [regression](../tests/test_nmos_pump.py) runs this negative control alongside
-the new design. The corrected circuit peaks at −645.7 µV in the same
-single-corner check. Both peaks occur at time zero. The new design biases
+the new design. The [new trace](../nmos-pump-start-charged/corners/20270101-104622-47ed7f8/tt_27c_3.30v.log)
+peaks at −645.7 µV there. Both peaks occur at time zero. The new design biases
 the source and well of `bp` from VIN through `seed` and connects them to `a`
 through `rwell`.
 
@@ -230,8 +218,8 @@ python3 -m harness.cli run nmos-pump-start-charged --backend batch \
 python3 nmos-pump/reduce.py OUT_DIR nmos-pump-start-charged/RECORD_ID
 ```
 
-
-On a development host with the pinned PDK and ngspice 47, run the charged start with
+The runs at `47ed7f8` used the local harness with the pinned PDK and ngspice
+47. On a development host the equivalent command for the charged start is
 
 ```sh
 python3 -m harness.cli run nmos-pump-start-charged --backend local \
@@ -240,3 +228,12 @@ python3 -m harness.cli run nmos-pump-start-charged --backend local \
 
 The raw decks retain the absolute include paths used by the simulator.
 Regenerate them through the harness to resolve those paths on another host.
+
+To regenerate the four current tables from the retained records, run from
+`sim/` with a new output directory.
+
+```sh
+python3 nmos-pump/reduce.py OUT_DIR \
+  nmos-pump-start-{zero,below,threshold,above,high,charged}/20270101-104622-47ed7f8 \
+  nmos-pump-off/20270101-104622-47ed7f8
+```

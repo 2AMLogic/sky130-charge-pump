@@ -33,8 +33,8 @@ VIN through the start of enable. A short poly resistor connects it to the
 auxiliary top plate `a`. The drop across that resistor gives the well a head
 start while `a` is discharged and the driver output `b` is free. SOA.2 requires
 `b` ≤ `aw` at the drain and `aw` ≥ VSS against the substrate. The 1 nF
-start-up runs check both conditions from time zero. A 100 nF start can still violate
-the first condition in leg 2 (see Open).
+start-up runs check both conditions from time zero. The first fails in leg 2
+when starting into 100 nF (see Open).
 
 This decision replaces the PMOS output switch of record 0001 D2 and, with it,
 the highest-potential well of D3. D3 also rejected an NMOS pre-charge, because
@@ -76,38 +76,37 @@ level-shifter junction went forward at every P45 point
 
 ## Evidence
 
-The checked-in netlist needs a fresh set of six P45 start-up runs and a
-shutdown run with the corrected initial conditions. The
-[experiment notes](../../sim/nmos-pump/README.md) describe the superseded
-results and the regression on the charged start.
+The checked-in netlist passes SOA.1, SOA.2, SOA.3, SOA.6 and the proposed SOA.5
+at all 45 P45 points from each of the six starting voltages, with 1 nF on VOUT.
+Shutdown current passes the proposed SD.1 at all 20 graded points. The
+[experiment notes](../../sim/nmos-pump/README.md) link the records.
 
 In the two start-up runs of the first revision SOA.2 failed at every point.
 Decision 4, the larger plate reservoir and the larger enable-edge capacitors
 answer those failures and the smaller ones found after them.
 
 The next bench held the driver drains `b` at 0 V in the DC solution, masking
-forward bias when the wells were tied directly to `a`. The corrected benches
+forward bias when the wells were tied directly to `a`. The superseding runs
 discharge the flying gates `go` instead, measure all six initial top-plate
 voltages and test the separate well bias of decision 1.
 
 ## Open
 
-Issue #3 has to resolve three failures. The following figures describe the
-previous circuit. The 100 nF extrema in the first two come from
-the [shutdown record](../../sim/nmos-pump-off/records/20270101-084647-6c4851d.md),
+Issue #3 has to resolve three failures. The 100 nF extrema in the first two come from
+the [shutdown record](../../sim/nmos-pump-off/records/20270101-104622-47ed7f8.md),
 which starts into 100 nF and then drops EN. Local single-corner probes, which
 are not recorded evidence, show when each one happens. The
 [experiment notes](../../sim/nmos-pump/README.md#device-stress-in-the-shutdown-run)
 have the details.
 
 - **Starting into 100 nF breaks SOA.1 and SOA.2.** The plate switches see up to
-  1.00 V of forward bias and 5.87 V from gate to source. The drain of `bp` in
-  leg 2 goes up to 48 mV above its well, at all 45 points.
+  1.00 V of forward bias and 5.85 V from gate to source. The drain of `bp` in
+  leg 2 goes up to 43 mV above its well, at all 45 points.
 - **The falling EN edge breaks SOA.2, SOA.6 and SOA.1, with 1 nF as well as
-  100 nF.** The level-shifter driver output `gn` goes up to 0.69 V below VSS,
-  and other driver and clock nodes up to 0.38 V. The output-switch bias `gb`
-  reaches 5.502 V in the record, against a limit of 5.5 V. In probes with 1 nF
-  it reaches 5.64 V. No recorded run covers this edge with 1 nF.
+  100 nF.** The level-shifter driver output `gn` goes up to 0.55 V below VSS,
+  and other driver and clock nodes up to 0.37 V. The output-switch bias `gb`
+  reaches 5.518 V in the record, against a limit of 5.5 V. In a probe with 1 nF
+  it reaches 5.63 V. No recorded run covers this edge with 1 nF.
 - **The VOUT limit of decision 2 has no room for the VREF tolerance.** IN.3
   allows ± 1 %, which moves the limit by about 50 mV. The worst start-up peak is
   5.165 V at nominal VREF, 35 mV below the proposed SOA.5 ceiling of 5.20 V. A

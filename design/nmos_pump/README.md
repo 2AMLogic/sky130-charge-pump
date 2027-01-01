@@ -7,10 +7,11 @@ control and its logic supplies. Open
 [charge_pump_nmos.sch](charge_pump_nmos.sch) with the SKY130A xschem library.
 The netlist the simulations use is [charge_pump_nmos.spice](charge_pump_nmos.spice).
 
-The previous start-up bench forced the level-shifter drains to 0 V. Its
-results cannot establish compliance with the initial conditions of issue
-#50. The revised circuit and bench require new P45 results for both start-up
-and shutdown. See the [experiments](../../sim/nmos-pump/README.md) and
+This netlist passes the 1 nF start-up screens of issue #50 at all 45 P45 points
+and the shutdown-current screen at its 20 graded points. It still overstresses
+devices when it starts into 100 nF and when EN falls. The
+[experiments](../../sim/nmos-pump/README.md) have the results. The reasons for
+the topology are in
 [record 0004](../../spec/decision-records/0004-all-nmos-converter.md).
 
 ## How it works
@@ -96,13 +97,18 @@ netlist has 93 MOSFETs, all `g5v0d10v5` (60 NMOS and 33 PMOS).
   a layout.
 - The well bias and rest-offset sinks need VREF present while VIN is present. The
   specification supplies both, settled, before EN.
-- Starting into 100 nF and the falling EN edge remain open stress failures.
-  The [earlier stress table](../../sim/nmos-pump/README.md#device-stress-in-the-shutdown-run)
-  describes the previous revision. Local probes on the revised circuit
-  still show the plate going below VSS at start and `gb` exceeding 5.5 V
-  after EN falls.
-- A local probe from 0 V at fs, 125 °C, 3.63 V with VREF at 1.212 V peaks
-  at 5.213 V. This exceeds the proposed 5.20 V ceiling.
+- Starting into a 100 nF output overstresses the plate switches. Across the
+  P45 points the plates go up to 1.00 V below VSS and `pup` sees up to 5.85 V
+  from gate to source. In leg 2, `b` also rises up to 43 mV above `aw`, the well
+  of `bp`. The start-up screens use 1 nF and do not show any of this.
+- The falling EN edge overstresses devices too, with 1 nF as well as 100 nF.
+  The level-shifter driver output `gn` goes up to 0.55 V below VSS, and `gb`
+  reaches 5.518 V in the shutdown record and 5.63 V in a local 1 nF probe,
+  against 5.5 V. The [stress table](../../sim/nmos-pump/README.md#device-stress-in-the-shutdown-run)
+  has the details. Issue #3 has to solve this and the 100 nF start.
+- The output limit has no room for the ± 1 % VREF tolerance of IN.3. At nominal
+  VREF the highest peak is 5.165 V, against the proposed 5.20 V. With VREF at
+  1.212 V, a local probe of the same point peaks at 5.213 V.
 - VIN collapse with a charged output is not covered here. An EN pulse too short
   for the plate rail to rise is also unchecked. Its falling edge takes back the
   charge that holds the rail above VSS.
