@@ -102,9 +102,11 @@ netlist has 93 MOSFETs, all `g5v0d10v5` (60 NMOS and 33 PMOS).
   from gate to source. In leg 2, `b` also rises up to 43 mV above `aw`, the well
   of `bp`. The start-up screens use 1 nF and do not show any of this.
 - The falling EN edge overstresses devices too, with 1 nF as well as 100 nF.
-  The level-shifter driver output `gn` goes up to 0.55 V below VSS, and `gb`
-  reaches 5.518 V in the shutdown record and 5.63 V in a local 1 nF probe,
-  against 5.5 V. The [stress table](../../sim/nmos-pump/README.md#device-stress-in-the-shutdown-run)
+  The level-shifter driver output `gn` goes up to 0.554 V below VSS. The peak
+  on `gb` puts 5.518 V across `Xcgb` and `Xjgb` in the shutdown record,
+  above the proposed 5.5 V SOA.4 limit. The peak is sensitive to timestep
+  and reaches 5.635 V in a local 1 nF probe. The
+  [stress table](../../sim/nmos-pump/README.md#device-stress-in-the-shutdown-run)
   has the details. Issue #3 has to solve this and the 100 nF start.
 - The output limit has no room for the ± 1 % VREF tolerance of IN.3. At nominal
   VREF the highest peak is 5.165 V, against the proposed 5.20 V. With VREF at

@@ -46,9 +46,9 @@ VIN + `vpr` near 5.1 V, the ideal unloaded estimate. Switching the output
 gate can couple charge into VOUT, so SOA.5 checks the transient peak directly.
 This keeps the regulated driver rail of record 0001 D4 and drops its
 hysteretic skip loop. A skip comparator acts only after the output has crossed
-its threshold, and one more packet of charge can follow. The cost is load
-regulation: VOUT is not sensed, so the full output resistance appears in
-the load line.
+its threshold, and one more packet of charge can follow. Without VOUT feedback
+the full output resistance appears in the load line. The clock keeps running
+with EN high, so switching losses persist even at no load.
 
 **3. Keep resting nodes off the rails.** SOA.2 is 0 V with no allowance, and
 a node resting at a rail is pushed past it by the first coupled edge. Logic
@@ -56,7 +56,10 @@ runs about 0.1 V inside VIN and VSS. Enable-edge injection and small standing
 offsets cover the nodes that switched logic cannot. The cost is a standing
 current of a few tenths of a microamp in shutdown, which counts against SD.1.
 
-**4. Switches off at rest.** The output-switch gates are emptied in shutdown.
+**4. Switches off at rest.** Decisions 1 and 4 replace the sequence in
+record 0001 D5 for this candidate. It uses NMOS pre-charge and omits the
+switched flying-node pull-downs and the VOUT discharge one-shot.
+The output-switch gates are emptied in shutdown.
 In the first revision they rested near VOUT. A prebiased restart then charged
 the discharged flying capacitors through switches that were already on, and a
 level-shifter junction went forward at every P45 point
@@ -102,15 +105,23 @@ have the details.
 - **Starting into 100 nF breaks SOA.1 and SOA.2.** The plate switches see up to
   1.00 V of forward bias and 5.85 V from gate to source. The drain of `bp` in
   leg 2 goes up to 43 mV above its well, at all 45 points.
-- **The falling EN edge breaks SOA.2, SOA.6 and SOA.1, with 1 nF as well as
-  100 nF.** The level-shifter driver output `gn` goes up to 0.55 V below VSS,
-  and other driver and clock nodes up to 0.37 V. The output-switch bias `gb`
-  reaches 5.518 V in the record, against a limit of 5.5 V. In a probe with 1 nF
-  it reaches 5.63 V. No recorded run covers this edge with 1 nF.
+- **The falling EN edge breaks SOA.1, SOA.2, SOA.6 and proposed SOA.4.**
+  The driver output `gn` goes as far as 0.554 V below VSS and other driver
+  and clock nodes as far as 0.373 V below VSS. At fs, 27 °C, 3.63 V,
+  `gb` reaches 5.518073 V. Both MiM capacitors `Xcgb` and `Xjgb` see that
+  voltage across their plates, above 5.5 V. The peak depends on timestep.
+  At a 1 ns step the probes give 5.403 V with 100 nF and 5.635 V with 1 nF.
+  No recorded run covers this edge with 1 nF.
 - **The VOUT limit of decision 2 has no room for the VREF tolerance.** IN.3
   allows ± 1 %, which moves the limit by about 50 mV. The worst start-up peak is
   5.165 V at nominal VREF, 35 mV below the proposed SOA.5 ceiling of 5.20 V. A
   probe of that point with VREF at 1.212 V peaks at 5.213 V.
+
+Issue #3 also needs to check convergence of the signed junction and falling-edge
+peaks, measure ST.2 inrush with the 100 ns moving average, and test SD.2
+discharge with only the on-die capacitor. The shutdown-current bench uses
+100 nF and cannot establish the discharge time. NC-3, NC-5 and NC-8 need
+controls suited to the new regulator, well and off-state switches.
 
 Issue #3 keeps load capability, ripple, efficiency, settling, VIN collapse,
 and the R/C skews and mismatch runs. Regulation under load is the largest of

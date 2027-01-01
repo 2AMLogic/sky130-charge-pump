@@ -228,28 +228,39 @@ def test_first_clock_needs_an_edge_after_the_hold_is_released(hold, m2, expected
 # --- recorded runs -----------------------------------------------------------
 
 OFF = "nmos-pump-off/20270101-073345-e5dbece"
+LOCAL_ID = "20270101-104622-47ed7f8"
+LOCAL_OFF = f"nmos-pump-off/{LOCAL_ID}"
+LOCAL_RUNS = (*(f"nmos-pump-start-{case}/{LOCAL_ID}" for case in bench.PREBIAS), LOCAL_OFF)
 FIRST_REVISION = ("nmos-pump-start-charged/20270101-073344-e5dbece",
                   "nmos-pump-start-threshold/20270101-073334-e5dbece", OFF)
 
 
-def test_historical_records_still_reduce_to_their_published_tables(tmp_path, capsys):
-    assert reduce.main([str(tmp_path / "out"), *FIRST_REVISION]) == 1  # SOA.2 misses
-    published = SIM / "nmos-pump/results/20270101-first-revision"
+@pytest.mark.parametrize("revision, sources, status", [
+    ("20270101-first-revision", FIRST_REVISION, 1),  # SOA.2 misses
+    ("20270101-free-driver", LOCAL_RUNS, 0),
+])
+def test_records_still_reduce_to_their_published_tables(tmp_path, capsys, revision, sources, status):
+    assert reduce.main([str(tmp_path / "out"), *sources]) == status
+    published = SIM / "nmos-pump/results" / revision
     assert {p.name for p in published.iterdir()} == {p.name for p in (tmp_path / "out").iterdir()}
     for path in published.iterdir():
         a, b = path.read_bytes(), (tmp_path / "out" / path.name).read_bytes()
         assert (gzip.decompress(a) == gzip.decompress(b)) if path.suffix == ".gz" else a == b
     notes = capsys.readouterr().err
-    assert notes.count("not the checked-in design") == notes.count("unreliable") == 3
-    assert notes.count("superseded initial conditions") == 3
+    if sources == FIRST_REVISION:
+        assert notes.count("not the checked-in design") == notes.count("unreliable") == 3
+        assert notes.count("superseded initial conditions") == 3
+    else:
+        assert not notes
 
 
 def _copy_run(tmp_path, monkeypatch, source):
-    """Copy a recorded batch run so a test can edit and grade its worker report."""
+    """Copy a run with its local logs and decks or its batch worker report."""
     slug, record = source.split("/")
     bundle_path = Path(slug) / "corners" / record
-    shutil.copytree(SIM / bundle_path, tmp_path / bundle_path,
-                    ignore=shutil.ignore_patterns("*.log", "*_*c_*.spice"))
+    batch = (SIM / bundle_path / "request.json").exists()
+    ignore = shutil.ignore_patterns("*.log", "*_*c_*.spice") if batch else None
+    shutil.copytree(SIM / bundle_path, tmp_path / bundle_path, ignore=ignore)
     for name, suffix in (("records", ".md"), ("netlist-snapshots", ".spice")):
         (tmp_path / slug / name).mkdir()
         shutil.copy(SIM / slug / name / (record + suffix), tmp_path / slug / name)
@@ -278,6 +289,101 @@ def _copy_run(tmp_path, monkeypatch, source):
 @pytest.fixture
 def shutdown(tmp_path, monkeypatch):
     return _copy_run(tmp_path, monkeypatch, OFF)
+
+
+@pytest.fixture
+def local_shutdown(tmp_path, monkeypatch):
+    return _copy_run(tmp_path, monkeypatch, LOCAL_OFF)
+
+
+def test_local_stress_failure_still_grades_current_after_relocation(local_shutdown, tmp_path):
+    assert "**Status**: fail" in local_shutdown.path.read_text()
+    deck = local_shutdown.bundle / "sf_27c_3.30v.spice"
+    relocated = re.sub(r'(?m)^(\.lib|\.include) ".+?/(sky130A|nmos-pump-off)/',
+                       r'\1 "/another host/\2/', deck.read_text())
+    assert relocated.count("/another host/") == 2
+    deck.write_text(relocated)
+    assert local_shutdown.grade() == 0
+    expected = SIM / "nmos-pump/results/20270101-free-driver/shutdown.csv"
+    assert (tmp_path / "out/shutdown.csv").read_bytes() == expected.read_bytes()
+
+
+@pytest.mark.parametrize("before, after", [
+    (f"# {LOCAL_ID}", "# another-run"),
+    (f"{LOCAL_ID}/frozen/converter.spice", "another-run/frozen/converter.spice"),
+    ("**Status**: fail", "**Status**: error"),
+    ("**FAIL**", "**ERROR**"),
+    ("ngspice-47", "ngspice-39"),
+    ("- Python: 3.12.3", "- Python: 3.11.3"),
+    ("open_pdks f6eeac7", "open_pdks 0000000"),
+    ("- ngspice: ", "- ngspice: ngspice-39\n- ngspice: "),
+    ("`sf_27c_3.30v` ok:", "`sf_27c_3.30v` failed:"),
+    ("sf_27c_3.30v.log", "tt_27c_3.30v.log"),
+    ("sf_27c_3.30v.spice", "tt_27c_3.30v.spice"),
+])
+def test_contradictory_local_record_is_refused(local_shutdown, before, after):
+    body = local_shutdown.path.read_text()
+    assert body.count(before) == 1
+    local_shutdown.path.write_text(body.replace(before, after))
+    assert local_shutdown.grade() == 2
+
+
+@pytest.mark.parametrize("damage", ["missing", "duplicate", "extra-failure", "no-digests"])
+def test_local_raw_evidence_needs_one_success_per_corner(local_shutdown, damage):
+    body = local_shutdown.path.read_text()
+    row, = [line for line in body.splitlines() if line.startswith("- `sf_27c_3.30v` ok:")]
+    if damage == "no-digests":
+        body = re.sub(r" \(sha256 [0-9a-f]{64}\)", "", body)
+    elif damage == "missing":
+        body = body.replace(row, "")
+    else:
+        extra = row if damage == "duplicate" else row.replace(" ok:", " failed:")
+        body = body.replace(row, extra + "\n" + row)
+    local_shutdown.path.write_text(body)
+    assert local_shutdown.grade() == 2
+
+
+@pytest.mark.parametrize("before, after", [
+    (None, None),  # title alone
+    ('sky130.lib.spice" sf', 'sky130.lib.spice" tt'),
+    ("combined/sky130.lib.spice", "combined/other.lib.spice"),
+    (".temp 27.0", ".temp 125.0"),
+    (".param vdd_val=3.3", ".param vdd_val=3.63"),
+    (f"/{LOCAL_ID}/frozen/", "/another-run/frozen/"),
+    ("tran 10n", "tran 1n"),
+    ("m_off_vin_mean_draw_a = ", "m_off_vin_mean_draw_a = 0 * "),
+    (".endc", "alter vref = 1.212\n.endc"),
+])
+def test_local_deck_must_match_the_frozen_bench_and_corner(local_shutdown, capsys, before, after):
+    deck = local_shutdown.bundle / "sf_27c_3.30v.spice"
+    body = deck.read_text()
+    if before is None:
+        body = body.splitlines()[0] + "\n"
+    else:
+        assert body.count(before) == 1
+        body = body.replace(before, after)
+    deck.write_text(body)
+    assert local_shutdown.grade() == 2
+    assert "sf_27c_3.30v" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("damage", ["missing-deck", "missing-log", "digest", "simulator-error"])
+def test_local_artifacts_must_be_complete_and_match_the_record(local_shutdown, damage):
+    log = local_shutdown.bundle / "sf_27c_3.30v.log"
+    if damage == "missing-deck":
+        log.with_suffix(".spice").unlink()
+    elif damage == "missing-log":
+        log.unlink()
+    else:
+        original = hashlib.sha256(log.read_bytes()).hexdigest()
+        if damage == "digest":
+            log.write_bytes(log.read_bytes() + b"\n")
+        else:
+            # Even a correctly hashed log cannot supply values after a fatal diagnostic.
+            log.write_bytes(log.read_bytes() + b"\nFatal: simulation interrupted\n")
+            updated = hashlib.sha256(log.read_bytes()).hexdigest()
+            local_shutdown.path.write_text(local_shutdown.path.read_text().replace(original, updated))
+    assert local_shutdown.grade() == 2
 
 
 @pytest.fixture
@@ -448,8 +554,8 @@ def test_shutdown_record_shows_the_device_stress_the_notes_list():
     """The start into 100 nF and the falling EN edge both break the device
     limits. The reduction grades current only, so this keeps the stress table
     in nmos-pump/README.md tied to the record."""
-    _, pairs, _, points, measured = reduce.verified_record(
-        SIM / "nmos-pump-off/records/20270101-104622-47ed7f8.md")
+    slug, record = LOCAL_OFF.split("/")
+    _, pairs, _, points, measured = reduce.verified_record(SIM / slug / "records" / f"{record}.md")
     peaks = [soa.score(pairs.inventory, pairs.extrema(measured[p.corner_id])).peaks for p in points]
 
     def misses(limit, metrics, *devices):
@@ -466,3 +572,7 @@ def test_shutdown_record_shows_the_device_stress_the_notes_list():
     assert misses(0, forward, *(f"xleg{leg}.{d}" for leg in (1, 2) for d in ("xgp_n", "xqdn", "xbn")),
                   "xclock.xbm1_n", "xclock.xbm2_n", "xclock.xbx_n", "xclock.xh1_n") == (45, 0.373)
     assert misses(5.5, ["vbs_reverse"], "xgbd") == misses(5.5, ["vgs"], "xgbd") == (1, 5.518)
+    plate_misses = {(p.corner_id, name): at[name]["plate"] for p, at in zip(points, peaks, strict=True)
+                    for name in pairs.inventory.capacitors if at[name]["plate"] > 5.5}
+    assert plate_misses == {("fs_27c_3.63v", f"xdut.{cap}"): pytest.approx(5.518073, abs=1e-6)
+                            for cap in ("xcgb", "xjgb")}

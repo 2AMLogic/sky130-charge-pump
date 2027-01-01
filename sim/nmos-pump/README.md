@@ -34,9 +34,9 @@ retains the reference tolerance check.
 
 | Shutdown | Points | VIN draw | Limit (proposed) |
 |---|---|---|---|
-| 3.30 V, 27 °C | 5 | 0.42–0.75 µA | 1 µA, all pass |
-| 125 °C | 15 | 0.75–2.39 µA | 5 µA, all pass |
-| Other points | 25 | 0.32–1.10 µA | none |
+| 3.30 V, 27 °C | 5 | 0.423–0.751 µA | 1 µA, all pass |
+| 125 °C | 15 | 0.747–2.391 µA | 5 µA, all pass |
+| Other points | 25 | 0.324–1.098 µA | none |
 
 The [shutdown record](../nmos-pump-off/records/20270101-104622-47ed7f8.md)
 measures the final 100 µs of 1 ms with EN low. VOUT moves freely on 100 nF
@@ -58,23 +58,29 @@ is independent. The following peaks span the complete 100 nF traces.
 | Driver output `gn`, below VSS | SOA.2, 0 V | 38 (leg 1 at 29, leg 2 at 26) | 0.554 V |
 | `gp`, `q`, `b` and clock nodes, below VSS | SOA.2, 0 V | 45 | 0.373 V |
 | `gb`, on `gbd`, `gbp` and both `gbs` | SOA.6, 5.5 V | 1 | 5.518 V |
+| MiM plate voltage on `Xcgb` and `Xjgb` | SOA.4 (proposed), 5.5 V | 1 each | 5.518 V |
 
-The same peak on `gb` breaks SOA.1 for `gbd` from gate to source. `gbx`
-falls up to 30 mV below VSS at 30 points.
+At [fs, 27 °C, 3.63 V](../nmos-pump-off/corners/20270101-104622-47ed7f8/fs_27c_3.63v.log),
+the peak on `gb` breaks SOA.1 for `gbd` from gate to source. It also puts
+5.518073 V across both `Xcgb` (between `gb` and VSS) and `Xjgb` (between
+EN and `gb`). The proposed SOA.4 limit applies to each plate pair. At 30
+points `gbx` falls below VSS by up to 30 mV.
 
 The shutdown record stores extrema without times. Local diagnostic probes
 at fs, 27 °C, 3.63 V show two separate problems for #3. With 100 nF, the
-plate, `vpl`, `bp` and `pup` violations occur during start-up. After EN falls
-at 20 µs, `gn` goes below VSS and `gb` exceeds 5.5 V with either capacitor.
+plate, `vpl`, `bp` and `pup` violations occur during start-up. EN falls at
+20 µs. With the recorded 10 ns maximum step, both MiM voltages peak at
+20.277 µs. Reducing the step to 1 ns brings the 100 nF peak below 5.5 V.
+The 1 nF probe still exceeds 5.5 V at 1 ns.
 
-| First 6 µs after EN falls | 100 nF, 10 ns step | 1 nF, 1 ns step |
-|---|---|---|
-| Lowest `gn`, either leg | −0.478 V | −0.480 V |
-| Highest `gb` | 5.518 V | 5.635 V |
+| First 6 µs after EN falls | 100 nF, 10 ns step | 100 nF, 1 ns step | 1 nF, 1 ns step |
+|---|---|---|---|
+| Lowest `gn`, either leg | −0.478 V | −0.176 V | −0.480 V |
+| Peak voltage across each MiM, `Xcgb` and `Xjgb` | 5.518 V | 5.403 V | 5.635 V |
 
-These times and the 1 nF falling edge have no recorded sweep. The previous
-revision also showed timestep sensitivity near 5.5 V. Timed traces and a
-timestep check are needed before closing either stress failure.
+These 26 µs probes cover one corner. The 1 nF falling edge has no recorded
+sweep. Issue #3 needs timed traces and a timestep and tolerance convergence
+check before closing either stress failure.
 
 ## Superseded initial conditions
 
@@ -228,6 +234,12 @@ python3 -m harness.cli run nmos-pump-start-charged --backend local \
 
 The raw decks retain the absolute include paths used by the simulator.
 Regenerate them through the harness to resolve those paths on another host.
+Regrading needs no PDK install. The reducer checks the recorded tool versions
+against the pins and recomposes each local deck from the frozen testbench and
+corner. It accepts different host directories but checks the model library,
+run ID and frozen fragment. Each corner needs one successful raw entry and
+a matching log digest. A completed run can fail a device limit and still
+support a current grade. A simulator error invalidates the run.
 
 To regenerate the four current tables from the retained records, run from
 `sim/` with a new output directory.
