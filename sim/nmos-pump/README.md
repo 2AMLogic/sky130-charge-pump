@@ -7,7 +7,7 @@ the start-up and shutdown criteria of issue #50.
 
 **The checked-in design passes all six start-up screens and the shutdown-current
 screen of issue #50.** It still overstresses devices when it starts into a
-100 nF output, which the shutdown run shows.
+100 nF output and when EN falls. The shutdown run shows both.
 
 | Start of VOUT, 1 nF | SOA.1, SOA.2, SOA.3, SOA.5, SOA.6 | Highest VOUT | Record |
 |---|---|---|---|
@@ -21,7 +21,14 @@ screen of issue #50.** It still overstresses devices when it starts into a
 No junction went above 0 V at any of the 270 points. The worst gate voltage was
 5.220 V and the worst reverse body voltage 5.382 V, against 5.5 V. VOUT peaks at
 fs, 125 °C, 3.63 V, 35 mV below the proposed 5.20 V limit
-([tables](results/20270101-enable-charge/conditions.csv)).
+([tables](results/20270101-enable-charge/conditions.csv)). In those tables
+`limiting_junction` is the 0 V initial condition at time zero, not a measure of
+the margin after enable.
+
+These runs use the nominal VREF of 1.200 V, as issue #50 asks. IN.3 allows
+± 1 %, and the margin does not cover it. A local probe of the worst point from
+0 V, with VREF at 1.212 V, peaks at 5.213 V during start-up and at 5.208 V
+between 5 and 12 µs.
 
 | Shutdown | Points | VIN draw | Limit (proposed) |
 |---|---|---|---|
@@ -32,11 +39,41 @@ fs, 125 °C, 3.63 V, 35 mV below the proposed 5.20 V limit
 Record: [20270101-084647-6c4851d](../nmos-pump-off/records/20270101-084647-6c4851d.md),
 [table](results/20270101-enable-charge/shutdown.csv).
 
-**That record has status fail, for device stress.** Its worst values are +1.00 V
-of forward bias, 5.87 V from gate to source and 5.502 V of reverse body voltage.
-A local tt, 27 °C, 3.30 V run places the forward bias and the gate stress in the
-first microsecond, while the converter charges the 100 nF output and before EN
-falls. Issue #3 owns the loaded and 100 nF cases and has to solve it.
+### Device stress in the shutdown run
+
+**That record has status fail, for device stress.** There are two separate
+causes, and issue #3 has to solve both.
+
+| Where | Limit | Points that miss | Worst value in the record | When |
+|---|---|---|---|---|
+| Plates `p`, below VSS | SOA.2, 0 V | 45 | 1.00 V | start into 100 nF |
+| Plate supply `vpl`, below VSS | SOA.2, 0 V | 45 | 0.79 V | start into 100 nF |
+| `b` above `a`, the well of `bp`, leg 2 | SOA.2, 0 V | 45 | 0.048 V | start into 100 nF |
+| Gate of the plate pull-up `pup` | SOA.1, 5.5 V | 33 | 5.87 V | start into 100 nF |
+| Driver output `gn`, below VSS | SOA.2, 0 V | 40 (leg 1: 29, leg 2: 32) | 0.69 V | after EN falls |
+| `gp`, `q`, `b` and clock nodes, below VSS | SOA.2, 0 V | 45 | 0.38 V | after EN falls |
+| `gb`, on `gbd`, `gbp` and both `gbs` | SOA.6, 5.5 V | 1 | 5.502 V | 0.3 µs after EN falls |
+
+At that last point `gbd` also misses SOA.1 by the same amount, from gate to
+source. `gbx` goes up to 30 mV below VSS at 30 points, during the start. `hold`,
+the ring nodes, `gb` and `vx` have misses under 10 mV that the probes do not
+place in time.
+
+The record keeps peaks but not their times. The last column comes from local
+single-corner probes of the same circuit, which are not recorded evidence: fs at
+−40 and 27 °C, 3.63 V, and ss, −40 °C, 2.97 V.
+
+**The EN-fall failures do not need the 100 nF capacitor.** Probes at fs, 27 °C,
+3.63 V give:
+
+| After EN falls | 100 nF | 1 nF |
+|---|---|---|
+| Lowest `gn`, either leg, in the first 6 µs | −0.51 V | −0.48 V |
+| Highest `gb` | 5.48–5.52 V, depending on the timestep | 5.61–5.64 V with steps of 0.5, 1 and 10 ns |
+
+While EN is high, `gn` stays above 0 V in both cases. With 100 nF, `gb` ends up
+so close to 5.5 V that the timestep decides the verdict. With 1 nF it misses
+clearly. No recorded run covers the falling edge with 1 nF.
 
 ## First revision
 

@@ -7,21 +7,24 @@ control and its logic supplies. Open
 [charge_pump_nmos.sch](charge_pump_nmos.sch) with the SKY130A xschem library.
 The netlist the simulations use is [charge_pump_nmos.spice](charge_pump_nmos.spice).
 
-This netlist passes the start-up and shutdown-current screens of issue #50 at
-all 45 P45 points. Starting into 100 nF still fails on device stress. The
-[experiments](../../sim/nmos-pump/README.md) have the results. The reasons for the topology are in
+This netlist passes the 1 nF start-up screens of issue #50 at all 45 P45 points
+and the shutdown-current screen at its 20 graded points. It still overstresses
+devices when it starts into 100 nF and when EN falls. The
+[experiments](../../sim/nmos-pump/README.md) have the results. The reasons for
+the topology are in
 [record 0004](../../spec/decision-records/0004-all-nmos-converter.md).
 
 ## How it works
 
-**No pumped n-well.** Every diffusion that can rise above VIN is n+ in the
-grounded substrate, so raising it reverse-biases its junction. The switches
-are NMOS, and their gates are boosted through MiM capacitors and biased
-through poly resistors, which have no junctions. PMOS devices sit in the VIN
-domain with their bodies at VIN. The one exception is the level shifter `bp`
-in each leg. Its n-well is tied to its own source, which never falls below
-VSS. The forward-bias screen then reduces to one rule: no n+ node may go below
-VSS, and no p+ node may go above its well.
+**No pumped n-well in the main switches.** The input and output switches are
+NMOS in the grounded substrate, so raising their diffusions above VIN
+reverse-biases the junctions. Their gates are boosted through MiM capacitors
+and biased through poly resistors, which have no junctions. PMOS devices sit in
+the VIN domain with their bodies at VIN, with one exception: the level shifter
+`bp` in each leg. Its n-well is tied to its own source, the auxiliary node `a`,
+which is pumped to as much as 5.38 V. That well needs `b` ≤ `a` and `a` ≥ VSS.
+The forward-bias screen then reduces to one rule: no n+ node or n-well may go
+below VSS, and no p+ node may go above its well.
 
 **High-line limit.** A doubler gives VIN plus the plate swing. The main plate
 rail `vpr` is regulated so that the resistor-weighted sum of VIN and `vpr`
@@ -88,12 +91,19 @@ netlist has 91 MOSFETs, all `g5v0d10v5`: 58 NMOS and 33 PMOS.
   specification supplies both, settled, before EN.
 - Starting into a 100 nF output overstresses the plate switches. Across the
   P45 points the plates go up to 1.00 V below VSS and `pup` sees up to 5.87 V
-  from gate to source. The start-up screens use 1 nF and do not show it. Issue #3 has to
-  solve it.
-- VIN collapse with a charged output is not covered here. Device stress on the
-  falling EN edge is not either: the shutdown run grades current only. An EN
-  pulse too short for the plate rail to rise is also unchecked. Its falling edge
-  takes back the charge that holds the rail above VSS.
+  from gate to source. In leg 2, `b` also rises up to 48 mV above `a`, the well
+  of `bp`. The start-up screens use 1 nF and do not show any of this.
+- The falling EN edge overstresses devices too, with 1 nF as well as 100 nF.
+  The level-shifter driver output `gn` goes up to 0.69 V below VSS, and `gb`
+  reaches 5.502 V in the shutdown record and 5.64 V in local 1 nF probes,
+  against 5.5 V. The [stress table](../../sim/nmos-pump/README.md#device-stress-in-the-shutdown-run)
+  has the details. Issue #3 has to solve this and the 100 nF start.
+- The output limit has no room for the ± 1 % VREF tolerance of IN.3. At nominal
+  VREF the highest peak is 5.165 V, against the proposed 5.20 V. With VREF at
+  1.212 V, a local probe of the same point peaks at 5.213 V.
+- VIN collapse with a charged output is not covered here. An EN pulse too short
+  for the plate rail to rise is also unchecked. Its falling edge takes back the
+  charge that holds the rail above VSS.
 
 ## Export
 

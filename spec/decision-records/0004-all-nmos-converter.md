@@ -20,14 +20,23 @@ charged by the circuit it protects.
 
 ## Decisions
 
-**1. NMOS output and input switches, no pumped well.** An n+ node above VIN
-in the grounded substrate is reverse-biased by construction, so no start-up
-sequence has to establish a well first. The cost is a boosted gate for each
-switch. An auxiliary bank and a level shifter supply it, and its coupling
-passes only through MiM capacitors and poly resistors, which have no junctions.
-It replaces the PMOS output switch of record 0001 D2 and, with it, the
-highest-potential well of D3. D3 also rejected an NMOS pre-charge, because the
-first transfer would overdrive a PMOS output switch whose well sits at VOUT.
+**1. NMOS output and input switches.** An n+ node above VIN in the grounded
+substrate is reverse-biased by construction, so no start-up sequence has to
+establish a well for these switches first. The cost is a boosted gate for each
+switch. An auxiliary bank and a level shifter supply it, and its coupling to
+the output switch passes only through MiM capacitors and poly resistors, which
+have no junctions.
+
+One pumped n-well remains in each leg. The level-shifter PMOS `bp` has its
+source and its well on the auxiliary node `a`, which reaches 5.38 V. SOA.2
+therefore needs two conditions there: `b` ≤ `a`, for the drain of `bp` against
+its well, and `a` ≥ VSS, for the well against the substrate. Both hold at all
+270 points of the 1 nF start-up runs. The first does not hold in leg 2 when
+starting into 100 nF (see Open).
+
+This decision replaces the PMOS output switch of record 0001 D2 and, with it,
+the highest-potential well of D3. D3 also rejected an NMOS pre-charge, because
+the first transfer would overdrive a PMOS output switch whose well sits at VOUT.
 Here the pre-charge is NMOS, and the output switch has no well to overdrive.
 
 **2. Limit VOUT through the plate rail.** The rail amplifier holds
@@ -75,8 +84,25 @@ answer those failures and the smaller ones found after them.
 
 ## Open
 
-Starting into 100 nF breaks SOA.1 and SOA.2: the plate switches see up to 1.00 V
-of forward bias and 5.87 V from gate to source. Issue #3 has to resolve it.
+Issue #3 has to resolve three failures. The voltages in the first two come from
+the [shutdown record](../../sim/nmos-pump-off/records/20270101-084647-6c4851d.md),
+which starts into 100 nF and then drops EN. Local single-corner probes, which
+are not recorded evidence, show when each one happens. The
+[experiment notes](../../sim/nmos-pump/README.md#device-stress-in-the-shutdown-run)
+have the details.
+
+- **Starting into 100 nF breaks SOA.1 and SOA.2.** The plate switches see up to
+  1.00 V of forward bias and 5.87 V from gate to source. The drain of `bp` in
+  leg 2 goes up to 48 mV above its well, at all 45 points.
+- **The falling EN edge breaks SOA.2, SOA.6 and SOA.1, with 1 nF as well as
+  100 nF.** The level-shifter driver output `gn` goes up to 0.69 V below VSS,
+  and other driver and clock nodes up to 0.38 V. The output-switch bias `gb`
+  reaches 5.502 V in the record, against a limit of 5.5 V. In probes with 1 nF
+  it reaches 5.64 V. No recorded run covers this edge with 1 nF.
+- **The VOUT limit of decision 2 has no room for the VREF tolerance.** IN.3
+  allows ± 1 %, which moves the limit by about 50 mV. The worst start-up peak is
+  5.165 V at nominal VREF, 35 mV below the proposed SOA.5 ceiling of 5.20 V. A
+  probe of that point with VREF at 1.212 V peaks at 5.213 V.
 
 Issue #3 keeps load capability, ripple, efficiency, settling, VIN collapse,
 and the R/C skews and mismatch runs. Regulation under load is the largest of
