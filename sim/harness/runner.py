@@ -25,6 +25,7 @@ exists.
 from __future__ import annotations
 
 import math
+import hashlib
 import os
 import re
 import shutil
@@ -233,6 +234,11 @@ class PointResult:
                 "log": self._ref(self.log, self.log_path, base),
             }
         )
+        # Bind the retained log to this execution: the record carries the
+        # digest beside the frozen input hashes, so a later run of the same
+        # experiment and corner cannot be read as this one's evidence.
+        if self.log_path is not None and self.log_path.is_file():
+            record["log_sha256"] = hashlib.sha256(self.log_path.read_bytes()).hexdigest()
         if self.missing:
             record["missing_measurements"] = self.missing
         if self.message:

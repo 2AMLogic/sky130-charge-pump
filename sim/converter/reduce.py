@@ -18,7 +18,8 @@ sys.path.insert(0, str(SIM))
 from converter.audit import junctions
 from converter.grade_controls import grade
 from converter.window import window_measures
-from harness import batch, charge_pump, corners, report as harness_report, runner, soa, testbench
+from harness import (batch, charge_pump, corners, report as harness_report, runner, soa,
+                     testbench, toolchain as toolchain_mod)
 
 
 #: A MOSFET outside the rated family (SOA.3) is scored by name, so its
@@ -50,11 +51,27 @@ PREREQUISITES = {
 EVENT_FLAGS = {"skip_cycle_seen", "clock_cycle_seen", "delivery_seen", "ending_in_band"}
 
 _COVERAGE_RE = re.compile(r"(\d+) of (\d+) requested points completed \((\d+) results supplied\)")
+#: ``- `tt_27c_3.30v` ok: log `...` (sha256 <hex>), deck `...``
+_LOG_DIGEST_RE = re.compile(r"(?m)^- `(?P<corner>[^`]+)` \w+: log `[^`]+`"
+                           r" \(sha256 (?P<sha>[0-9a-f]{64})\)")
+#: ``- `out_mean_v`: min 1 (@tt_27c_3.30v), max 2 (@ss_27c_3.30v), mean ...``
+_SUMMARY_RE = re.compile(r"(?m)^- `(?P<name>\w+)`: min (?P<min>\S+) \(@(?P<min_at>[^)]+)\), "
+                         r"max (?P<max>\S+) \(@(?P<max_at>[^)]+)\)")
+
+
+def executable(bounds: dict) -> bool:
+    """A check states a limit only when it carries ``min`` or ``max``.
+
+    A manifest may describe a check in prose (``description``) or bound only
+    its spread. Neither can pass or fail one point's value, so neither makes
+    a measurement -- or a timing prerequisite resting on it -- verified.
+    """
+    return "min" in bounds or "max" in bounds
 
 
 def graded(value: float, bounds: dict) -> str:
     """``met``/``unmet`` against a manifest check, ``measured`` when unbounded."""
-    if not bounds:
+    if not executable(bounds):
         return "measured"
     return "met" if bounds.get("min", -math.inf) <= value <= bounds.get("max", math.inf) else "unmet"
 
@@ -242,7 +259,80 @@ def batch_values(tb, points, report):
     return {r.point.corner_id: r.measurements for r in results}
 
 
-def recorded_values(tb, points, bundle, request):
+def check_worker_toolchain(record, report, worker):
+    """The worker's own observed toolchain, against the pins and the record.
+
+    ``batch.worker_toolchain`` answers ``unknown`` for a value the report lacks
+    or the shards disagree on. A report that does not say which PDK and engine
+    produced it cannot be covered by the record's pins statement, so the
+    reducer checks the observation here the way the collection path does
+    before it records one.
+    """
+    pdk_version, ngspice = batch.worker_toolchain(worker)
+    absent = [name for name, value in (("PDK revision", pdk_version),
+                                       ("ngspice version", ngspice)) if value == "unknown"]
+    if absent:
+        raise ValueError(f"{record}: the batch report does not state the worker's "
+                         + " or ".join(absent))
+    pins = toolchain_mod.load_pins(SIM)
+    drifts = [d for d in toolchain_mod.check(pdk_version, ngspice, sys.version.split()[0], pins)
+              if d.tool in ("pdk", "ngspice")]
+    if drifts:
+        raise ValueError(f"{record}: the worker's toolchain is not the pinned one: {drifts[0]}")
+    major = toolchain_mod.parse_ngspice_major(ngspice)
+    if pdk_version not in report or f"ngspice-{major}" not in report:
+        raise ValueError(f"{record}: the record's environment does not state the worker's "
+                         f"observed toolchain ({pdk_version}; ngspice-{major})")
+
+
+def check_log_provenance(record, report, corner, log: str, values: dict) -> None:
+    """Bind a retained local log to the execution the record reports.
+
+    A run finishing through the harness writes each log's digest into the
+    record beside the frozen input hashes, so the log is checked byte for byte
+    and a later revision of the same experiment and corner is rejected. Records
+    written before that carry no digest: the provenance they do have is the
+    per-measurement extremes they published, so every value this log supplies
+    must agree with what the record reported -- exactly at the corner the
+    record names for an extreme, and within the reported envelope elsewhere.
+    """
+    digests = {m["corner"]: m["sha"] for m in _LOG_DIGEST_RE.finditer(report)}
+    if digests:
+        if corner not in digests:
+            raise ValueError(f"{record}: no retained log digest for {corner}")
+        found = hashlib.sha256(log.encode()).hexdigest()
+        if found != digests[corner]:
+            raise ValueError(f"{record}: log for {corner} is not the run's retained log "
+                             f"(sha256 {found}, record says {digests[corner]})")
+        return
+    extremes = {m["name"]: m for m in _SUMMARY_RE.finditer(report)}
+    if not extremes:
+        raise ValueError(f"{record}: states neither retained log digests nor measured "
+                         f"extremes, so its logs cannot be bound to the run")
+    for name, value in values.items():
+        stats = extremes.get(name)
+        if stats is None:
+            raise ValueError(f"{record}: {corner} log measures {name}, which the record "
+                             f"never reported")
+        try:
+            low, high = float(stats["min"]), float(stats["max"])
+        except ValueError:
+            raise ValueError(f"{record}: unreadable reported extremes for {name}") from None
+        # The record prints six significant digits (harness.report._fmt).
+        slack = 1e-5 * max(abs(low), abs(high)) + 1e-12
+        named = [bound for bound, at in (("min", stats["min_at"]), ("max", stats["max_at"]))
+                 if at == corner]
+        for bound in named:
+            reported = low if bound == "min" else high
+            if abs(value - reported) > slack:
+                raise ValueError(f"{record}: {corner} log measures {name}={value!r}, but the "
+                                 f"record reports its {bound} of {reported!r} at this corner")
+        if not low - slack <= value <= high + slack:
+            raise ValueError(f"{record}: {corner} log measures {name}={value!r}, outside the "
+                             f"record's reported {low!r}..{high!r}")
+
+
+def recorded_values(tb, points, bundle, request, report):
     report_path = bundle / batch.REPORT_NAME
     packed = bundle / (batch.REPORT_NAME + ".gz")
     worker = None
@@ -256,6 +346,7 @@ def recorded_values(tb, points, bundle, request):
         if request is None:
             raise ValueError(f"{bundle}: batch report is missing its submitted request")
         check_report_identity(tb, request, worker)
+        check_worker_toolchain(bundle, report, worker)
         return batch_values(tb, points, worker)
     if request is not None:
         raise ValueError(f"{bundle}: missing batch report for the submitted request")
@@ -275,6 +366,7 @@ def recorded_values(tb, points, bundle, request):
         if not titles or any(line.strip().lower() != title.lower() for line in titles):
             raise ValueError(f"{bundle}: log circuit does not match the deck for {tb.name} @ {corner}")
         found[corner] = checked_values(log, set(tb.measure))
+        check_log_provenance(bundle, report, corner, log, found[corner])
     return found
 
 
@@ -299,7 +391,7 @@ def reduce_record(record: Path):
     points = requested_points(record, bundle, report, grid, request)
     if "Toolchain pins: **satisfied**" not in report:
         raise ValueError(f"{record}: missing pinned environment")
-    measurements = recorded_values(tb, points, bundle, request)
+    measurements = recorded_values(tb, points, bundle, request, report)
     legacy_inrush = b"hsense sensed_draw 0 vin -1" in tb.captured_netlist().lower()
     results = {name: [] for name in ("junctions", "stress", "observations", "conditions")}
     results["coverage"] = [{

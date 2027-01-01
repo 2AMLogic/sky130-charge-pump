@@ -15,7 +15,7 @@ from converter.audit import instrument, junctions
 from converter.bench import testbench as make_bench
 from converter.reduce import checked_values, point_rows, reduce_record, reduced_text
 from converter.window import window_measures
-from harness import charge_pump, corners, runner, soa
+from harness import batch, charge_pump, corners, runner, soa
 from harness.testbench import load
 
 SIM = Path(__file__).resolve().parents[1]
@@ -604,7 +604,18 @@ def test_invalid_window_cannot_grade_overshoot_or_verify_the_well_fault(tmp_path
             contents, count = re.subn(rf"(?m)^m_{name} = .*?$", f"m_{name} = {value}", contents)
             assert count == 1
         log.write_text(contents)
-        return reduce_record(dst / "records" / (record_id + ".md"))
+        # The record's published extremes bind its logs (check_log_provenance),
+        # so a rewritten value is a rewritten record: restate both.
+        record_file = dst / "records" / (record_id + ".md")
+        body = record_file.read_text()
+        for name, value in changes.items():
+            body, count = re.subn(
+                rf"(?m)^- `{name}`: min \S+ \(@(\S+)\), max \S+ \(@(\S+)\), (.*)$",
+                lambda m: (f"- `{name}`: min {value:g} (@{m.group(1)}), "
+                           f"max {value:g} (@{m.group(2)}), {m.group(3)}"), body)
+            assert count == 1
+        record_file.write_text(body)
+        return reduce_record(record_file)
 
     settling = short_window("converter-settling-n0-zero-0ma-1nf", "20261231-180248-0f4dc99",
                             {"window_s": 2e-6})
@@ -731,3 +742,110 @@ def test_reducer_carries_the_soa3_device_family_grade_per_mosfet():
     assert {r["grade"] for r in family} == {"met"}  # the candidate is all-thick-oxide
     # an unrated MOSFET leaves its terminal peaks ungraded, never met
     assert reduce_mod.UNRATED_GRADE.startswith("unverified")
+
+
+def _scratch(tmp_path, experiment):
+    src = SIM / experiment
+    dst = tmp_path / experiment
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("_build", "testbench"))
+    return dst
+
+
+@pytest.mark.parametrize("bound", ["legacy", "digest"])
+def test_an_earlier_revision_of_the_same_run_cannot_supply_a_logs_values(tmp_path, bound):
+    """Two revisions of one experiment and corner carry the same ngspice
+    `Circuit:` title, so only a binding to the execution tells them apart."""
+    dst = _scratch(tmp_path, "converter-settling-n0-zero-0ma-1nf")
+    record = dst / "records/20261231-180248-0f4dc99.md"
+    log = dst / "corners/20261231-180248-0f4dc99/tt_27c_3.30v.log"
+    # A second revision of the same experiment and corner: same deck title,
+    # its own measured junction peak (here a missed SOA.2 turned green).
+    revision, count = re.subn(r"(?m)^m_xdut_xleg1_x_na_vbs_forward = .*$",
+                              "m_xdut_xleg1_x_na_vbs_forward = -2.450000e-04", log.read_text())
+    assert count == 1
+    if bound == "digest":
+        # What a run finishing through the harness now writes.
+        digest = hashlib.sha256(log.read_bytes()).hexdigest()
+        record.write_text(record.read_text().replace(
+            "corners/20261231-180248-0f4dc99/tt_27c_3.30v.log`",
+            f"corners/20261231-180248-0f4dc99/tt_27c_3.30v.log` (sha256 {digest})", 1))
+        expected = "not the run's retained log"
+    else:
+        expected = "record reports its"
+    junction = next(r for r in reduce_record(record)["junctions"]
+                    if r["device"] == "xdut.xleg1.x_na" and r["metric"] == "vbs_forward")
+    assert junction["grade"] == "unmet"  # the run's own log still reduces
+    log.write_text(revision)
+    assert _circuit_titles(log) == _circuit_titles(
+        dst / "corners/20261231-175252-986c38f/tt_27c_3.30v.log")
+    with pytest.raises(ValueError, match=expected):
+        reduce_record(record)
+
+
+def _circuit_titles(log: Path) -> list[str]:
+    return re.findall(r"(?im)^Circuit:[ \t]*(.*)$", log.read_text())
+
+
+def test_a_described_window_without_limits_cannot_grade_its_dependants(tmp_path):
+    """A check with only a description passes no duration, so the
+    observations that need that window stay unverified and leave control
+    grading, while whole-trace evidence stays usable."""
+    from converter.reduce import control_rows, executable, graded
+
+    assert graded(2e-6, {"description": "diagnostic window"}) == "measured"
+    assert graded(2e-6, {"min": 1e-6}) == "met"
+    assert not executable({"description": "x", "out_mean_v_spread_pct": 1})
+
+    dst = _scratch(tmp_path, "converter-steady-n0-zero-10ma-100nf")
+    record = dst / "records/20261231-171404-7de0305.md"
+    manifest_file = dst / "corners/20261231-171404-7de0305/frozen/tb.json"
+    old = hashlib.sha256(manifest_file.read_bytes()).hexdigest()
+    manifest = json.loads(manifest_file.read_text())
+    manifest["checks"]["window_s"] = {"description": "diagnostic window"}
+    manifest_file.write_text(json.dumps(manifest))
+    new = hashlib.sha256(manifest_file.read_bytes()).hexdigest()
+    record.write_text(record.read_text().replace(old, new))
+
+    reduced = reduce_record(record)
+    observations = {r["metric"]: r["grade"] for r in reduced["observations"]}
+    assert observations["window_s"] == "measured"
+    for dependent in ("out_mean_v", "efficiency", "ripple_v"):
+        assert observations[dependent].startswith("unverified (timing prerequisite: window_s)")
+    fault = reduce_record(SIM / "converter-nc5-n0/records/20261231-180652-3d59e6e.md")
+    combined = {k: reduced[k] + fault[k] for k in ("observations", "junctions")}
+    row = next(r for r in control_rows(combined) if r["control"] == "NC-5")
+    assert "steady_leg1_source_well_v" not in json.loads(row["baseline_values"])
+    # The whole-trace junction peak is independently sufficient, so NC-5 still
+    # resolves on evidence that needs no steady window.
+    assert json.loads(row["baseline_values"])["xdut_xleg1_xout_vbs_forward"] <= 0
+
+
+@pytest.mark.parametrize("damage", ["missing", "conflicting", "disagrees"])
+def test_batch_reduction_requires_the_workers_own_toolchain(tmp_path, damage):
+    """The pins statement in a record covers the client; the values come from
+    the worker, so its report must say -- and agree on -- what it ran."""
+    import gzip
+
+    dst = _scratch(tmp_path, "converter-off-p5")
+    record, = (dst / "records").glob("*.md")
+    packed = dst / "corners" / record.stem / (batch.REPORT_NAME + ".gz")
+    report = json.loads(gzip.decompress(packed.read_bytes()))
+    remote = report["environment"]["remote"]
+    if damage == "missing":
+        remote.pop("worker_environment", None)
+        for member in remote.get("fleet") or []:
+            if member:
+                member.pop("worker_environment", None)
+        expected = "does not state the worker's"
+    elif damage == "conflicting":
+        seen = remote.setdefault("worker_environment", {})
+        seen.setdefault("pdk", {})["stamp_text"] = "open_pdks " + "0" * 40
+        remote.pop("fleet", None)
+        expected = "not the pinned one"
+    else:
+        record.write_text(record.read_text().replace(
+            "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7", "open_pdks " + "1" * 40))
+        expected = "does not state the worker's observed toolchain"
+    packed.write_bytes(gzip.compress(json.dumps(report).encode()))
+    with pytest.raises(ValueError, match=expected):
+        reduce_record(record)

@@ -919,8 +919,11 @@ def render_markdown(record: dict) -> str:
             "",
         ]
         for point in record.get("points", []):
+            digest = point.get("log_sha256")
             line = (f"- `{point['corner_id']}` {point['status']}: "
-                    f"log `{point['log']}`, deck `{point['deck']}`")
+                    f"log `{point['log']}`"
+                    + (f" (sha256 {digest})" if digest else "")
+                    + f", deck `{point['deck']}`")
             if point.get("message"):
                 line += f" — {point['message']}"
             lines.append(line)
