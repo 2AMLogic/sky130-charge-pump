@@ -71,9 +71,20 @@ Records: [tt](../converter-steady-p45-zero-10ma-100nf/records/20261231-220233-19
 [fs](../converter-steady-p45-zero-10ma-100nf/records/20261231-222002-19c55fb.md) ·
 [sf](../converter-steady-p45-zero-10ma-100nf/records/20261231-222844-19c55fb.md)
 
-OUT.1 and OUT.2 are unmet on 11 of the 14 completed points. The three in-band
-means are all hot at 3.63 V, and two of those (ff, fs) exceed the 60 mVpp
-OUT.3 target. The other 31 points are unmeasured.
+OUT.1 and OUT.2 are unmet on 11 of the 14 fleet points. The nominal
+`tt_27c_3.30v` point recorded below runs the identical frozen netlist, analysis
+and measurements and is absent from those 14, so across both backends 15 of 45
+points are measured, 12 of them miss the mean-voltage band, and 30 remain
+unmeasured. The three in-band means are all hot at 3.63 V, and two of those
+(ff, fs) exceed the 60 mVpp OUT.3 target.
+
+The 0 V startup stress also misses the proposed SOA.4 MiM plate bound at 17 of
+45 corners, up to 6.727 V on the output capacitor `xdut.xout` and 6.514 V on
+the well reservoir `xdut.xwell.xreservoir`
+([stress](results/p45-start-zero/stress.csv.gz)). All six paired controls in
+that reduction (NC-3 to NC-8) are graded `unverified (missing or invalid
+measurement)` in [controls.csv](results/p45-start-zero/controls.csv); NC-7, the
+stuck-on-precharge control, is among them.
 
 ## First 10 µs after enable at N0
 
@@ -236,7 +247,14 @@ beginning 200 µs after the EN midpoint. The proposed OUT.1 mean band is
 | 5 mA | 4.559640 / 4.560631 / 4.560885 | 0.254 mV | 1.245 mV | 1.346906 µC | 4.444790 / 2.280316 µJ | 51.303%, unmet |
 | 10 mA | 1.951135 / 1.951281 / 1.951383 | 0.103 mV | 0.248 mV | 2.047391 µC | 6.756391 / 1.951281 µJ | 28.881%, unmet |
 
-Both sampled means miss OUT.1. The 10 mA result also misses OUT.2. The ripple
+Both sampled means miss OUT.1. The 10 mA result also misses OUT.2. Neither
+figure is a pump-delivery or pump-efficiency result: `design/charge_pump.spice`
+gates the 240 µm precharge NMOS from the `EN` pin itself, so the enabled-state
+precharge path clamps VOUT near VIN − Vth and a pinned-model DC sweep of that
+transistor at the recorded 10 mA output extrema passes 2.602–2.607 mA through
+it. The 28.881% is a whole-block VIN-to-load ratio at a clamped 1.951 V output;
+the split between that path and the switched stages needs branch currents
+measured inside the 200–300 µs window, which these runs did not save. The ripple
 on the 10 mA trace is below the 60 mVpp OUT.3 target at this condition,
 while its mean is 2.849 V below the bottom of the regulation band. Mean
 VREF current into the block was −4.686 nA at 5 mA and −3.102 nA at 10 mA,

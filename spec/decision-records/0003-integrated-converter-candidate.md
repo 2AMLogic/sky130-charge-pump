@@ -55,7 +55,11 @@ VOUT. The efficiency and steady-load windows have separate records.
 
 The nominal 100 nF load tests reach steady means of 4.561 V at 5 mA
 and 1.951 V at 10 mA. Their total VIN-to-load efficiencies are 51.30%
-and 28.88%. The free-output shutdown still draws 591.83 µA from VIN.
+and 28.88%. Both are whole-block VIN-to-load ratios at an output the
+EN-gated precharge follower clamps near VIN − Vth (2.602–2.607 mA through
+that transistor at the recorded 10 mA extrema, pinned-model DC sweep), not
+measurements of pump delivery or pump efficiency; attributing either to the
+switched stages needs branch currents inside the 200–300 µs window. The free-output shutdown still draws 591.83 µA from VIN.
 With VOUT held at 5 V, the block draws 26.41 µA from the held output in
 powered shutdown and 5.004 µA after VIN collapses. During collapse, the
 well-ready comparator’s output diffusion rises 1.0075 V above its well
@@ -65,10 +69,14 @@ switch wells would leave this separate control-circuit violation.
 ## P45 results
 
 The first 10 µs from 0 V, three prebiases around the precharge threshold,
-VIN + 0.8 V and 5 V show forward-biased junctions at all 45 points. SOA.1 and SOA.6 also miss
-at hot, high-line corners, with output peaks up to 6.73 V. Shutdown draws
-437–716 µA on the completed points. At 10 mA only 14 of 45 steady points
-completed, and 3 of them regulate inside the proposed band.
+VIN + 0.8 V and 5 V show forward-biased junctions at all 45 points. SOA.1 is
+unmet at 22 of 45 points and SOA.6 at 36 of 45, cold corners included (8 at
+−40 °C, among them `tt_-40c_3.30v`), with output peaks up to 6.73 V. The
+proposed SOA.4 plate bound is unmet at 17 of 45 corners, up to 6.727 V on the
+output capacitor and 6.514 V on the well reservoir. Shutdown draws 437–716 µA
+on the completed points. At 10 mA, 15 of 45 steady points are measured across
+both backends — 14 on the fleet plus the identical local `tt_27c_3.30v` point —
+12 miss the mean-voltage band and 30 are unmeasured.
 
 ## Disposition
 

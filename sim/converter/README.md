@@ -19,8 +19,10 @@ python3 -m harness.cli run converter-start-n0-charged-0ma-1nf-half --num-threads
   --subset-reason 'N0, freely moving 5 V prebias, first 10 us only'
 
 python3 converter/bench.py --grid p45 --case steady --load-ma 10 --external-nf 100
+# one process section per submit: 9 points fit inside the 3600 s job ceiling
 python3 -m harness.cli run converter-steady-p45-zero-10ma-100nf --backend batch \
-  --timeout-s 6500 --job-timeout-s 8400
+  --corners tt --timeout-s 3500 --job-timeout-s 3600 \
+  --subset-reason 'tt section of the full-load P45 grid'
 ```
 
 The fleet command requires an authorized submitter with the batch provisioner.

@@ -522,3 +522,113 @@ def test_compressed_p45_report_reduces_every_point_and_keeps_the_stress_misses()
     assert len({r["corner"] for r in conditions}) == len(conditions) == 45
     assert all(r["forward_violations"] > 0 for r in conditions)
     assert max(r["vbs_reverse_v"] for r in conditions) > 5.5
+
+
+def _p45_bundle():
+    record, = (SIM / "converter-start-p45-zero-0ma-1nf-half/records").glob("*.md")
+    return record, record.parent.parent / "corners" / record.stem
+
+
+def test_reducer_binds_a_batch_report_to_the_frozen_circuit_and_measurements():
+    """A report file is evidence about this bundle only if the circuit the
+    worker hashed is the body composed here and the measurements are ours."""
+    import gzip
+    import json as _json
+    from harness import testbench
+    from converter.reduce import check_report_identity
+
+    _, bundle = _p45_bundle()
+    tb = testbench.load(bundle / "frozen")
+    report = _json.loads(gzip.decompress((bundle / "report.json.gz").read_bytes()))
+    check_report_identity(tb, report)  # the committed report binds
+
+    swapped = _json.loads(_json.dumps(report))
+    swapped["environment"]["netlist_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="circuit digest"):
+        check_report_identity(tb, swapped)
+
+    reprovenanced = _json.loads(_json.dumps(report))
+    reprovenanced["provenance"]["input"]["content_hash"] = "sha256:" + "0" * 64
+    with pytest.raises(ValueError, match="input provenance"):
+        check_report_identity(tb, reprovenanced)
+
+    unidentified = _json.loads(_json.dumps(report))
+    unidentified["environment"].pop("request_identity")
+    with pytest.raises(ValueError, match="request_identity"):
+        check_report_identity(tb, unidentified)
+
+    renamed = _json.loads(_json.dumps(report))
+    renamed["measurements"][0]["name"] = "m_not_requested"
+    with pytest.raises(ValueError, match="measurement identity"):
+        check_report_identity(tb, renamed)
+
+
+def test_reducer_voids_window_derived_grades_when_the_window_is_unestablished():
+    """An integral over an unestablished window grades neither met nor unmet."""
+    from types import SimpleNamespace
+    from converter.reduce import invalid_windows, window_family
+
+    checks = {"window_start_error_s": {"max": 1e-15},
+              "window_s": {"min": 100e-6 - 1e-15, "max": 100e-6 + 1e-15},
+              "off_start_error_s": {"max": 1e-15},
+              "off_window_s": {"min": 100e-6 - 1e-15, "max": 100e-6 + 1e-15}}
+    tb = SimpleNamespace(checks=checks)
+    good = {"window_start_error_s": 0.0, "window_s": 100e-6,
+            "off_start_error_s": 0.0, "off_window_s": 100e-6}
+    assert invalid_windows(tb, good) == {}
+    short = dict(good, window_s=2e-6, window_start_error_s=1e-9)
+    assert invalid_windows(tb, short) == {"": "window_start_error_s"}
+    assert invalid_windows(tb, dict(good, off_window_s=2e-6)) == {"off_": "off_window_s"}
+
+    # window integrals and extrema depend on the window; whole-trace peaks do not
+    for name in ("out_mean_v", "ripple_v", "efficiency", "vin_mean_draw_w", "out_min_v"):
+        assert window_family(name) == ""
+    for name in ("off_out_mean_v", "off_vin_mean_draw_a", "off_output_mean_draw_a"):
+        assert window_family(name) == "off_"
+    for name in ("out_peak_v", "f1_min_v", "inrush_100ns_a", "end_s",
+                 "window_s", "off_window_s", "off_start_error_s"):
+        assert window_family(name) is None
+
+
+def test_reducer_uses_the_grid_each_run_requested_and_reports_grid_coverage(tmp_path):
+    """`--corners` narrows one submission: completeness is judged against the
+    recorded request, and manifest-grid coverage is reported beside it."""
+    import json as _json
+    from harness import corners as corners_mod
+    from converter.reduce import requested_points
+
+    grid = corners_mod.build_grid(corners_mod.resolve_corners(["mos"]), [-40, 27, 125],
+                                  corners_mod.supply_points(3.3, 0.1))
+    assert len(grid) == 45
+    bundle = tmp_path
+    (bundle / "request.json").write_text(_json.dumps({"corners": {
+        "process": ["tt"], "temperature_c": [-40.0, 27.0, 125.0],
+        "params": {"vdd_val": [2.97, 3.3, 3.63]}}}))
+    shard = "9 of 9 requested points completed (9 results supplied)"
+    points = requested_points(Path("rec.md"), bundle, shard, grid)
+    assert len(points) == 9 and {p.corner.name for p in points} == {"tt"}
+
+    # the manifest's own 45 points are not what this run asked for
+    with pytest.raises(ValueError, match="requested point"):
+        requested_points(Path("rec.md"), bundle,
+                         "45 of 45 requested points completed (45 results supplied)", grid)
+    with pytest.raises(ValueError, match="incomplete simulator results"):
+        requested_points(Path("rec.md"), bundle,
+                         "3 of 9 requested points completed (9 results supplied)", grid)
+
+
+def test_reducer_carries_the_soa3_device_family_grade_per_mosfet():
+    """SOA.3 is graded for every MOSFET, and an unrated one leaves its
+    terminal peaks ungraded rather than met."""
+    from converter import reduce as reduce_mod
+
+    record, _ = _p45_bundle()
+    stress = reduce_mod.reduce_record(record)["stress"]
+    family = [r for r in stress if r["metric"] == "device_family"]
+    assert family and {r["row"] for r in family} == {"SOA.3"}
+    assert {r["status"] for r in family} == {"ratified"}
+    per_corner = {r["corner"] for r in family}
+    assert len(family) == len(per_corner) * len({r["device"] for r in family})
+    assert {r["grade"] for r in family} == {"met"}  # the candidate is all-thick-oxide
+    # an unrated MOSFET leaves its terminal peaks ungraded, never met
+    assert reduce_mod.UNRATED_GRADE.startswith("unverified")
