@@ -5,9 +5,22 @@ the start-up and shutdown criteria of issue #50.
 
 ## Status
 
-**The checked-in design passes all six start-up screens and the shutdown-current
-screen of issue #50.** It still overstresses devices when it starts into a
-100 nF output and when EN falls. The shutdown run shows both.
+The previous runs held both level-shifter drains at 0 V and cannot
+certify the start-up or shutdown screens of issue #50. The revised design
+has a VIN-fed well bias. The revised benches discharge the six flying top
+plates and leave both driver outputs free. **The full P45 grades are
+pending.**
+
+On the revised design, a local probe from 0 V at fs, 125 °C, 3.63 V
+peaks at 5.117 V with VREF at 1.188 V and 5.213 V with VREF at 1.212 V.
+The latter misses the proposed ceiling by 13 mV. At fs, 27 °C, 3.63 V,
+`gb` still exceeds 5.5 V after EN falls with 100 nF and 1 nF. These
+diagnostics leave the same problems open for #3.
+
+## Previous revision with constrained drains
+
+The tables below describe the previous netlist with `b` constrained and
+`go` free. The 100 nF shutdown run also shows two device stress failures.
 
 | Start of VOUT, 1 nF | SOA.1, SOA.2, SOA.3, SOA.5, SOA.6 | Highest VOUT | Record |
 |---|---|---|---|
@@ -74,6 +87,24 @@ single-corner probes of the same circuit, which are not recorded evidence: fs at
 While EN is high, `gn` stays above 0 V in both cases. With 100 nF, `gb` ends up
 so close to 5.5 V that the timestep decides the verdict. With 1 nF it misses
 clearly. No recorded run covers the falling edge with 1 nF.
+
+## Superseded initial conditions
+
+The [previous start-up tables](results/20270101-enable-charge/conditions.csv)
+and [shutdown table](results/20270101-enable-charge/shutdown.csv) used
+`.ic` on `b`, the bottom plate of `cg`, leaving the top plate `go` free.
+That forced the drain and well of `bp` to the same voltage at time zero.
+The first revision below also used that initialization. Keep both sets for
+comparison. Neither establishes a pass with discharged flying top plates.
+
+With the [previous circuit](../nmos-pump-start-charged/corners/20270101-084210-6c4851d/frozen/converter.spice)
+and the corrected bench, leg 2 reaches +65.2 µV from drain to well at
+tt, 27 °C, 3.30 V with VOUT initially at 5 V. The
+[regression](../tests/test_nmos_pump.py) runs this negative control alongside
+the new design. The corrected circuit peaks at −645.7 µV in the same
+single-corner check. Both peaks occur at time zero. The new design biases
+the source and well of `bp` from VIN through `seed` and connects them to `a`
+through `rwell`.
 
 ## First revision
 
@@ -144,14 +175,16 @@ VIN of 2.97, 3.30 and 3.63 V. The bench drives only the five pins. VREF is
 | `nmos-pump-start-charged` | 5.0 V | 1 nF | as above |
 | `nmos-pump-off` | 0 V | 100 nF | EN high for 20 µs, then low for 1 ms |
 
-The 100 pF on-die bank is part of the schematic. The flying nodes, and the
-bottom plates of the gate-coupling capacitors, start at 0 V. Every other
-internal node takes the DC solution with EN low. The maximum timestep is
-0.5 ns for the start-up runs and 10 ns for shutdown.
+The 100 pF on-die bank is part of the schematic. In each leg the main
+top plate `f`, auxiliary top plate `a` and output-switch gate `go` start at
+0 V. The bench records the initial voltage at all six nodes. Every other
+internal node, including the driven bottom plate `b` and the well `aw`, takes
+the DC solution with EN low. The maximum timestep is 0.5 ns for the start-up
+runs and 10 ns for shutdown.
 
 The start-up runs measure every body, well and substrate junction directly as
 anode minus cathode. The limit is exactly 0 V, with no tolerance. The netlist
-has 191 junctions between different nets and 24 that are tied
+has 195 junctions between different nets and 24 that are tied
 together by construction. The model exposes junction current for all but the 33
 n-well-to-substrate junctions, whose current is left blank.
 
@@ -169,7 +202,11 @@ millisecond after EN falls.
   5.0 V it exceeds 1 mA at a clock edge while the flying node is almost 1 V
   below VOUT.
 
-An event that does not happen in the trace reads "not seen".
+Every junction and VOUT peak must have a time in `[0, end_s]`. The same
+holds for the first clock and delivery unless their measurement is exactly
+1 s, the sentinel that the table prints as “not seen”. The reducer checks
+both VREF extrema against 1.200 V even for older manifests that allowed ±1 %.
+A bad condition or timestamp prevents writing any tables.
 
 ## Files
 
@@ -184,7 +221,7 @@ An event that does not happen in the trace reads "not seen".
 
 ## Reproduce
 
-From `sim/`:
+From `sim/`, use the batch runner on fleet workers.
 
 ```sh
 python3 nmos-pump/bench.py --case start --prebias charged
@@ -192,3 +229,14 @@ python3 -m harness.cli run nmos-pump-start-charged --backend batch \
   --timeout-s 1500 --job-timeout-s 3300
 python3 nmos-pump/reduce.py OUT_DIR nmos-pump-start-charged/RECORD_ID
 ```
+
+
+On a development host with the pinned PDK and ngspice 47, run the charged start with
+
+```sh
+python3 -m harness.cli run nmos-pump-start-charged --backend local \
+  --jobs 2 --num-threads 1 --timeout-s 1500 --supersedes 20270101-084210-6c4851d
+```
+
+The raw decks retain the absolute include paths used by the simulator.
+Regenerate them through the harness to resolve those paths on another host.

@@ -28,11 +28,13 @@ the output switch passes only through MiM capacitors and poly resistors, which
 have no junctions.
 
 One pumped n-well remains in each leg. The level-shifter PMOS `bp` has its
-source and its well on the auxiliary node `a`, which reaches 5.38 V. SOA.2
-therefore needs two conditions there: `b` ≤ `a`, for the drain of `bp` against
-its well, and `a` ≥ VSS, for the well against the substrate. Both hold at all
-270 points of the 1 nF start-up runs. The first does not hold in leg 2 when
-starting into 100 nF (see Open).
+source and well tied together at `aw`. A VREF-gated NMOS feeds this node from
+VIN through the start of enable. A short poly resistor connects it to the
+auxiliary top plate `a`. The drop across that resistor gives the well a head
+start while `a` is discharged and the driver output `b` is free. SOA.2 requires
+`b` ≤ `aw` at the drain and `aw` ≥ VSS against the substrate. The 1 nF
+start-up runs check both conditions from time zero. A 100 nF start can still violate
+the first condition in leg 2 (see Open).
 
 This decision replaces the PMOS output switch of record 0001 D2 and, with it,
 the highest-potential well of D3. D3 also rejected an NMOS pre-charge, because
@@ -40,8 +42,9 @@ the first transfer would overdrive a PMOS output switch whose well sits at VOUT.
 Here the pre-charge is NMOS, and the output switch has no well to overdrive.
 
 **2. Limit VOUT through the plate rail.** The rail amplifier holds
-VIN + `vpr` near 5.1 V, so an unloaded doubler has no source above that
-level. This keeps the regulated driver rail of record 0001 D4 and drops its
+VIN + `vpr` near 5.1 V, the ideal unloaded estimate. Switching the output
+gate can couple charge into VOUT, so SOA.5 checks the transient peak directly.
+This keeps the regulated driver rail of record 0001 D4 and drops its
 hysteretic skip loop. A skip comparator acts only after the output has crossed
 its threshold, and one more packet of charge can follow. The cost is load
 regulation: VOUT is not sensed, so the full output resistance appears in
@@ -73,18 +76,24 @@ level-shifter junction went forward at every P45 point
 
 ## Evidence
 
-The checked-in netlist passes SOA.1, SOA.2, SOA.3, SOA.6 and the proposed SOA.5
-at all 45 P45 points from each of the six starting voltages, with 1 nF on VOUT.
-Shutdown current passes the proposed SD.1 at all 20 graded points. The
-[experiment notes](../../sim/nmos-pump/README.md) link the records.
+The checked-in netlist needs a fresh set of six P45 start-up runs and a
+shutdown run with the corrected initial conditions. The
+[experiment notes](../../sim/nmos-pump/README.md) describe the superseded
+results and the regression on the charged start.
 
 In the two start-up runs of the first revision SOA.2 failed at every point.
 Decision 4, the larger plate reservoir and the larger enable-edge capacitors
 answer those failures and the smaller ones found after them.
 
+The next bench held the driver drains `b` at 0 V in the DC solution, masking
+forward bias when the wells were tied directly to `a`. The corrected benches
+discharge the flying gates `go` instead, measure all six initial top-plate
+voltages and test the separate well bias of decision 1.
+
 ## Open
 
-Issue #3 has to resolve three failures. The voltages in the first two come from
+Issue #3 has to resolve three failures. The following figures describe the
+previous circuit. The 100 nF extrema in the first two come from
 the [shutdown record](../../sim/nmos-pump-off/records/20270101-084647-6c4851d.md),
 which starts into 100 nF and then drops EN. Local single-corner probes, which
 are not recorded evidence, show when each one happens. The
