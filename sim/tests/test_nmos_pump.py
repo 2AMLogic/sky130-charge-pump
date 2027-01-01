@@ -285,7 +285,7 @@ def test_a_report_cannot_certify_another_circuit(shutdown, capsys):
     assert shutdown.grade() == 2 and "disagrees with record" in capsys.readouterr().err
     shutdown.path.write_text(text)
     assert shutdown.grade() == 2 and "snapshot differs" in capsys.readouterr().err
-    snapshot, = shutdown.path.parents[1].glob("netlist-snapshots/*.spice")
+    snapshot = shutdown.path.parents[1] / "netlist-snapshots" / f"{shutdown.path.stem}.spice"
     header = b"\n".join(snapshot.read_bytes().split(b"\n", 3)[:3])
     snapshot.write_bytes(header + b"\n" + (shutdown.bundle / "frozen/converter.spice").read_bytes())
     assert shutdown.grade() == 2 and "circuit digest" in capsys.readouterr().err
