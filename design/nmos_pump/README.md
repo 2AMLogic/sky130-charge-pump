@@ -7,9 +7,9 @@ control and its logic supplies. Open
 [charge_pump_nmos.sch](charge_pump_nmos.sch) with the SKY130A xschem library.
 The netlist the simulations use is [charge_pump_nmos.spice](charge_pump_nmos.spice).
 
-The start-up and shutdown screens of issue #50 have not been run on this
-netlist. The [experiments](../../sim/nmos-pump/README.md) have the results of
-an earlier revision and what changed since. The reasons for the topology are in
+This netlist passes the start-up and shutdown-current screens of issue #50 at
+all 45 P45 points. Starting into 100 nF still fails on device stress. The
+[experiments](../../sim/nmos-pump/README.md) have the results. The reasons for the topology are in
 [record 0004](../../spec/decision-records/0004-all-nmos-converter.md).
 
 ## How it works
@@ -86,9 +86,9 @@ netlist has 91 MOSFETs, all `g5v0d10v5`: 58 NMOS and 33 PMOS.
   a layout.
 - The rest-offset sinks need VREF present while VIN is present. The
   specification supplies both, settled, before EN.
-- Starting into a 100 nF output overstresses the plate switches. At tt, 27 °C,
-  3.30 V the plates go 0.88 V below VSS and `pup` sees 5.61 V from gate to
-  source. The start-up screens use 1 nF and do not show it. Issue #3 has to
+- Starting into a 100 nF output overstresses the plate switches. Across the
+  P45 points the plates go up to 1.00 V below VSS and `pup` sees up to 5.87 V
+  from gate to source. The start-up screens use 1 nF and do not show it. Issue #3 has to
   solve it.
 - VIN collapse with a charged output is not covered here. Device stress on the
   falling EN edge is not either: the shutdown run grades current only. An EN

@@ -66,9 +66,10 @@ Not done:
   sizing and well bias stay proposed under #1.
 - **No qualified schematic.** The [first candidate](design/README.md) failed its
   device screens. Its replacement, the
-  [all-NMOS converter](design/nmos_pump/README.md) (#50), still
-  needs its [start-up and shutdown runs](sim/nmos-pump/README.md). Load, ripple,
-  efficiency and settling follow under #3.
+  [all-NMOS converter](design/nmos_pump/README.md) (#50), passes its
+  [1 nF start-up and shutdown-current screens](sim/nmos-pump/README.md) but
+  overstresses devices starting into 100 nF. That, load, ripple, efficiency and
+  settling follow under #3.
 - **No layout, and no DRC sign-off path yet.** In the current smoke record the
   curated deck answers `clean_partial` with zero violations: it names the
   `capm` MiM rules and the thick-oxide rules it has not transcribed

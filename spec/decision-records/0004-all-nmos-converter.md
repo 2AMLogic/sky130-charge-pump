@@ -64,17 +64,19 @@ level-shifter junction went forward at every P45 point
 
 ## Evidence
 
-The checked-in netlist has no P45 record yet, so this record claims no screen
-as passed. The [experiment notes](../../sim/nmos-pump/README.md) give the
-results of the first revision. In its two start-up runs VOUT peaked at 5.193 V
-and SOA.1 and SOA.6 held at every point, but SOA.2 failed at every point.
-Decision 4 and the larger plate reservoir answer those failures and have to be
-confirmed by the same runs.
+The checked-in netlist passes SOA.1, SOA.2, SOA.3, SOA.6 and the proposed SOA.5
+at all 45 P45 points from each of the six starting voltages, with 1 nF on VOUT.
+Shutdown current passes the proposed SD.1 at all 20 graded points. The
+[experiment notes](../../sim/nmos-pump/README.md) link the records.
+
+In the two start-up runs of the first revision SOA.2 failed at every point.
+Decision 4, the larger plate reservoir and the larger enable-edge capacitors
+answer those failures and the smaller ones found after them.
 
 ## Open
 
-Starting into 100 nF forward-biases the plate switches by 0.88 V at tt, 27 °C,
-3.30 V. That breaks SOA.1 and SOA.2, and issue #3 has to resolve it.
+Starting into 100 nF breaks SOA.1 and SOA.2: the plate switches see up to 1.00 V
+of forward bias and 5.87 V from gate to source. Issue #3 has to resolve it.
 
 Issue #3 keeps load capability, ripple, efficiency, settling, VIN collapse,
 and the R/C skews and mismatch runs. Regulation under load is the largest of

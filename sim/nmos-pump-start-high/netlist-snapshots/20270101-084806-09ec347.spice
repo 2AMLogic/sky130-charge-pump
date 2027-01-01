@@ -1,0 +1,570 @@
+* Frozen netlist snapshot for record 20270101-084806-09ec347
+* sha256     : 26194f50f34637714604ab96711d8ed224165341c2f7f92afa3e7b21b7ce91e3
+* This is a verbatim copy taken at record time. Do not edit.
+** klt-netlist-inputs: {"pdk_variant": "sky130A", "rcfile": "xschemrc", "xschem_version": "3.4.7"}
+** sch_path: design/nmos_pump/charge_pump_nmos.sch
+.subckt charge_pump_nmos VIN VSS VOUT EN VREF
+*.iopin VIN
+*.iopin VSS
+*.iopin VOUT
+*.iopin EN
+*.iopin VREF
+xbias VIN VSS EN enb vhi vlo ib np_bias
+xclock VIN VSS EN vhi vlo m1 m2 np_clock
+xmain VIN VSS EN enb VREF ib vhi vlo vpr np_rail_main
+xaux VIN VSS EN enb VREF ib vhi vlo vx np_rail_aux
+xleg1 VIN VSS VOUT EN m1 vhi vlo vpl vx gb gbx a2 a1 np_leg
+xleg2 VIN VSS VOUT EN m2 vhi vlo vpl vx gb gbx a1 a2 np_leg
+Xser vpr serg vpl VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0
++ sb=0 sd=0 mult=60 m=60
+Xrser serg gb VSS sky130_fd_pr__res_high_po W=2 L=308 mult=1 m=1
+Xcvpl vpl VSS sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=32 m=32
+Xrvpl VSS vpl VSS sky130_fd_pr__res_high_po W=2 L=616 mult=1 m=1
+Xrgb gb gbx VSS sky130_fd_pr__res_high_po W=2 L=62 mult=1 m=1
+Xcgb gb VSS sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=2 m=2
+Xgbd VOUT EN gb VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.07 nrs=0.07 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xgbp gb enb vlo VSS sky130_fd_pr__nfet_g5v0d10v5 L=20 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.14 nrs=0.14 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xjgb EN gb sky130_fd_pr__cap_mim_m3_1 W=6 L=6 MF=1 m=1
+Xjlo EN vlo sky130_fd_pr__cap_mim_m3_1 W=8 L=8 MF=1 m=1
+Xpre VIN EN VOUT VSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0
++ sd=0 mult=6 m=6
+Xcout VOUT VSS sky130_fd_pr__cap_mim_m3_1 W=49.85 L=49.85 MF=20 m=20
+.ends
+
+* expanding   symbol:  np_bias.sym # of pins=7
+** sym_path: design/nmos_pump/np_bias.sym
+** sch_path: design/nmos_pump/np_bias.sch
+.subckt np_bias vin vss en enb vhi vlo ib
+*.iopin vin
+*.iopin vss
+*.iopin en
+*.iopin enb
+*.iopin vhi
+*.iopin vlo
+*.iopin ib
+Xren enb vin vss sky130_fd_pr__res_high_po W=2 L=308 mult=1 m=1
+Xcasc enb vin enx vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xen enx en vss vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xhdr vhi enb vin vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0
++ sb=0 sd=0 mult=3 m=3
+Xrvlo vss vlo vss sky130_fd_pr__res_high_po W=2 L=6 mult=8 m=8
+Xrhl vlo vhi vss sky130_fd_pr__res_high_po W=2 L=37 mult=1 m=1
+Xchi vhi vss sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=6 m=6
+Xclo vlo vss sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=8 m=8
+Xjhi en vhi sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1 m=1
+Xmpb ib ib vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=2 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xrib vss ib vss sky130_fd_pr__res_high_po W=2 L=1231 mult=1 m=1
+.ends
+
+
+* expanding   symbol:  np_clock.sym # of pins=7
+** sym_path: design/nmos_pump/np_clock.sym
+** sch_path: design/nmos_pump/np_clock.sch
+.subckt np_clock vin vss en vhi vlo m1 m2
+*.iopin vin
+*.iopin vss
+*.iopin en
+*.iopin vhi
+*.iopin vlo
+*.iopin m1
+*.iopin m2
+Xrdly dly vhi vss sky130_fd_pr__res_high_po W=2 L=123 mult=1 m=1
+Xcdly dly vss sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=1 m=1
+Xh1_n hx dly vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.07 nrs=0.07 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xh1_p hx dly vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xh2_n hy hx vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.07 nrs=0.07 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xh2_p hy hx vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xh3_n hold hy vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.07 nrs=0.07 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xh3_p hold hy vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xhold r0 hold vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.014 nrs=0.014 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xjhold en hold sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
+Xring0_n r1 r0 vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=3 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.046667 nrs=0.046667 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xring0_p r1 r0 vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=6 nf=1 ad=1.74 as=1.74 pd=12.58 ps=12.58 nrd=0.023333 nrs=0.023333 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xcr0 r1 vss sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
+Xring1_n r2 r1 vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=3 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.046667 nrs=0.046667 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xring1_p r2 r1 vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=6 nf=1 ad=1.74 as=1.74 pd=12.58 ps=12.58 nrd=0.023333 nrs=0.023333 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xcr1 r2 vss sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
+Xring2_n r3 r2 vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=3 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.046667 nrs=0.046667 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xring2_p r3 r2 vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=6 nf=1 ad=1.74 as=1.74 pd=12.58 ps=12.58 nrd=0.023333 nrs=0.023333 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xcr2 r3 vss sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
+Xring3_n r4 r3 vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=3 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.046667 nrs=0.046667 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xring3_p r4 r3 vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=6 nf=1 ad=1.74 as=1.74 pd=12.58 ps=12.58 nrd=0.023333 nrs=0.023333 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xcr3 r4 vss sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
+Xring4_n r0 r4 vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=3 nf=1 ad=0.87 as=0.87 pd=6.58 ps=6.58 nrd=0.046667 nrs=0.046667 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xring4_p r0 r4 vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=6 nf=1 ad=1.74 as=1.74 pd=12.58 ps=12.58 nrd=0.023333 nrs=0.023333 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xcr4 r0 vss sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
+Xbm1_n m1 r0 vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xbm1_p m1 r0 vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.0035 nrs=0.0035 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xbx_n mx r0 vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=5 nf=1 ad=1.45 as=1.45 pd=10.58 ps=10.58 nrd=0.028 nrs=0.028 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xbx_p mx r0 vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.014 nrs=0.014 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xbm2_n m2 mx vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xbm2_p m2 mx vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.0035 nrs=0.0035 sa=0
++ sb=0 sd=0 mult=1 m=1
+.ends
+
+
+* expanding   symbol:  np_rail_main.sym # of pins=9
+** sym_path: design/nmos_pump/np_rail_main.sym
+** sch_path: design/nmos_pump/np_rail_main.sch
+.subckt np_rail_main vin vss en enb vref ib vhi vlo rail
+*.iopin vin
+*.iopin vss
+*.iopin en
+*.iopin enb
+*.iopin vref
+*.iopin ib
+*.iopin vhi
+*.iopin vlo
+*.iopin rail
+Xsw vsen enb vin vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0
++ sb=0 sd=0 mult=2 m=2
+Xr1 s vsen vss sky130_fd_pr__res_high_po W=2 L=616 mult=1 m=1
+Xr2 s rail vss sky130_fd_pr__res_high_po W=2 L=616 mult=1 m=1
+Xr3 vss s vss sky130_fd_pr__res_high_po W=2 L=270.7 mult=1 m=1
+Xtail t ib vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=2 W=32 nf=1 ad=9.28 as=9.28 pd=64.58 ps=64.58 nrd=0.004375 nrs=0.004375 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xms d1 s t vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xmr d2 vref t vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm3 d1 d1 vss vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm4 d2 d2 vss vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm5 g d1 vss vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm6 g7 d2 vss vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm7 g7 g7 vin vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.0175 nrs=0.0175 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm8 g g7 vin vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.0175 nrs=0.0175 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xcd1 d1 vss sky130_fd_pr__cap_mim_m3_1 W=10 L=10 MF=1 m=1
+Xcd2 d2 vss sky130_fd_pr__cap_mim_m3_1 W=10 L=10 MF=1 m=1
+Xpass rail g vin vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0
++ sb=0 sd=0 mult=80 m=80
+Xrg g vin vss sky130_fd_pr__res_high_po W=2 L=4000 mult=1 m=1
+Xrst1 g vref rx vss sky130_fd_pr__nfet_g5v0d10v5 L=20 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.14 nrs=0.14 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xrst2 rx vref vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=20 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.14 nrs=0.14 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xrz z g vss sky130_fd_pr__res_high_po W=2 L=62 mult=1 m=1
+Xcc z rail sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=2 m=2
+Xcb rail vss sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=20 m=20
+Xrb vss rail vss sky130_fd_pr__res_high_po W=2 L=62 mult=1 m=1
+Xck g enb sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1 m=1
+Xj1 en d1 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
+Xj2 en d2 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
+Xjr en rail sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=4 m=4
+.ends
+
+
+* expanding   symbol:  np_rail_aux.sym # of pins=9
+** sym_path: design/nmos_pump/np_rail_aux.sym
+** sch_path: design/nmos_pump/np_rail_aux.sch
+.subckt np_rail_aux vin vss en enb vref ib vhi vlo rail
+*.iopin vin
+*.iopin vss
+*.iopin en
+*.iopin enb
+*.iopin vref
+*.iopin ib
+*.iopin vhi
+*.iopin vlo
+*.iopin rail
+Xsw vsen enb vin vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0
++ sb=0 sd=0 mult=2 m=2
+Xr1 s vsen vss sky130_fd_pr__res_high_po W=2 L=616 mult=1 m=1
+Xr2 s rail vss sky130_fd_pr__res_high_po W=2 L=616 mult=1 m=1
+Xr3 vss s vss sky130_fd_pr__res_high_po W=2 L=216 mult=1 m=1
+Xtail t ib vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=2 W=32 nf=1 ad=9.28 as=9.28 pd=64.58 ps=64.58 nrd=0.004375 nrs=0.004375 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xms d1 s t vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xmr d2 vref t vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm3 d1 d1 vss vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm4 d2 d2 vss vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm5 g d1 vss vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm6 g7 d2 vss vss sky130_fd_pr__nfet_g5v0d10v5 L=1 W=4 nf=1 ad=1.16 as=1.16 pd=8.58 ps=8.58 nrd=0.035 nrs=0.035 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm7 g7 g7 vin vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.0175 nrs=0.0175 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xm8 g g7 vin vin sky130_fd_pr__pfet_g5v0d10v5 L=1 W=8 nf=1 ad=2.32 as=2.32 pd=16.58 ps=16.58 nrd=0.0175 nrs=0.0175 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xcd1 d1 vss sky130_fd_pr__cap_mim_m3_1 W=10 L=10 MF=1 m=1
+Xcd2 d2 vss sky130_fd_pr__cap_mim_m3_1 W=10 L=10 MF=1 m=1
+Xpass rail g vin vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0
++ sb=0 sd=0 mult=8 m=8
+Xrg g vin vss sky130_fd_pr__res_high_po W=2 L=4000 mult=1 m=1
+Xrst1 g vref rx vss sky130_fd_pr__nfet_g5v0d10v5 L=20 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.07 nrs=0.07 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xrst2 rx vref vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=20 W=2 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58 nrd=0.07 nrs=0.07 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xrz z g vss sky130_fd_pr__res_high_po W=2 L=62 mult=1 m=1
+Xcc z rail sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=2 m=2
+Xcb rail vss sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=20 m=20
+Xrb vss rail vss sky130_fd_pr__res_high_po W=2 L=124 mult=1 m=1
+Xck g enb sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1 m=1
+Xj1 en d1 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
+Xj2 en d2 sky130_fd_pr__cap_mim_m3_1 W=2 L=2 MF=1 m=1
+Xjr en rail sky130_fd_pr__cap_mim_m3_1 W=22 L=22 MF=1 m=1
+.ends
+
+
+* expanding   symbol:  np_leg.sym # of pins=13
+** sym_path: design/nmos_pump/np_leg.sym
+** sch_path: design/nmos_pump/np_leg.sch
+.subckt np_leg vin vss vout en m vhi vlo vpl vx gb gbx aop a
+*.iopin vin
+*.iopin vss
+*.iopin vout
+*.iopin en
+*.iopin m
+*.iopin vhi
+*.iopin vlo
+*.iopin vpl
+*.iopin vx
+*.iopin gb
+*.iopin gbx
+*.iopin aop
+*.iopin a
+Xgp_n gp m vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xgp_p gp m vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=6 nf=1 ad=1.74 as=1.74 pd=12.58 ps=12.58 nrd=0.023333 nrs=0.023333 sa=0
++ sb=0 sd=0 mult=1 m=1
+Xgn_n gn m vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.14 nrs=0.14 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xgn_p gn m vhi vin sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xjgn vhi gn sky130_fd_pr__cap_mim_m3_1 W=3 L=3 MF=1 m=1
+Xja en a sky130_fd_pr__cap_mim_m3_1 W=5 L=5 MF=1 m=1
+Xjp vhi p sky130_fd_pr__cap_mim_m3_1 W=16 L=16 MF=1 m=1
+Xain vin aop a vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
++ sd=0 mult=4 m=4
+Xapre vin en a vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=1 m=1
+Xax a q sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=12 m=12
+cax_bottom q vss 0.48276p m=1
+cax_top a vss 0.6p m=1
+Xqup vx b q vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
++ sd=0 mult=4 m=4
+Xqup2 vx m q vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=40 nf=1 ad=11.6 as=11.6 pd=80.58 ps=80.58 nrd=0.0035 nrs=0.0035 sa=0 sb=0
++ sd=0 mult=1 m=1
+Xqdn q gp vss vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=3 m=3
+Xtq q vhi vss sky130_fd_pr__res_high_po W=2 L=246 mult=1 m=1
+Xbn b gn vlo vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
++ sd=0 mult=2 m=2
+Xbp b gn a a sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=20 nf=1 ad=5.8 as=5.8 pd=40.58 ps=40.58 nrd=0.007 nrs=0.007 sa=0 sb=0 sd=0
++ mult=2 m=2
+Xrtr vss b vss sky130_fd_pr__res_high_po W=2 L=154 mult=1 m=1
+Xin vin aop f vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
++ sd=0 mult=80 m=80
+Xfly f p sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=90 m=90
+cfly_bottom p vss 3.6207p m=1
+cfly_top f vss 4.5p m=1
+Xpup vpl b p vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
++ sd=0 mult=24 m=24
+Xpup2 vpl m p vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
++ sd=0 mult=2 m=2
+Xpdn p gp vss vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
++ sd=0 mult=20 m=20
+Xtp p vhi vss sky130_fd_pr__res_high_po W=2 L=123 mult=1 m=1
+Xout f go vout vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=25 nf=1 ad=7.25 as=7.25 pd=50.58 ps=50.58 nrd=0.0056 nrs=0.0056 sa=0 sb=0
++ sd=0 mult=80 m=80
+Xcg go b sky130_fd_pr__cap_mim_m3_1 W=50 L=50 MF=4 m=4
+ccg_bottom b vss 0.16092p m=1
+ccg_top go vss 0.2p m=1
+Xrg gb go vss sky130_fd_pr__res_high_po W=2 L=123 mult=1 m=1
+Xgbs vout go gbx vss sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=10 nf=1 ad=2.9 as=2.9 pd=20.58 ps=20.58 nrd=0.014 nrs=0.014 sa=0 sb=0
++ sd=0 mult=1 m=1
+.ends
+
+* Pins only. VIN and VREF are settled before EN rises at t = 0 in 10 ns.
+vin vin 0 {vdd_val}
+cin vin 0 100n
+ven en 0 pwl(0 0 10n {vdd_val})
+vreference vref 0 1.2
+cload vout 0 1n
+xdut vin 0 vout en vref charge_pump_nmos
+* Free output at its initial voltage; flying top plates discharged.
+.ic v(vout)={vdd_val+0.8} v(xdut.xleg1.f)=0 v(xdut.xleg2.f)=0 v(xdut.a1)=0 v(xdut.a2)=0
++ v(xdut.xleg1.b)=0 v(xdut.xleg2.b)=0
+.save @m.xdut.xaux.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xm4.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xm4.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xm5.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xm5.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xm6.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xm6.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xm7.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xm7.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xm8.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xm8.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xmr.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xmr.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xms.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xms.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xpass.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xpass.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xsw.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xsw.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xaux.xtail.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xaux.xtail.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xbias.xcasc.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xbias.xcasc.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xbias.xen.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xbias.xen.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xbias.xhdr.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xbias.xhdr.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xbias.xmpb.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xbias.xmpb.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xbm1_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xbm1_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xbm1_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xbm1_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xbm2_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xbm2_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xbm2_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xbm2_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xbx_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xbx_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xbx_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xbx_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xh1_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xh1_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xh1_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xh1_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xh2_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xh2_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xh2_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xh2_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xh3_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xh3_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xh3_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xh3_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xhold.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xhold.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring0_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring0_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring0_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring0_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring1_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring1_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring1_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring1_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring2_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring2_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring2_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring2_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring3_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring3_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring3_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring3_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring4_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring4_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xclock.xring4_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xclock.xring4_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xgbd.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xgbd.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xgbp.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xgbp.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xain.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xain.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xapre.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xapre.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xbn.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xbn.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xgbs.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xgbs.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xgn_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xgn_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xgn_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xgn_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xgp_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xgp_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xgp_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xgp_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xin.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xin.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xout.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xout.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xout.msky130_fd_pr__nfet_g5v0d10v5[id]
+.save @m.xdut.xleg1.xpdn.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xpdn.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xpup.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xpup.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xpup2.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xpup2.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xqdn.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xqdn.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xqup.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xqup.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg1.xqup2.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg1.xqup2.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xain.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xain.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xapre.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xapre.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xbn.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xbn.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xbp.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xgbs.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xgbs.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xgn_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xgn_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xgn_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xgn_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xgp_n.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xgp_n.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xgp_p.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xgp_p.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xin.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xin.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xout.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xout.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xout.msky130_fd_pr__nfet_g5v0d10v5[id]
+.save @m.xdut.xleg2.xpdn.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xpdn.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xpup.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xpup.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xpup2.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xpup2.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xqdn.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xqdn.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xqup.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xqup.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xleg2.xqup2.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xleg2.xqup2.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xm3.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xm4.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xm4.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xm5.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xm5.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xm6.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xm6.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xm7.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xm7.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xm8.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xm8.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xmr.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xmr.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xms.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xms.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xpass.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xpass.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xrst1.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xrst2.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xsw.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xsw.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xmain.xtail.msky130_fd_pr__pfet_g5v0d10v5[ibd]
+.save @m.xdut.xmain.xtail.msky130_fd_pr__pfet_g5v0d10v5[ibs]
+.save @m.xdut.xpre.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xpre.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save @m.xdut.xser.msky130_fd_pr__nfet_g5v0d10v5[ibd]
+.save @m.xdut.xser.msky130_fd_pr__nfet_g5v0d10v5[ibs]
+.save i(vin)
+.save i(vreference)
+.save v(en)
+.save v(vin)
+.save v(vout)
+.save v(vref)
+.save v(xdut.a1)
+.save v(xdut.a2)
+.save v(xdut.enb)
+.save v(xdut.gb)
+.save v(xdut.gbx)
+.save v(xdut.ib)
+.save v(xdut.m1)
+.save v(xdut.m2)
+.save v(xdut.serg)
+.save v(xdut.vhi)
+.save v(xdut.vlo)
+.save v(xdut.vpl)
+.save v(xdut.vpr)
+.save v(xdut.vx)
+.save v(xdut.xaux.d1)
+.save v(xdut.xaux.d2)
+.save v(xdut.xaux.g)
+.save v(xdut.xaux.g7)
+.save v(xdut.xaux.rx)
+.save v(xdut.xaux.s)
+.save v(xdut.xaux.t)
+.save v(xdut.xaux.vsen)
+.save v(xdut.xaux.z)
+.save v(xdut.xbias.enx)
+.save v(xdut.xclock.dly)
+.save v(xdut.xclock.hold)
+.save v(xdut.xclock.hx)
+.save v(xdut.xclock.hy)
+.save v(xdut.xclock.mx)
+.save v(xdut.xclock.r0)
+.save v(xdut.xclock.r1)
+.save v(xdut.xclock.r2)
+.save v(xdut.xclock.r3)
+.save v(xdut.xclock.r4)
+.save v(xdut.xleg1.b)
+.save v(xdut.xleg1.f)
+.save v(xdut.xleg1.gn)
+.save v(xdut.xleg1.go)
+.save v(xdut.xleg1.gp)
+.save v(xdut.xleg1.p)
+.save v(xdut.xleg1.q)
+.save v(xdut.xleg2.b)
+.save v(xdut.xleg2.f)
+.save v(xdut.xleg2.gn)
+.save v(xdut.xleg2.go)
+.save v(xdut.xleg2.gp)
+.save v(xdut.xleg2.p)
+.save v(xdut.xleg2.q)
+.save v(xdut.xmain.d1)
+.save v(xdut.xmain.d2)
+.save v(xdut.xmain.g)
+.save v(xdut.xmain.g7)
+.save v(xdut.xmain.rx)
+.save v(xdut.xmain.s)
+.save v(xdut.xmain.t)
+.save v(xdut.xmain.vsen)
+.save v(xdut.xmain.z)

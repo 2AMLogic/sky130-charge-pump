@@ -5,11 +5,43 @@ the start-up and shutdown criteria of issue #50.
 
 ## Status
 
-**The checked-in design has no fleet record yet, so none of the screens of
-issue #50 has passed.** Three of the seven experiments ran on an earlier
-revision of the same topology. Two of them found a fault, and the design was
-changed because of it. All seven experiments still have to run on the
-checked-in netlist.
+**The checked-in design passes all six start-up screens and the shutdown-current
+screen of issue #50.** It still overstresses devices when it starts into a
+100 nF output, which the shutdown run shows.
+
+| Start of VOUT, 1 nF | SOA.1, SOA.2, SOA.3, SOA.5, SOA.6 | Highest VOUT | Record |
+|---|---|---|---|
+| 0 V | 45 of 45 pass | 5.165 V | [20270101-084643-6c4851d](../nmos-pump-start-zero/records/20270101-084643-6c4851d.md) |
+| VIN − 0.11 V | 45 of 45 pass | 5.165 V | [20270101-084426-6c4851d](../nmos-pump-start-below/records/20270101-084426-6c4851d.md) |
+| VIN − 0.10 V | 45 of 45 pass | 5.165 V | [20270101-084646-6c4851d](../nmos-pump-start-threshold/records/20270101-084646-6c4851d.md) |
+| VIN − 0.09 V | 45 of 45 pass | 5.165 V | [20270101-084216-6c4851d](../nmos-pump-start-above/records/20270101-084216-6c4851d.md) |
+| VIN + 0.8 V | 45 of 45 pass | 5.165 V | [20270101-084806-09ec347](../nmos-pump-start-high/records/20270101-084806-09ec347.md) |
+| 5.0 V | 45 of 45 pass | 5.163 V | [20270101-084210-6c4851d](../nmos-pump-start-charged/records/20270101-084210-6c4851d.md) |
+
+No junction went above 0 V at any of the 270 points. The worst gate voltage was
+5.220 V and the worst reverse body voltage 5.382 V, against 5.5 V. VOUT peaks at
+fs, 125 °C, 3.63 V, 35 mV below the proposed 5.20 V limit
+([tables](results/20270101-enable-charge/conditions.csv)).
+
+| Shutdown | Points | VIN draw | Limit (proposed) |
+|---|---|---|---|
+| 3.30 V, 27 °C | 5 | 0.39–0.73 µA | 1 µA, all pass |
+| 125 °C | 15 | 0.54–1.01 µA | 5 µA, all pass |
+| Other points | 25 | 0.32–1.09 µA | none |
+
+Record: [20270101-084647-6c4851d](../nmos-pump-off/records/20270101-084647-6c4851d.md),
+[table](results/20270101-enable-charge/shutdown.csv).
+
+**That record has status fail, for device stress.** Its worst values are +1.00 V
+of forward bias, 5.87 V from gate to source and 5.502 V of reverse body voltage.
+A local tt, 27 °C, 3.30 V run places the forward bias and the gate stress in the
+first microsecond, while the converter charges the 100 nF output and before EN
+falls. Issue #3 owns the loaded and 100 nF cases and has to solve it.
+
+## First revision
+
+Three experiments ran on an earlier revision of the same topology, and the
+design was changed because of what they found.
 
 Results of the first revision, 45 of 45 points completed in each run
 ([tables](results/20270101-first-revision/conditions.csv)):
@@ -37,15 +69,9 @@ limit.
 Record: [20270101-073345-e5dbece](../nmos-pump-off/records/20270101-073345-e5dbece.md),
 [table](results/20270101-first-revision/shutdown.csv).
 
-"All pass" here means shutdown current (SD.1) only. **The same record has
-status fail, for device stress.** Its worst values are +1.03 V of forward bias,
-5.92 V from gate to source and 5.76 V of reverse body voltage. Stress in this
-bench starts while the converter charges the 100 nF output, before EN falls.
-The checked-in design still does it: a local tt, 27 °C, 3.30 V run gave
-+0.880 V of forward bias and 5.61 V from gate to source on leg 2's plate
-pull-up `xpup`, both within the first microsecond. The start-up runs use 1 nF
-and do not show this. It has to be solved in issue #3, which owns the loaded
-and 100 nF cases.
+"All pass" here means shutdown current (SD.1) only. This record also has status
+fail for device stress: up to +1.03 V of forward bias and 5.92 V from gate to
+source.
 
 **Do not use `first_clock_s` and `first_delivery_s` in the first-revision
 tables and records.** The clock time was already true at time zero, and the
@@ -64,14 +90,6 @@ Changes since those runs:
 - The plate rail `vpr` gets four times the enable-edge charge, and each plate
   gets charge from the rising logic supply. Before this, the rail went 7.1 mV
   below VSS and leg 2's plate 0.45 mV below it at ss, −40 °C, 2.97 V.
-
-After the last change, 13 single corners were run locally for the full 10 µs as
-debug checks, not as evidence. All six starts at ss, −40 °C, 2.97 V and seven
-other corner and start pairs had no junction above 0 V. The highest VOUT was
-5.165 V, at fs, 125 °C, 3.63 V from 0 V.
-
-The larger rest offset adds an estimated 0.2 µA to the shutdown current, so
-that result has to be measured again too.
 
 ## Conditions
 
