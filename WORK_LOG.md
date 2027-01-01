@@ -10,6 +10,14 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2027-01-01
+
+- **PR #49**: sim: integrated charge-pump candidate and its measured SOA and regulation misses
+
+### 2026-12-31
+
+- **PR #40**: spec: partially ratify the charge-pump target specification (rows and SOA limits)
+
 ### 2026-12-30
 
 - **PR #39**: sim: feedback divider and hysteretic comparator, trip points at 45 corners
