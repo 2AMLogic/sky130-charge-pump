@@ -22,7 +22,8 @@ PREBIAS = {
     "zero": (0, 0), "below": (1, -0.11), "threshold": (1, -0.1),
     "above": (1, -0.09), "high": (1, 0.8), "charged": (0, 5),
 }
-VREF_V = 1.2
+#: VREF at the pin: nominal, and the two ends of IN.3 (1.200 V +/- 1 %)
+VREF_V = {"nom": 1.2, "low": 1.188, "high": 1.212}
 # Xfly, Xax and Xcg top plates. Xcg's bottom plate b is a driver output.
 FLYING_NODES = ("xdut.xleg1.f", "xdut.xleg2.f", "xdut.a1", "xdut.a2", "xdut.xleg1.go", "xdut.xleg2.go")
 START_STOP_S = 10e-6
@@ -32,11 +33,11 @@ EN_FALL_S = 20e-6
 OFF_STOP_S = EN_FALL_S + 10e-9 + 1e-3
 CLAIM = {
     "start": "Over the first 10 us after enable with VOUT free from {prebias} V, no body, well or substrate "
-             "junction exceeds 0 V (SOA.2) and VOUT stays at or below 5.20 V (SOA.5, proposed).",
+             "junction exceeds 0 V (SOA.2) and VOUT stays at or below 5.20 V (SOA.5, proposed){reference}.",
     "off": "Mean VIN draw over the last 100 us of the millisecond after EN falls, VOUT free and unloaded.",
 }
 NOTES = [
-    "No load. VREF is an ideal 1.2 V source; 100 nF sits across an ideal VIN source.",
+    "No load. VREF is an ideal {vref:g} V source; 100 nF sits across an ideal VIN source.",
     "VOUT carries the on-die MiM bank (about 100 pF) plus the external capacitor in the deck.",
     "Schematic level: MiM bottom-plate parasitics are included, routing parasitics are not.",
     "SOA.1, SOA.6 and the exact SD.1 grouping are graded by nmos-pump/reduce.py from this report.",
@@ -118,7 +119,15 @@ def junction_measures(inventory: soa.Inventory):
     return measures, checks, saves
 
 
-def manifest_and_deck(design: str, case: str, grid: str, prebias: str, step: str):
+def slug_of(case: str, grid: str, prebias: str, reference: str) -> str:
+    """The experiment name; the nominal reference and the P45 grid are unmarked."""
+    slug = f"nmos-pump-{case}-{prebias}" if case == "start" else f"nmos-pump-{case}"
+    slug += "" if reference == "nom" else f"-vref-{reference}"
+    return slug if grid == "p45" else f"{slug}-{grid}"
+
+
+def manifest_and_deck(design: str, case: str, grid: str, prebias: str, step: str, reference: str = "nom"):
+    vref = VREF_V[reference]
     stop = START_STOP_S if case == "start" else OFF_STOP_S
     external = "1n" if case == "start" else "100n"
     fall = "" if case == "start" else f" {EN_FALL_S:g} {{vdd_val}} {EN_FALL_S + 10e-9:.9g} 0"
@@ -128,7 +137,7 @@ def manifest_and_deck(design: str, case: str, grid: str, prebias: str, step: str
 vin vin 0 {{vdd_val}}
 cin vin 0 100n
 ven en 0 pwl(0 0 10n {{vdd_val}}{fall})
-vreference vref 0 {VREF_V}
+vreference vref 0 {vref}
 cload vout 0 {external}
 xdut vin 0 vout en vref {CELL}
 * Free output at its initial voltage; flying top plates discharged.
@@ -163,8 +172,8 @@ xdut vin 0 vout en vref {CELL}
         **{key: {"min": 0, "max": 0} for key in initial},
         "end_s": {"min": stop * (1 - 1e-9), "max": stop * (1 + 1e-9),
                   "description": "transient reached the requested end"},
-        "vref_min_v": {"min": VREF_V, "max": VREF_V},
-        "vref_max_v": {"min": VREF_V, "max": VREF_V},
+        "vref_min_v": {"min": vref, "max": vref},
+        "vref_max_v": {"min": vref, "max": vref},
         "vout_peak_v": {"max": 5.2, "description": "SOA.5, proposed output ceiling"},
     }
     saves = {f"@m.xdut.xleg{leg}.xout.m{soa.NMOS_5V}[id]" for leg in (1, 2)}
@@ -202,17 +211,18 @@ xdut vin 0 vout en vref {CELL}
         params = {"corners": ["tt"], "temperatures_c": [27], "supply_tolerance": 0}
     nodes = {n for d in inventory.all.values() for n in d.nets} - {"0"} | {"vin", "vout", "en", "vref"}
     saves |= {soa.voltage(n) for n in nodes} | {"i(vin)", "i(vreference)"}
-    slug = f"nmos-pump-{case}-{prebias}" if case == "start" else f"nmos-pump-{case}"
-    slug += "" if grid == "p45" else f"-{grid}"
+    slug = slug_of(case, grid, prebias, reference)
     manifest = {
         "name": slug, "netlist": "converter.spice", "netlist_provenance": "schematic (klt netlist export)",
         "description": f"All-NMOS charge pump, free VOUT, {case} case ending at {stop:g} s.",
-        "claim": CLAIM[case].format(prebias=prebias_text(prebias, "VIN ")),
+        "claim": CLAIM[case].format(
+            prebias=prebias_text(prebias, "VIN "),
+            reference="" if reference == "nom" else f", with VREF at {vref:g} V"),
         "nominal_supply_v": 3.3, **params,
         "analyses": [f"tran {step} {stop:.9g} 0 {step}"],
         "options": ["method=gear"], "measure": measures, "checks": checks,
         "evidence": {"record_kind": "characterization", "data_provenance": "Transistor-level ngspice transient",
-                     "notes": NOTES},
+                     "notes": [note.format(vref=vref) for note in NOTES]},
     }
     deck = design.rstrip() + "\n" + stimulus + "".join(f".save {s}\n" for s in sorted(saves))
     return slug, manifest, deck
@@ -231,11 +241,13 @@ def main() -> None:
     parser.add_argument("--case", choices=["start", "off"], default="start")
     parser.add_argument("--grid", choices=["n0", "p45"], default="p45")
     parser.add_argument("--prebias", choices=list(PREBIAS), default="zero")
+    parser.add_argument("--vref", choices=list(VREF_V), default="nom", help="an end of the IN.3 tolerance")
     parser.add_argument("--step", default=None, help="maximum timestep")
     parser.add_argument("--design", type=Path, default=DESIGN)
     args = parser.parse_args()
     step = args.step or ("0.5n" if args.case == "start" else "10n")
-    print(write(*manifest_and_deck(args.design.read_text(), args.case, args.grid, args.prebias, step)).parent.name)
+    print(write(*manifest_and_deck(args.design.read_text(), args.case, args.grid, args.prebias, step,
+                                   args.vref)).parent.name)
 
 
 if __name__ == "__main__":
